@@ -119,6 +119,20 @@
     .round:hover:not(:disabled) { border-color: var(--dim); }
     .round:disabled { opacity: 0.25; cursor: default; }
     .round:focus-visible { outline: 1px solid var(--dim); outline-offset: 3px; }
+    /* radian widget */
+    .rad { margin: 1.8rem 0 1.4rem; }
+    .rad svg { display: block; width: 100%; overflow: visible; }
+    .rad .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .rad .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.35; stroke-width: 1.3; }
+    .rad .arc { fill: none; stroke: var(--wave); stroke-width: 3; stroke-linecap: round; }
+    .rad .rad-line { stroke: #7aa7ff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
+    .rad .spoke { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 4; }
+    .rad .tick { stroke: var(--ink); stroke-width: 1.4; }
+    .rad text { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: var(--dim); }
+    .rad text.big { font-size: 15px; fill: var(--ink); }
+    .rad .readout { text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; color: var(--dim); margin-top: 0.6rem; line-height: 1.7; }
+    .rad .readout b { font-weight: 400; color: var(--wave); } .rad .readout i { font-style: normal; color: #7aa7ff; }
+    .rad input[type=range] { display: block; width: min(100%, 26rem); margin: 1rem auto 0; accent-color: var(--wave); }
   </style>
 </head>
 <body>
@@ -141,6 +155,34 @@
       <li><strong>Initial phase</strong> <span class="c-wave">\((\phi)\)</span>: where the wave starts, both its height on the <span class="nw">\(y\)-axis</span> and the direction it is moving in. Two waves can start at the same height, one rising and the other falling.</li>
     </ul>
     <div class="wv" data-dials="w A p" data-start="1,1,0"></div>
+
+    <section class="draft" aria-label="Alternative continuation (in progress)">
+    <h2>The Speed the Point Rotates At</h2>
+    <p>If we measured the point’s speed in the usual way, as distance travelled per unit of time, we would run into a problem.</p>
+    <p>A bigger circle has a bigger circumference, so the point has more distance to cover in each rotation. At the same speed, a point on a bigger circle completes fewer rotations per second.</p>
+    <p>The radius sets the amplitude, and the rotations per second set the frequency. Measuring speed as distance over time would mean that changing the amplitude also changes the frequency. We want the two to be independent, so we measure the rate of rotation instead.</p>
+    <div class="wv" data-pair="1.3,0.65" data-dials="" data-start="1,1,0"></div>
+    <p>The rate of rotation is how quickly the point turns through angle. One full rotation is a turn of 360°, so a point making one rotation per second turns through 360° every second, whatever the size of its circle.</p>
+    <p>In mathematics, angles are usually measured in <strong>radians</strong> rather than degrees. One radian is the angle at which the arc along the circle is exactly as long as the radius.</p>
+    <div class="rad" id="rad">
+      <svg viewBox="0 0 640 300" role="img" aria-label="A circle with its radius drawn in blue. Pressing Wrap lays the radius along the circle: the arc it covers is one radian, about 57 degrees. The slider sweeps the angle round the circle, with a mark at every whole radian; a full turn is 2 pi, about 6.28, radii of arc. Switching between a small and a large circle changes the arc's length but not the angle."></svg>
+      <input type="range" min="0" max="6.283185" step="any" value="0" aria-label="Angle in radians">
+      <p class="readout"></p>
+      <div class="pair-ctl" role="group" style="margin-top: 1.2rem">
+        <button type="button" data-act="wrap">Wrap the radius</button>
+        <button type="button" data-size="small" aria-pressed="false">Small circle</button>
+        <button type="button" data-size="large" aria-pressed="true">Large circle</button>
+      </div>
+    </div>
+    <p>The circumference of a circle is \(2\pi\) times its radius, so a full rotation is \(2\pi\) radians, about 6.28. Half a rotation is \(\pi\) radians, and a quarter is <span class="nw">\(\frac{\pi}{2}\).</span></p>
+    <p>Because a radian compares the arc with the radius, it does not depend on the size of the circle: an angle in radians is the same fraction of a rotation on any circle.</p>
+    <p>The rate of rotation in radians per second is called the <strong>angular frequency</strong> <span class="c-wave">\(\omega\)</span>. Each rotation is \(2\pi\) radians, so it is the frequency multiplied by \(2\pi\):</p>
+    <div class="math">\[\omega = 2\pi f\]</div>
+    <p>A point making one rotation per second has \(f = 1\) and <span class="nw">\(\omega = 2\pi \approx 6.28\)</span> radians per second. After \(t\) seconds, it has turned through an angle of <span class="nw">\(\omega t\).</span></p>
+    </section>
+
+    <hr class="old-version" style="margin: 8rem 0 4rem;" aria-label="Previous continuation below">
+
 
     <h2>Measuring the Speed of Rotation</h2>
     <p>We usually measure speed as distance travelled per unit of time, <span class="nw">\(\frac{\text{distance}}{\text{time}}\).</span></p>
@@ -287,6 +329,71 @@
           draw();
         }
       });
+    })();
+  </script>
+  <script>
+    // Radians: lay the radius along the circle, then sweep the angle with a mark at every whole radian.
+    (function () {
+      const box = document.getElementById("rad"); if (!box) return;
+      const NS = "http://www.w3.org/2000/svg", svg = box.querySelector("svg"), sl = box.querySelector("input"), out = box.querySelector(".readout");
+      const CX = 320, CY = 150, TAU = 2 * Math.PI;
+      let R = 110, th = 0, wrap = -1, anim = null;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const el = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+      const P = a => [CX + R * Math.cos(a), CY - R * Math.sin(a)];
+      function arcPath(a0, a1) { let d = ""; const n = Math.max(2, Math.ceil((a1 - a0) * 40)); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, [x, y] = P(a); d += (i ? " L" : "M") + x.toFixed(1) + "," + y.toFixed(1); } return d; }
+      function draw() {
+        svg.innerHTML = "";
+        el("line", { class: "axis", x1: CX - R - 24, x2: CX + R + 24, y1: CY, y2: CY });
+        el("circle", { class: "ring", cx: CX, cy: CY, r: R });
+        // radius
+        el("line", { class: "rad-line", x1: CX, y1: CY, x2: CX + R, y2: CY });
+        // angle arc and spoke
+        if (th > 0.001) {
+          el("path", { class: "arc", d: arcPath(0, th) });
+          const [x, y] = P(th); el("line", { class: "spoke", x1: CX, y1: CY, x2: x, y2: y });
+          for (let k = 1; k <= Math.floor(th + 1e-6); k++) { const [ax, ay] = P(k), [bx, by] = [CX + (R + 9) * Math.cos(k), CY - (R + 9) * Math.sin(k)]; el("line", { class: "tick", x1: ax, y1: ay, x2: bx, y2: by }); const [lx, ly] = [CX + (R + 22) * Math.cos(k), CY - (R + 22) * Math.sin(k)]; el("text", { x: lx, y: ly + 4, "text-anchor": "middle" }, k); }
+        }
+        // the radius being wrapped: pivot to stand on the circle, then bend along it
+        if (wrap >= 0) {
+          let d = ""; const n = 48;
+          for (let i = 0; i <= n; i++) {
+            const s = R * i / n; let x, y;
+            if (wrap <= 1) {
+              // pivot about the radius's outer end, from lying along the axis to standing straight up
+              const a = wrap * Math.PI / 2, len = s; // s measured from the outer end
+              x = CX + R - len * Math.cos(a); y = CY - len * Math.sin(a);
+            } else {
+              const k = wrap - 1, sx = CX + R, sy = CY - s, ax = CX + R * Math.cos(s / R), ay = CY - R * Math.sin(s / R);
+              x = sx + (ax - sx) * k; y = sy + (ay - sy) * k;
+            }
+            d += (i ? " L" : "M") + x.toFixed(1) + "," + y.toFixed(1);
+          }
+          el("path", { class: "rad-line", d });
+        }
+        el("circle", { cx: CX, cy: CY, r: 3, fill: "var(--ink)" });
+        // readout
+        const deg = th * 180 / Math.PI;
+        out.innerHTML = `angle <b>${th.toFixed(2)} rad</b> = ${deg.toFixed(1)}°<br>arc length = ${th.toFixed(2)} × <i>radius</i>` + (th > 6.275 ? `<br>a full turn: 2π ≈ 6.28 radii of arc` : "");
+      }
+      function animateWrap() {
+        cancelAnimationFrame(anim); th = 0; sl.value = 0;
+        if (reduce) { wrap = 2; th = 1; sl.value = 1; draw(); return; }
+        const t0 = performance.now(), D = 2600;
+        const step = now => {
+          const k = Math.min(1, (now - t0) / D); wrap = k * 2;
+          th = wrap > 1 ? Math.min(1, (wrap - 1)) : 0; sl.value = th; draw();
+          if (k < 1) anim = requestAnimationFrame(step);
+        };
+        anim = requestAnimationFrame(step);
+      }
+      sl.addEventListener("input", () => { cancelAnimationFrame(anim); wrap = -1; th = sl.valueAsNumber; draw(); });
+      box.querySelector('[data-act="wrap"]').addEventListener("click", animateWrap);
+      box.querySelectorAll("[data-size]").forEach(b => b.addEventListener("click", () => {
+        box.querySelectorAll("[data-size]").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+        R = b.dataset.size === "small" ? 60 : 110; draw();
+      }));
+      draw();
     })();
   </script>
 </body>

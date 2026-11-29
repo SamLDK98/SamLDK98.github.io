@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sine and cosine from a point on a circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --text: #ece2d1; --dim: #a89c87; --faint: rgba(236,226,209,0.2); --accent: #d4b888; --cos: #e8a13b; --sin: #6dd3c4; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; color: var(--text); font-family: 'EB Garamond', Georgia, serif; }
+  .widget { max-width: 600px; margin: 0 auto; padding: 0.2rem 0 0.5rem; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .controls { text-align: center; margin-top: 0.9rem; }
+  button { font: inherit; font-size: 1.05rem; color: var(--accent); background: none; border: 0; border-bottom: 1px solid rgba(212,184,136,0.45); padding: 0.15rem 0.1rem; cursor: pointer; }
+  button:hover { color: var(--text); }
+  button:focus-visible { outline: 1px solid var(--dim); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg viewBox="0 0 440 210" id="svg" role="img" aria-label="A point on a circle, with its horizontal coordinate in orange and its vertical coordinate in teal. Beside it, the sine wave traced by the vertical coordinate and the cosine wave traced by the horizontal coordinate. At the start the vertical coordinate is 0 and the horizontal coordinate is 1, so the sine wave starts on the centre line and the cosine wave at its peak. Press Play to set the point moving."></svg>
+  <div class="controls"><button type="button" id="play">Play</button></div>
+</div>
+<script>
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("svg");
+  const SIN = "#6dd3c4", COS = "#e8a13b", TXT = "#ece2d1", FAINT = "rgba(236,226,209,0.2)";
+  const CX = 58, CY = 105, R = 46, X0 = 140, X1 = 440, AMP = 34, MS = 50, MC = 160, CYC = 2, TMAX = CYC * 2 * Math.PI;
+  let t = 0, playing = false, last = 0;
+  const el = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  const tx = u => X0 + u / TMAX * (X1 - X0);
+  const path = (fn, mid, upto) => { let d = ""; const n = 300; for (let i = 0; i <= n; i++) { const u = i / n * TMAX; if (u > upto + 1e-9) break; d += (i ? " L" : "M") + tx(u).toFixed(1) + "," + (mid - AMP * fn(u)).toFixed(1); } return d; };
+  function draw() {
+    svg.innerHTML = "";
+    // circle
+    el("line", { x1: CX - R - 8, x2: CX + R + 8, y1: CY, y2: CY, stroke: FAINT });
+    el("line", { x1: CX, x2: CX, y1: CY - R - 8, y2: CY + R + 8, stroke: FAINT });
+    el("circle", { cx: CX, cy: CY, r: R, fill: "none", stroke: FAINT });
+    const px = CX + R * Math.cos(t), py = CY - R * Math.sin(t);
+    el("line", { x1: CX, y1: CY, x2: px, y2: py, stroke: FAINT });
+    el("line", { x1: CX, y1: CY, x2: px, y2: CY, stroke: COS, "stroke-width": 2.4 });
+    el("line", { x1: px, y1: CY, x2: px, y2: py, stroke: SIN, "stroke-width": 2.4 });
+    el("circle", { cx: px, cy: py, r: 4, fill: TXT });
+    // waves
+    [[Math.sin, MS, SIN, "sine"], [Math.cos, MC, COS, "cosine"]].forEach(([fn, mid, col, lab]) => {
+      el("text", { x: X0, y: mid - AMP - 8, fill: col }, lab);
+      el("line", { x1: X0, x2: X1, y1: mid, y2: mid, stroke: FAINT });
+      el("path", { d: path(fn, mid, TMAX), fill: "none", stroke: col, "stroke-opacity": 0.22, "stroke-width": 1.3 });
+      el("path", { d: path(fn, mid, t), fill: "none", stroke: col, "stroke-width": 2 });
+      el("circle", { cx: tx(t), cy: mid - AMP * fn(t), r: 4, fill: col });
+    });
+  }
+  function loop(now) {
+    if (!playing) return;
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+    t += dt * 1.7; if (t > TMAX) t = 0;
+    draw(); requestAnimationFrame(loop);
+  }
+  document.getElementById("play").addEventListener("click", e => {
+    playing = !playing; e.target.textContent = playing ? "Pause" : "Play";
+    if (playing) { last = 0; requestAnimationFrame(loop); }
+  });
+  draw();
+  (function () {
+    var post = function () { var el = document.querySelector(".widget"); if (el && window.parent !== window) window.parent.postMessage({ type: "pts-widget-height", height: Math.ceil(el.getBoundingClientRect().height) + 8 }, "*"); };
+    if (window.ResizeObserver) new ResizeObserver(post).observe(document.querySelector(".widget"));
+    window.addEventListener("load", post);
+  })();
+</script>
+</body>
+</html>

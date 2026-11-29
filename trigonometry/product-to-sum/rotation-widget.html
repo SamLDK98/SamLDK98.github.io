@@ -26,7 +26,7 @@
 </head>
 <body>
 <div class="widget">
-  <svg viewBox="0 0 440 330" id="svg" role="img" aria-label="A point on a circle of radius 1 at angle A, reached by a step of length cos A along the horizontal axis and a step of length sin A along the vertical axis. In stage 2 the axes and both steps are rotated by angle B, so the point moves to angle A plus B. In stage 3 the horizontal distance covered by each step is marked on the horizontal axis: cos A cos B for the first step and minus sin A sin B for the second, which add up to cos of A plus B."></svg>
+  <svg viewBox="0 0 440 366" id="svg" role="img" aria-label="A point on a circle of radius 1 at angle A, reached by a step of length cos A along the horizontal axis and a step of length sin A along the vertical axis. In stage 2 the axes and both steps are rotated by angle B, so the point moves to angle A plus B. In stage 3 the horizontal distance covered by each step is marked on the horizontal axis: cos A cos B for the first step and minus sin A sin B for the second, which add up to cos of A plus B."></svg>
   <div class="stages" role="group" aria-label="Stage">
     <button type="button" data-s="1" aria-pressed="true">1 · Coordinates</button>
     <button type="button" data-s="2" aria-pressed="false">2 · Rotate</button>
@@ -116,6 +116,14 @@
   }));
   document.getElementById("b").addEventListener("input", e => { document.getElementById("bval").textContent = e.target.value + "°"; cancelAnimationFrame(anim); Bshown = target(); draw(); });
   draw();
+</script>
+<script>
+  // Report this widget's height to the page whenever it changes.
+  (function () {
+    var post = function () { var el = document.querySelector(".widget"); if (el && window.parent !== window) window.parent.postMessage({ type: "pts-widget-height", height: Math.ceil(el.getBoundingClientRect().height) + 8 }, "*"); };
+    if (window.ResizeObserver) new ResizeObserver(post).observe(document.querySelector(".widget"));
+    window.addEventListener("load", post); if (document.fonts) document.fonts.ready.then(post);
+  })();
 </script>
 </body>
 </html>

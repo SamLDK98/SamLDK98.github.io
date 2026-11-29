@@ -63,5 +63,13 @@
     frame(0); anim = requestAnimationFrame(step);
   });
 </script>
+<script>
+  // Report this widget's height to the page whenever it changes.
+  (function () {
+    var post = function () { var el = document.querySelector(".widget"); if (el && window.parent !== window) window.parent.postMessage({ type: "pts-widget-height", height: Math.ceil(el.getBoundingClientRect().height) + 8 }, "*"); };
+    if (window.ResizeObserver) new ResizeObserver(post).observe(document.querySelector(".widget"));
+    window.addEventListener("load", post); if (document.fonts) document.fonts.ready.then(post);
+  })();
+</script>
 </body>
 </html>
