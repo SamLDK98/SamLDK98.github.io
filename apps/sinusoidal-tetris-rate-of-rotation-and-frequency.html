@@ -133,11 +133,64 @@
     .spin-ctl button { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.06em; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--faint); background: none; color: var(--dim); cursor: pointer; }
     .spin-ctl button[aria-pressed="true"] { color: var(--ink); border-color: var(--dim); }
     /* some periodic waves that are not sinusoidal */
+    h2.periodicity-heading { margin-top: clamp(6rem, 14vh, 10rem); }
     figure.periodic { margin: 1.8rem 0 1.4rem; }
     figure.periodic svg { display: block; width: 100%; overflow: visible; }
     figure.periodic .axis { stroke: var(--faint); stroke-width: 1; }
     figure.periodic .w { fill: none; stroke: var(--wave); stroke-width: 1.6; stroke-linejoin: round; }
     figure.periodic text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: var(--dim); }
+    /* compact circle animations with a single readout to the right */
+    .spin + p { margin-top: 3.2rem; }
+    .rotation-demo { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; column-gap: 1.2rem; margin: 1.5rem auto 2rem; max-width: 23rem; }
+    .rotation-demo > svg { display: block; width: 100%; }
+    .rotation-demo .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.35; stroke-width: 1.3; }
+    .rotation-demo .baseline { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 4; }
+    .rotation-demo .sweep { fill: none; stroke: var(--wave); stroke-width: 1.5; }
+    .rotation-demo .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .rotation-demo .dot { fill: var(--wave); }
+    .rotation-demo output { display: block; font-family: "IBM Plex Mono", monospace; font-size: clamp(1.35rem, 4vw, 1.8rem); line-height: 1.4; color: #fff; white-space: nowrap; }
+    .angular-widget output { font-size: clamp(1.1rem, 3vw, 1.35rem); }
+    .rotation-demo .demo-note { display: block; margin-top: 0.4rem; font-family: "IBM Plex Mono", monospace; font-size: 0.62rem; line-height: 1.6; color: var(--dim); }
+    .rotation-demo > div { position: relative; text-align: center; }
+    .rotation-demo > div .demo-note { position: absolute; top: 100%; left: 0; right: 0; }
+    .angle-widget output [hidden] { display: none; }
+    .frequency-widget .demo-note, .angular-widget .demo-note { margin-top: 0.9rem; }
+    .frequency-widget output [hidden], .angular-widget output [hidden], .radian-widget output [hidden] { display: none; }
+    /* one radian: a radius laid along the circle, then counted round it */
+    .radian-widget { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; column-gap: 1.8rem; margin: 1.8rem auto 2rem; max-width: 32rem; text-align: center; }
+    .radian-widget > svg { display: block; width: 100%; overflow: visible; }
+    .radian-widget .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.35; stroke-width: 1.3; }
+    .radian-widget .baseline { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 4; }
+    .radian-widget .r-line { fill: none; stroke: var(--wave); stroke-width: 2; stroke-linecap: round; }
+    .radian-widget .seg { fill: none; stroke: var(--wave); stroke-width: 3; stroke-linecap: butt; }
+    .radian-widget .seg.alt { stroke-opacity: 0.5; }
+    .radian-widget .tail { fill: none; stroke: #fff; stroke-width: 3; }
+    .radian-widget .sweep { fill: none; stroke: var(--wave); stroke-width: 1.4; }
+    .radian-widget .dot { fill: var(--wave); }
+    .radian-widget text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: #fff; }
+    .radian-widget text.r { font-family: "Spectral", Georgia, serif; font-style: italic; font-size: 15px; fill: var(--wave); }
+    .radian-widget output { display: block; margin-top: 0.4rem; font-family: inherit; font-size: clamp(1.1rem, 2.4vw, 1.22rem); line-height: 1.7; color: #fff; min-height: 1.4em; }
+    .radian-widget .spin-ctl { margin-top: 1.8rem; }
+    /* change rotation rate while keeping the same two-second graph */
+    .rate-widget { margin: 2rem 0 3rem; }
+    .rate-widget > svg { display: block; width: 100%; }
+    .rate-widget .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .rate-widget .grid { stroke: var(--hair); stroke-width: 1; }
+    .rate-widget .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.5; stroke-width: 1.3; }
+    .rate-widget .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .rate-widget .wave { fill: none; stroke: var(--wave); stroke-width: 1.8; stroke-opacity: 0.22; }
+    .rate-widget .trace { fill: none; stroke: var(--wave); stroke-width: 2; }
+    .rate-widget .link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .rate-widget .dot { fill: var(--wave); }
+    .rate-widget svg text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: var(--dim); }
+    .rate-widget .rate-controls { text-align: center; margin-top: 1rem; }
+    .rate-widget output { display: block; color: #fff; font-size: 1.5rem; min-height: 3.4rem; }
+    .rate-widget output [hidden] { display: none; }
+    .rate-widget input { display: block; width: min(16rem, 80%); margin: 0.7rem auto 0; accent-color: var(--wave); cursor: pointer; }
+    .rate-widget .spin-ctl { margin-top: 1.2rem; }
+    .rate-widget button:focus-visible, .rate-widget input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .circle-toggle { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+    .circle-toggle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
   </style>
 </head>
 <body>
@@ -146,8 +199,141 @@
 
     <p><strong>Circular motion</strong> is the movement of a point around the circumference of a circle.</p>
     <p>If we graph the point's height against time as it moves, we obtain a <strong>waveform</strong>.</p>
-    <p>If the point moves at a constant speed, the waveform is a <strong>sinusoidal wave</strong>.</p>
+    <p>If the point moves around the circle at a constant rate of rotation, the waveform is a <strong>sinusoidal wave</strong>.</p>
     <div class="spin" aria-label="Interactive: a point travels round a circle, at a constant speed or at a varying speed, drawing the wave of its height against time."></div>
+    <p>To measure the rate of rotation, we could count the number of complete rotations per second. This is the <span class="c-wave">frequency \(f\)</span>.</p>
+
+    <div class="rotation-demo frequency-widget">
+      <svg viewBox="0 0 240 230" role="img" aria-label="Counting six complete rotations within a one-second interval, played in slow motion, then resetting. The final frequency is 6 hertz.">
+        <circle class="ring" cx="120" cy="115" r="86"/>
+        <line class="baseline" x1="120" y1="115" x2="206" y2="115"/>
+
+        <line class="arm" x1="120" y1="115" x2="206" y2="115"/>
+        <circle class="dot" cx="120" cy="115" r="2"/>
+        <circle class="dot tip" cx="206" cy="115" r="4"/>
+      </svg>
+      <div>
+        <output aria-label="f = 0 hertz">
+          <span data-frequency="0">\(f = 0\,\text{Hz}\)</span>
+          <span data-frequency="1" hidden>\(f = 1\,\text{Hz}\)</span>
+          <span data-frequency="2" hidden>\(f = 2\,\text{Hz}\)</span>
+          <span data-frequency="3" hidden>\(f = 3\,\text{Hz}\)</span>
+          <span data-frequency="4" hidden>\(f = 4\,\text{Hz}\)</span>
+          <span data-frequency="5" hidden>\(f = 5\,\text{Hz}\)</span>
+          <span data-frequency="6" hidden>\(f = 6\,\text{Hz}\)</span>
+        </output>
+        <span class="demo-note">Imagine these rotations occurring in one second.</span>
+      </div>
+    </div>
+
+    <p>Instead of counting complete rotations, we could measure the total angle the radius sweeps through in one second. Each complete rotation adds 360°.</p>
+
+    <div class="rotation-demo angle-widget">
+      <svg viewBox="0 0 240 230" role="img" aria-label="A radius rotating counterclockwise through six full turns, reaching 2160 degrees, then resetting.">
+        <circle class="ring" cx="120" cy="115" r="86"/>
+        <line class="baseline" x1="120" y1="115" x2="206" y2="115"/>
+        <path class="sweep"/>
+        <line class="arm" x1="120" y1="115" x2="206" y2="115"/>
+        <circle class="dot" cx="120" cy="115" r="2"/>
+        <circle class="dot tip" cx="206" cy="115" r="4"/>
+      </svg>
+      <div>
+        <output aria-label="0 degrees"><span aria-hidden="true"><span data-degree-place="0" hidden><span data-digit="0">\(0\)</span><span data-digit="1" hidden>\(1\)</span><span data-digit="2" hidden>\(2\)</span><span data-digit="3" hidden>\(3\)</span><span data-digit="4" hidden>\(4\)</span><span data-digit="5" hidden>\(5\)</span><span data-digit="6" hidden>\(6\)</span><span data-digit="7" hidden>\(7\)</span><span data-digit="8" hidden>\(8\)</span><span data-digit="9" hidden>\(9\)</span></span><span data-degree-place="1" hidden><span data-digit="0">\(0\)</span><span data-digit="1" hidden>\(1\)</span><span data-digit="2" hidden>\(2\)</span><span data-digit="3" hidden>\(3\)</span><span data-digit="4" hidden>\(4\)</span><span data-digit="5" hidden>\(5\)</span><span data-digit="6" hidden>\(6\)</span><span data-digit="7" hidden>\(7\)</span><span data-digit="8" hidden>\(8\)</span><span data-digit="9" hidden>\(9\)</span></span><span data-degree-place="2" hidden><span data-digit="0">\(0\)</span><span data-digit="1" hidden>\(1\)</span><span data-digit="2" hidden>\(2\)</span><span data-digit="3" hidden>\(3\)</span><span data-digit="4" hidden>\(4\)</span><span data-digit="5" hidden>\(5\)</span><span data-digit="6" hidden>\(6\)</span><span data-digit="7" hidden>\(7\)</span><span data-digit="8" hidden>\(8\)</span><span data-digit="9" hidden>\(9\)</span></span><span data-degree-place="3"><span data-digit="0">\(0\)</span><span data-digit="1" hidden>\(1\)</span><span data-digit="2" hidden>\(2\)</span><span data-digit="3" hidden>\(3\)</span><span data-digit="4" hidden>\(4\)</span><span data-digit="5" hidden>\(5\)</span><span data-digit="6" hidden>\(6\)</span><span data-digit="7" hidden>\(7\)</span><span data-digit="8" hidden>\(8\)</span><span data-digit="9" hidden>\(9\)</span></span><span>\({}^\circ\)</span></span></output>
+      </div>
+    </div>
+    <p>Instead of using degrees, we could use <strong>radians</strong> to measure the angle.</p>
+    <div class="radian-widget" id="radian-widget">
+      <svg viewBox="0 0 240 230" role="img" aria-label="Four stages: radius r; wrap it along the circumference to make an arc of length r; its angle is one radian, approximately 57.3 degrees; a full turn is exactly 2 pi radians, approximately 6.28."></svg>
+      <div class="radian-controls">
+        <output>
+          <span data-radian-caption="0">Radius \(r\).</span>
+          <span data-radian-caption="1" hidden>Wrap the radius along the circumference to create an arc of length \(r\).</span>
+          <span data-radian-caption="2" hidden>The angle it spans is one radian, approximately \(57.3^\circ\).</span>
+          <span data-radian-caption="3" hidden>A full turn is \(360^\circ = 2\pi\) radians \(\approx 6.28\) radians.</span>
+        </output>
+        <div class="spin-ctl" aria-label="Steps">
+          <button type="button" data-step="0" aria-pressed="true">1</button>
+          <button type="button" data-step="1" aria-pressed="false">2</button>
+          <button type="button" data-step="2" aria-pressed="false">3</button>
+          <button type="button" data-step="3" aria-pressed="false">4</button>
+        </div>
+      </div>
+    </div>
+    <p>The number of radians swept through per second is called the <span class="c-wave"><strong>angular frequency</strong> \((\omega)\)</span>.</p>
+    <div class="rotation-demo angular-widget">
+      <svg viewBox="0 0 240 230" role="img" aria-label="A radius making six turns, synchronised with the frequency and degree animations. Imagine the rotations occurring in one second: the final angular frequency is 12 pi radians per second.">
+        <circle class="ring" cx="120" cy="115" r="86"/>
+        <line class="baseline" x1="120" y1="115" x2="206" y2="115"/>
+        <path class="sweep"/>
+        <line class="arm" x1="120" y1="115" x2="206" y2="115"/>
+        <circle class="dot" cx="120" cy="115" r="2"/>
+        <circle class="dot tip" cx="206" cy="115" r="4"/>
+      </svg>
+      <div>
+        <output aria-label="omega = 0 radians per second">
+          <span data-angular="0">\(\omega = \dfrac{0\,\text{rad}}{\text{s}}\)</span>
+          <span data-angular="1" hidden>\(\omega = \dfrac{2\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-angular="2" hidden>\(\omega = \dfrac{4\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-angular="3" hidden>\(\omega = \dfrac{6\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-angular="4" hidden>\(\omega = \dfrac{8\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-angular="5" hidden>\(\omega = \dfrac{10\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-angular="6" hidden>\(\omega = \dfrac{12\pi\,\text{rad}}{\text{s}}\)</span>
+        </output>
+      </div>
+    </div>
+    <p>Each complete turn sweeps through \(2\pi\) radians. Multiplying this by the number of turns per second, <span class="c-wave">\(f\)</span>, gives the number of radians per second:</p>
+    <div class="math">\[\omega = 2\pi f\]</div>
+    <p>Whether we measure the rate of rotation as frequency, degrees per second, or angular frequency, they all refer to how many rotations occur per unit of time. We will use frequency when discussing the idea of the number of rotations per second and angular frequency when writing formulas.</p>
+    <p>As the point completes one rotation, its height completes one full up-and-down movement. An <strong>oscillation</strong> is a back-and-forth movement or variation about a centre value. A <strong>cycle</strong> is one complete repetition of a pattern. For our sinusoidal wave, one complete oscillation is one cycle. “Oscillation” describes the kind of motion; “cycle” identifies one full repetition. A cycle ends at the same height and moving in the same direction. Simply returning to the centre line can mean only half a cycle has passed.</p>
+
+    <div class="rate-widget">
+      <svg viewBox="0 0 640 205" role="img" aria-label="A rotating point connected to the wave of its height over a fixed two-second interval, played at quarter speed.">
+        <defs><clipPath id="rate-wave-clip"><rect class="reveal" x="170" y="0" width="0" height="205"/></clipPath></defs>
+        <line class="axis" x1="10" y1="96" x2="134" y2="96"/>
+        <circle class="ring" cx="72" cy="96" r="54"/>
+        <line class="arm" x1="72" y1="96" x2="126" y2="96"/>
+        <line class="axis" x1="170" y1="96" x2="620" y2="96"/>
+        <line class="axis" x1="170" y1="20" x2="170" y2="172"/>
+        <line class="grid" x1="395" y1="20" x2="395" y2="172"/>
+        <line class="grid" x1="620" y1="20" x2="620" y2="172"/>
+        <path class="wave"/>
+        <path class="trace" clip-path="url(#rate-wave-clip)"/>
+        <line class="link" x1="126" y1="96" x2="170" y2="96"/>
+        <circle class="dot circle-point" cx="126" cy="96" r="3.5"/>
+        <circle class="dot wave-point" cx="170" cy="96" r="3.5"/>
+        <text x="170" y="192" text-anchor="middle">0 s</text>
+        <text x="395" y="192" text-anchor="middle">1 s</text>
+        <text x="620" y="192" text-anchor="middle">2 s</text>
+        <text x="174" y="14">height</text>
+      </svg>
+      <div class="rate-controls">
+        <output aria-label="1 hertz">
+          <span data-rate-value="1" data-rate-unit="f">\(f = 1\,\text{Hz}\)</span>
+          <span data-rate-value="1" data-rate-unit="omega" hidden>\(\omega = \dfrac{2\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-rate-value="2" data-rate-unit="f" hidden>\(f = 2\,\text{Hz}\)</span>
+          <span data-rate-value="2" data-rate-unit="omega" hidden>\(\omega = \dfrac{4\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-rate-value="3" data-rate-unit="f" hidden>\(f = 3\,\text{Hz}\)</span>
+          <span data-rate-value="3" data-rate-unit="omega" hidden>\(\omega = \dfrac{6\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-rate-value="4" data-rate-unit="f" hidden>\(f = 4\,\text{Hz}\)</span>
+          <span data-rate-value="4" data-rate-unit="omega" hidden>\(\omega = \dfrac{8\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-rate-value="5" data-rate-unit="f" hidden>\(f = 5\,\text{Hz}\)</span>
+          <span data-rate-value="5" data-rate-unit="omega" hidden>\(\omega = \dfrac{10\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-rate-value="6" data-rate-unit="f" hidden>\(f = 6\,\text{Hz}\)</span>
+          <span data-rate-value="6" data-rate-unit="omega" hidden>\(\omega = \dfrac{12\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-rate-value="7" data-rate-unit="f" hidden>\(f = 7\,\text{Hz}\)</span>
+          <span data-rate-value="7" data-rate-unit="omega" hidden>\(\omega = \dfrac{14\pi\,\text{rad}}{\text{s}}\)</span>
+          <span data-rate-value="8" data-rate-unit="f" hidden>\(f = 8\,\text{Hz}\)</span>
+          <span data-rate-value="8" data-rate-unit="omega" hidden>\(\omega = \dfrac{16\pi\,\text{rad}}{\text{s}}\)</span>
+        </output>
+        <input type="range" min="1" max="8" step="1" value="1" aria-label="Rotation rate" aria-valuetext="1 hertz">
+        <div class="spin-ctl" role="group" aria-label="Rotation-rate units and playback">
+          <button type="button" data-rate-mode="f" aria-pressed="true">Frequency</button>
+          <button type="button" data-rate-mode="omega" aria-pressed="false">Angular frequency</button>
+          <button type="button" class="rate-play">Pause</button>
+        </div>
+      </div>
+    </div>
+    <h2 class="periodicity-heading">Periodicity</h2>
     <p>A sinusoidal wave is one kind of <strong>periodic</strong> waveform.</p>
     <p>A periodic waveform repeats the same pattern at regular intervals of time. Many periodic waves are not sinusoidal:</p>
     <figure class="periodic" aria-label="Four periodic waves that are not sinusoidal: a square wave, a triangle wave, a sawtooth wave and a heartbeat-like pulse. Each repeats the same shape at regular intervals.">
@@ -159,6 +345,18 @@
     <p class="next-down"><a href="sinusoidal-tetris-adding-waves.html" aria-label="Next: Adding Waves" title="Next: Adding Waves">→</a></p>
   </div>
   <script>
+    // An invisible, keyboard-accessible hit area covers the whole circle.
+    function bindCircleToggle(svg, cx, cy, r, toggle) {
+      svg.setAttribute("role", "group");
+      const hit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      for (const [key, value] of Object.entries({ class: "circle-toggle", cx, cy, r: r + 4, role: "button", tabindex: 0 })) hit.setAttribute(key, value);
+      hit.addEventListener("click", toggle);
+      hit.addEventListener("keydown", event => {
+        if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); }
+      });
+      svg.appendChild(hit);
+      return paused => hit.setAttribute("aria-label", paused ? "Resume animation" : "Pause animation");
+    }
     // A point going round a circle, and the wave its height draws against time. At a constant speed the wave is
     // sinusoidal; at a speed that varies (the same way on every turn) it is still periodic, but not sinusoidal.
     (function () {
@@ -167,21 +365,27 @@
       const MODES = {
         constant: t => t,
         surge: t => t + 0.8 * Math.sin(t),          // speeds up and slows down once a turn
-        stutter: t => t - 0.45 * Math.sin(2 * t)    // nearly stops twice a turn
+        stutter: t => {
+          // Pause for 55% of each half-turn, then move smoothly to the next one.
+          const halfTurn = Math.floor(t / Math.PI), progress = t / Math.PI - halfTurn;
+          const move = Math.max(0, (progress - 0.55) / 0.45);
+          return Math.PI * (halfTurn + move * move * (3 - 2 * move));
+        }
       };
       let mode = "constant", tau = 0, last = 0;
       const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 640 ${H}`); box.appendChild(svg);
+      const graphics = document.createElementNS(NS, "g"); svg.appendChild(graphics);
       const ctl = document.createElement("div"); ctl.className = "spin-ctl";
-      ctl.innerHTML = '<button type="button" data-m="constant" aria-pressed="true">Constant speed</button><button type="button" data-m="surge" aria-pressed="false">Speeding up and slowing down</button><button type="button" data-m="stutter" aria-pressed="false">Stop–start</button>';
+      ctl.innerHTML = '<button type="button" data-m="constant" aria-pressed="true">Constant</button><button type="button" data-m="surge" aria-pressed="false">Varied</button><button type="button" data-m="stutter" aria-pressed="false">Stop-Start</button>';
       box.appendChild(ctl);
       ctl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
         mode = b.dataset.m; tau = 0; ctl.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false")); draw();
       }));
       const tx = t => L + t / TMAX * (R - L);
-      const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+      const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); graphics.appendChild(e); return e; };
       const path = upto => { let d = ""; for (let i = 0; i <= 400; i++) { const t = i / 400 * TMAX; if (t > upto) break; d += (i ? "L" : "M") + tx(t).toFixed(1) + " " + (MID - SC * Math.sin(MODES[mode](t))).toFixed(1) + " "; } return d; };
       function draw() {
-        svg.innerHTML = "";
+        graphics.innerHTML = "";
         el("line", { class: "axis", x1: L, x2: R, y1: MID, y2: MID });
         el("line", { class: "axis", x1: L, x2: L, y1: MID - 1.5 * SC, y2: MID + 1.5 * SC });
         el("line", { class: "axis", x1: CX - 1.5 * SC, x2: CX + 1.5 * SC, y1: MID, y2: MID });
@@ -194,13 +398,263 @@
         el("circle", { class: "dot", cx: px, cy: py, r: 3.5 });
         el("circle", { class: "dot", cx: tx(tau), cy: py, r: 3.5 });
       }
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { tau = TMAX; draw(); return; }
-      let running = false;
-      new IntersectionObserver(es => es.forEach(e => {
-        if (e.isIntersecting && !running) { running = true; last = 0; requestAnimationFrame(function loop(n) { if (!running) return; const dt = last ? Math.min(0.1, (n - last) / 1000) : 0; last = n; tau += dt * 1.5; if (tau > TMAX) tau = 0; draw(); requestAnimationFrame(loop); }); }
-        else if (!e.isIntersecting) running = false;
-      })).observe(box);
+      let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let visible = false, frame = null;
+      if (paused) tau = TMAX;
+      const updateToggle = bindCircleToggle(svg, CX, MID, SC, () => { paused = !paused; playback(); });
+      const tick = now => {
+        const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+        last = now; tau += dt * 1.5;
+        if (tau > TMAX) tau = 0;
+        draw(); frame = requestAnimationFrame(tick);
+      };
+      function playback() {
+        updateToggle(paused);
+        if (visible && !paused && frame === null) { last = 0; frame = requestAnimationFrame(tick); }
+        else if ((!visible || paused) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = 0; }
+      }
+      new IntersectionObserver(entries => {
+        visible = entries.some(entry => entry.isIntersecting); playback();
+      }).observe(box);
+      playback();
       draw();
+    })();
+
+    (function () {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function setCircle(box, degrees) {
+        const a = (degrees % 360) * Math.PI / 180;
+        const x = 120 + 86 * Math.cos(a), y = 115 - 86 * Math.sin(a);
+        const arm = box.querySelector(".arm"), tip = box.querySelector(".tip");
+        arm.setAttribute("x2", x); arm.setAttribute("y2", y);
+        tip.setAttribute("cx", x); tip.setAttribute("cy", y);
+        const sweep = box.querySelector(".sweep");
+        if (sweep) {
+          const withinTurn = degrees % 360 || (degrees ? 360 : 0);
+          const steps = Math.ceil(withinTurn / 4), points = [];
+          for (let i = 0; i <= steps; i++) {
+            const t = withinTurn * Math.PI / 180 * i / Math.max(1, steps);
+            points.push(`${i ? "L" : "M"}${120 + 28 * Math.cos(t)} ${115 - 28 * Math.sin(t)}`);
+          }
+          sweep.setAttribute("d", points.join(" "));
+        }
+      }
+      const frequency = document.querySelector(".frequency-widget");
+      const angle = document.querySelector(".angle-widget");
+      const angular = document.querySelector(".angular-widget");
+      // Typeset each digit once; animation only switches which glyphs are visible.
+      const degreePlaces = [...angle.querySelectorAll("[data-degree-place]")].map(slot => ({
+        slot, digits: [...slot.querySelectorAll("[data-digit]")]
+      }));
+      let previousDegrees = null;
+      function updateDegrees(value) {
+        const whole = Math.floor(value);
+        if (whole === previousDegrees) return;
+        previousDegrees = whole;
+        const number = String(whole).padStart(4, " ");
+        degreePlaces.forEach(({ slot, digits }, i) => {
+          slot.hidden = number[i] === " ";
+          digits.forEach(digit => { digit.hidden = digit.dataset.digit !== number[i]; });
+        });
+        angle.querySelector("output").setAttribute("aria-label", `${whole} degrees`);
+      }
+      function render(elapsed) {
+        // All three circles use the same angle, clock, and reset.
+        const progress = Math.min(1, (elapsed % 14) / 12);
+        const degrees = progress * 2160;
+        const turns = Math.min(6, Math.floor(progress * 6 + 1e-8));
+        setCircle(frequency, degrees);
+        setCircle(angle, degrees);
+        setCircle(angular, degrees);
+        frequency.querySelectorAll("[data-frequency]").forEach(label => {
+          label.hidden = Number(label.dataset.frequency) !== turns;
+        });
+        frequency.querySelector("output").setAttribute("aria-label", `f = ${turns} hertz`);
+        updateDegrees(degrees);
+        angular.querySelectorAll("[data-angular]").forEach(label => {
+          label.hidden = Number(label.dataset.angular) !== turns;
+        });
+        angular.querySelector("output").setAttribute("aria-label", `omega = ${turns * 2} pi radians per second`);
+      }
+      let elapsed = reduce ? 12 : 0, last = null, frame = null, paused = reduce;
+      const visible = new Set();
+      const toggles = [frequency, angle, angular].map(box => bindCircleToggle(box.querySelector("svg"), 120, 115, 86, () => {
+        paused = !paused; playback();
+      }));
+      const tick = now => {
+        if (last !== null) elapsed += Math.min(0.1, (now - last) / 1000);
+        last = now; render(elapsed); frame = requestAnimationFrame(tick);
+      };
+      function playback() {
+        toggles.forEach(update => update(paused));
+        if (visible.size && !paused && frame === null) {
+          last = null; frame = requestAnimationFrame(tick);
+        } else if ((!visible.size || paused) && frame !== null) {
+          cancelAnimationFrame(frame); frame = null; last = null;
+        }
+      }
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        });
+        playback();
+      });
+      render(elapsed); playback();
+      observer.observe(frequency);
+      observer.observe(angle);
+      observer.observe(angular);
+    })();
+  </script>
+  <script>
+    // One radian: a radius stands up on the circle, bends along it, and the angle it spans is one radian;
+    // then radius-length arcs are counted round the circle. Steps animate into one another.
+    (function () {
+      const box = document.getElementById("radian-widget"); if (!box) return;
+      const NS = "http://www.w3.org/2000/svg", svg = box.querySelector("svg");
+      const graphics = document.createElementNS(NS, "g"); svg.appendChild(graphics);
+      const CX = 120, CY = 115, R = 86, TAU = 2 * Math.PI;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // Four teaching stages map to the original geometry positions. Stage 2
+      // animates through both standing the radius up and wrapping it onto the arc.
+      const positions = [0, 2, 3, 4];
+      let currentStep = 0;
+      let p = 0, anim = null, transition = null, last = null, paused = false;
+      const el = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; graphics.appendChild(e); return e; };
+      const pt = (a, r = R) => [CX + r * Math.cos(a), CY - r * Math.sin(a)];
+      const arc = (a0, a1, r = R) => { let d = ""; const n = Math.max(2, Math.ceil((a1 - a0) * 30)); for (let i = 0; i <= n; i++) { const [x, y] = pt(a0 + (a1 - a0) * i / n, r); d += (i ? " L" : "M") + x.toFixed(1) + "," + y.toFixed(1); } return d; };
+      function draw() {
+        graphics.innerHTML = "";
+        el("circle", { class: "ring", cx: CX, cy: CY, r: R });
+        el("line", { class: "baseline", x1: CX, y1: CY, x2: CX + R, y2: CY });
+        if (p < 2) {
+          // the radius: lying from the centre, pivoting up about its outer end, then bending onto the circle
+          let d = ""; const n = 40;
+          for (let i = 0; i <= n; i++) {
+            const s = R * i / n; let x, y;
+            if (p <= 1) { const a = p * Math.PI / 2; x = CX + R - (R - s) * Math.cos(a); y = CY - (R - s) * Math.sin(a); if (p === 0) { x = CX + s; y = CY; } }
+            else { const k = p - 1, sx = CX + R, sy = CY - s, ax = CX + R * Math.cos(s / R), ay = CY - R * Math.sin(s / R); x = sx + (ax - sx) * k; y = sy + (ay - sy) * k; }
+            d += (i ? " L" : "M") + x.toFixed(1) + "," + y.toFixed(1);
+          }
+          el("path", { class: "r-line", d });
+          const lx = p <= 1 ? CX + R / 2 + (R / 2 + 12) * (p) : CX + R + 12, ly = p <= 1 ? CY - 8 - (R / 2 - 8) * p : CY - R / 2;
+          el("text", { class: "r", x: lx, y: ly, "text-anchor": "middle" }, "r");
+        } else {
+          // arcs of one radius each, laid round the circle
+          const count = p < 3 ? 1 : 1 + Math.min(5, (p - 3) * 6);
+          for (let k = 0; k < Math.ceil(count); k++) {
+            const a1 = Math.min(k + 1, count);
+            el("path", { class: "seg" + (k % 2 ? " alt" : ""), d: arc(k, a1) });
+            if (p >= 3 && a1 >= k + 1) {
+              const [lx, ly] = pt(k + 0.5, R + 17);
+              el("text", { class: "arc-number", x: lx, y: ly, "text-anchor": "middle", "dominant-baseline": "middle" }, String(k + 1));
+            }
+          }
+          if (p >= 3.95) el("path", { class: "tail", d: arc(6, TAU) });
+          // the second radius and the angle at the centre
+          if (p > 2) {
+            const k = Math.min(1, p - 2), [x, y] = pt(1);
+            el("line", { class: "r-line", x1: CX, y1: CY, x2: CX + (x - CX) * k, y2: CY + (y - CY) * k });
+            el("line", { class: "r-line", x1: CX, y1: CY, x2: CX + R, y2: CY });
+            if (k > 0.6) { el("path", { class: "sweep", d: arc(0, 1, 24) }); el("text", { x: CX + 36 * Math.cos(0.5), y: CY - 36 * Math.sin(0.5) + 4, "text-anchor": "middle" }, "1"); }
+          } else {
+            const [mx, my] = pt(0.5, R + 14); el("text", { class: "r", x: mx, y: my + 4, "text-anchor": "middle" }, "r");
+          }
+          if (p >= 3.95) { const [tx, ty] = pt(6.14, R + 36); el("text", { class: "arc-remainder", x: tx, y: ty, "text-anchor": "middle", "dominant-baseline": "middle" }, "0.28"); }
+        }
+        el("circle", { class: "dot", cx: CX, cy: CY, r: 2 });
+      }
+      const updateToggle = bindCircleToggle(svg, CX, CY, R, () => { paused = !paused; playback(); });
+      const tick = now => {
+        if (last !== null) transition.elapsed += Math.max(0, now - last);
+        last = now;
+        const k = Math.min(1, transition.elapsed / transition.duration), eased = k * k * (3 - 2 * k);
+        p = transition.from + (transition.target - transition.from) * eased;
+        draw();
+        if (k < 1) anim = requestAnimationFrame(tick);
+        else { transition = null; anim = null; last = null; }
+      };
+      function playback() {
+        updateToggle(paused);
+        if (paused && anim !== null) { cancelAnimationFrame(anim); anim = null; last = null; }
+        else if (!paused && transition && anim === null) { last = null; anim = requestAnimationFrame(tick); }
+      }
+      function go(step) {
+        box.querySelectorAll("[data-step]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.step === step ? "true" : "false"));
+        box.querySelectorAll("[data-radian-caption]").forEach(label => {
+          label.hidden = Number(label.dataset.radianCaption) !== step;
+        });
+        cancelAnimationFrame(anim); anim = null; last = null;
+        const target = positions[step], adjacent = Math.abs(step - currentStep) <= 1;
+        currentStep = step;
+        if (reduce || !adjacent || target === p) { transition = null; p = target; draw(); playback(); return; }
+        transition = { from: p, target, elapsed: 0, duration: step === 1 ? 1800 : step === 3 ? 1600 : 900 };
+        playback();
+      }
+      box.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => go(+b.dataset.step)));
+      go(0);
+    })();
+  </script>
+  <script>
+    (function () {
+      const box = document.querySelector(".rate-widget"), slider = box.querySelector("input");
+      const arm = box.querySelector(".arm"), point = box.querySelector(".circle-point");
+      const wavePoint = box.querySelector(".wave-point"), link = box.querySelector(".link"), reveal = box.querySelector(".reveal");
+      const play = box.querySelector(".rate-play"), WINDOW = 2, PLAYBACK_SPEED = 0.25, TAU = 2 * Math.PI;
+      let rate = 1, mode = "f", elapsed = 0, last = null, frame = null, visible = false;
+      let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const updateToggle = bindCircleToggle(box.querySelector("svg"), 72, 96, 54, () => { paused = !paused; playback(); });
+      function draw() {
+        const a = TAU * rate * elapsed;
+        const x = 72 + 54 * Math.cos(a), y = 96 - 54 * Math.sin(a), wx = 170 + elapsed / WINDOW * 450;
+        arm.setAttribute("x2", x); arm.setAttribute("y2", y);
+        point.setAttribute("cx", x); point.setAttribute("cy", y);
+        wavePoint.setAttribute("cx", wx); wavePoint.setAttribute("cy", y);
+        link.setAttribute("x1", x); link.setAttribute("x2", wx); link.setAttribute("y1", y); link.setAttribute("y2", y);
+        reveal.setAttribute("width", elapsed / WINDOW * 450);
+      }
+      function rebuildWave() {
+        const points = [];
+        for (let i = 0; i <= 480; i++) {
+          const t = i / 480 * WINDOW;
+          points.push(`${i ? "L" : "M"}${170 + i / 480 * 450} ${96 - 54 * Math.sin(TAU * rate * t)}`);
+        }
+        const path = points.join(" ");
+        box.querySelector(".wave").setAttribute("d", path);
+        box.querySelector(".trace").setAttribute("d", path);
+      }
+      function labels() {
+        box.querySelectorAll("[data-rate-value]").forEach(label => {
+          label.hidden = Number(label.dataset.rateValue) !== rate || label.dataset.rateUnit !== mode;
+        });
+        const value = mode === "f" ? `${rate} hertz` : `${rate * 2} pi radians per second`;
+        slider.setAttribute("aria-valuetext", value);
+        box.querySelector("output").setAttribute("aria-label", value);
+      }
+      const tick = now => {
+        if (last !== null) elapsed = (elapsed + Math.min(0.1, (now - last) / 1000) * PLAYBACK_SPEED) % WINDOW;
+        last = now; draw(); frame = requestAnimationFrame(tick);
+      };
+      function playback() {
+        updateToggle(paused);
+        play.textContent = paused ? "Play" : "Pause";
+        if (visible && !paused && frame === null) { last = null; frame = requestAnimationFrame(tick); }
+        else if ((!visible || paused) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = null; }
+      }
+      slider.addEventListener("input", () => {
+        rate = Number(slider.value); elapsed = 0; last = null;
+        rebuildWave(); labels(); draw();
+      });
+      box.querySelectorAll("[data-rate-mode]").forEach(button => button.addEventListener("click", () => {
+        mode = button.dataset.rateMode;
+        box.querySelectorAll("[data-rate-mode]").forEach(b => b.setAttribute("aria-pressed", b === button ? "true" : "false"));
+        labels();
+      }));
+      play.addEventListener("click", () => { paused = !paused; playback(); });
+      new IntersectionObserver(entries => {
+        visible = entries.some(entry => entry.isIntersecting); playback();
+      }).observe(box);
+      rebuildWave(); labels(); draw(); playback();
     })();
   </script>
 </body>
