@@ -238,9 +238,10 @@
     .cycle-window-widget .background-wave { fill: none; stroke: var(--wave); stroke-opacity: 0.3; stroke-width: 1.7; }
     .cycle-window-widget .selected-wave { fill: none; stroke: var(--wave); stroke-width: 2.2; }
     .cycle-window-widget .cycle-shade { fill: var(--wave); fill-opacity: 0.07; }
-    .cycle-window-widget .window-start, .cycle-window-widget .window-end { stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1; }
-    .cycle-window-widget .window-bracket { fill: none; stroke: var(--ink); stroke-width: 1; }
-    .cycle-window-widget .start-point, .cycle-window-widget .end-point { fill: #fff; }
+    .cycle-window-widget .next-cycle-shade { fill: var(--wave); fill-opacity: 0.04; }
+    .cycle-window-widget .window-start, .cycle-window-widget .window-end, .cycle-window-widget .next-window-end { stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1; }
+    .cycle-window-widget .window-bracket, .cycle-window-widget .next-window-bracket { fill: none; stroke: var(--ink); stroke-width: 1; }
+    .cycle-window-widget .start-point, .cycle-window-widget .end-point, .cycle-window-widget .next-end-point { fill: #fff; }
     .cycle-window-widget text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: #fff; }
     .cycle-window-widget .time-label { fill: var(--dim); font-family: "IBM Plex Mono", monospace; font-size: 11px; }
     .cycle-window-widget .window-hit { fill: transparent; cursor: grab; touch-action: none; }
@@ -258,6 +259,24 @@
     .half-wave-comparison .legend { font-size: 15px; }
     .half-wave-comparison .zero-label { font-size: 13px; }
     .half-wave-comparison figcaption { margin-top: 0.8rem; color: var(--body); font-size: 1rem; line-height: 1.6; }
+    .bare-oscillation, .reference-oscillation { margin: 1.5rem auto 2rem; max-width: 26rem; }
+    .bare-oscillation > svg, .reference-oscillation > svg { display: block; width: min(20rem, 100%); margin: 0 auto; }
+    .bare-oscillation .oscillating-point, .reference-oscillation .oscillating-point { fill: var(--wave); }
+    .reference-oscillation .full-journey { stroke: var(--wave); stroke-opacity: 0.25; stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+    .reference-oscillation .displacement-line { stroke: var(--wave); stroke-width: 2.5; stroke-linecap: round; }
+    .reference-oscillation .reference-point { fill: #fff; }
+    .reference-oscillation input { display: block; width: min(20rem, 80%); margin: 0.8rem auto 0; accent-color: var(--wave); cursor: pointer; }
+    .reference-oscillation input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .path-comparison { margin: 2rem 0; }
+    .path-comparison > svg { display: block; width: 100%; }
+    .path-comparison path { fill: none; stroke: var(--wave); stroke-opacity: 0.4; stroke-width: 1.7; stroke-dasharray: 2 5; stroke-linecap: round; }
+    .path-comparison .reset-point, .path-comparison .return-point { fill: var(--wave); }
+    .path-comparison text, .bare-oscillation text { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: #fff; }
+    .path-comparison .motion-hit { fill: transparent; cursor: pointer; }
+    .path-comparison .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .bare-oscillation { max-width: 40rem; }
+    .bare-oscillation > svg { width: 100%; }
+    .bare-oscillation .number-axis, .bare-oscillation .number-ticks { fill: none; stroke: var(--dim); stroke-width: 1; }
   </style>
 </head>
 <body>
@@ -269,6 +288,7 @@
     <p>If the point moves around the circle at a constant rate of rotation, the waveform is a <strong>sinusoidal wave</strong>.</p>
     <div class="spin" aria-label="Interactive: a point travels round a circle, at a constant speed or at a varying speed, drawing the wave of its height against time."></div>
     <p>We measure the constant rate of rotation, rather than the constant speed at which the point travels around the circumference of the circle, because it allows us to keep the rotation rate independent of the circle’s size.</p>
+    <p>Imagine two points travelling at the same speed around different sized circles. The point travelling around the bigger circle will make fewer complete rotations during the same interval of time.</p>
     <div class="wv pair-widget">
       <svg viewBox="0 0 640 200" role="group" aria-label="Two circles with different radii and their connected waves. Compare equal rotation rates with equal travel speeds around the circles.">
         <g class="pair-drawing"></g>
@@ -460,29 +480,73 @@
       <figcaption id="height-change-caption">Over the same time interval, the height changes less near a peak and more near a centre-line crossing.</figcaption>
     </figure>
     <p>This form of change is called <strong>simple harmonic motion</strong>: the projection of uniform circular motion onto a fixed axis, tracking its vertical or horizontal position.</p>
-    <h2 id="oscillations-and-cycles">Oscillations and Cycles</h2>
+    <h2 id="oscillations-and-cycles">Cycles and Oscillations</h2>
     <p>One complete repetition of a pattern is called a <strong>cycle</strong>. It does not have to begin at a peak or trough. We can begin anywhere along the waveform, provided the interval contains one complete repetition of the pattern.</p>
     <div class="cycle-window-widget">
       <svg viewBox="0 0 640 205" role="img" aria-labelledby="cycle-window-title cycle-window-desc">
         <title id="cycle-window-title">A cycle can start anywhere along a triangle wave</title>
-        <desc id="cycle-window-desc">Three complete triangle-wave cycles. A highlighted window is exactly one period wide. Moving it changes the starting point, but the selected segment still contains one complete cycle and its endpoints remain at corresponding positions in the pattern.</desc>
-        <defs><clipPath id="cycle-window-clip"><rect class="cycle-clip" x="40" y="0" width="186.6666666667" height="205"/></clipPath></defs>
+        <desc id="cycle-window-desc">Three complete triangle-wave cycles with two adjacent highlighted windows. Each is exactly one period wide and contains the same pattern. Both windows move together, demonstrating that the selected cycle repeats immediately afterwards.</desc>
+        <defs><clipPath id="cycle-window-clip"><rect class="cycle-clip" x="40" y="0" width="373.3333333334" height="205"/></clipPath></defs>
         <line class="axis" x1="40" x2="600" y1="98" y2="98"/>
         <rect class="cycle-shade" x="40" y="43" width="186.6666666667" height="111"/>
+        <rect class="next-cycle-shade" x="226.666667" y="43" width="186.6666666667" height="111"/>
         <path class="background-wave"/>
         <path class="selected-wave" clip-path="url(#cycle-window-clip)"/>
         <path class="window-bracket" d="M40 36 V29 H226.666667 V36"/>
         <text class="window-label" x="133.333333" y="18" text-anchor="middle">one cycle</text>
+        <path class="next-window-bracket" d="M226.666667 36 V29 H413.333333 V36"/>
+        <text class="next-window-label" x="320" y="18" text-anchor="middle">next cycle</text>
         <line class="window-start" x1="40" x2="40" y1="43" y2="154"/>
         <line class="window-end" x1="226.666667" x2="226.666667" y1="43" y2="154"/>
+        <line class="next-window-end" x1="413.333333" x2="413.333333" y1="43" y2="154"/>
         <circle class="start-point" cx="40" cy="98" r="3.5"/>
         <circle class="end-point" cx="226.666667" cy="98" r="3.5"/>
+        <circle class="next-end-point" cx="413.333333" cy="98" r="3.5"/>
         <text class="time-label" x="600" y="187" text-anchor="end">time →</text>
-        <rect class="window-hit" x="40" y="43" width="186.6666666667" height="111"/>
+        <rect class="window-hit" x="40" y="43" width="373.3333333334" height="111"/>
       </svg>
-      <input type="range" min="0" max="2000" step="1" value="0" aria-label="Starting position of the one-cycle window" aria-valuetext="Window starts at 0 cycles and spans one complete cycle">
+      <input type="range" min="0" max="1000" step="1" value="0" aria-label="Starting position of the two adjacent cycle windows" aria-valuetext="Two matching one-cycle windows, starting at 0 cycles">
     </div>
-    <p>An <strong>oscillation</strong> is a variation that moves back and forth about a centre value. Our point’s height oscillates as it rises and falls about zero. Starting at a rising centre-line crossing, one complete oscillation takes the height to its maximum, down through zero to its minimum, and back to zero while rising.</p>
+    <p>You can think of an <strong>oscillation</strong> as a repetitive movement that travels backwards along the same path it travelled forwards.</p>
+    <div class="path-comparison">
+      <svg viewBox="0 0 640 220" role="group" aria-label="Compare a point that repeats its journey by resetting to the start, with a point that returns along the same path.">
+        <g>
+          <path class="reset-path" d="M32 100 C62 25 92 25 122 100 S182 175 212 100 S252 25 272 100"/>
+          <circle class="reset-point" cx="32" cy="100" r="4"/>
+          <text x="152" y="196" text-anchor="middle">Repeats, then resets</text>
+        </g>
+        <g transform="translate(320 0)">
+          <path class="return-path" d="M32 100 C62 25 92 25 122 100 S182 175 212 100 S252 25 272 100"/>
+          <circle class="return-point" cx="32" cy="100" r="4"/>
+          <text x="152" y="196" text-anchor="middle">Repeats, then reverses</text>
+        </g>
+      </svg>
+    </div>
+    <p>Imagine this on a number line, or abstractly as a quantity repeatedly increasing and decreasing between two values.</p>
+    <div class="bare-oscillation">
+      <svg viewBox="0 0 640 140" role="group" aria-label="An orange point moving left and right on a number line between minus one and plus one.">
+        <line class="number-axis" x1="80" x2="560" y1="65" y2="65"/>
+        <path class="number-ticks" d="M120 59 V71 M320 59 V71 M520 59 V71"/>
+        <text x="120" y="103" text-anchor="middle">−1</text>
+        <text x="320" y="103" text-anchor="middle">0</text>
+        <text x="520" y="103" text-anchor="middle">1</text>
+        <circle class="oscillating-point" cx="120" cy="65" r="4"/>
+      </svg>
+    </div>
+    <p>When working with quantities that oscillate, we can choose a <strong>reference value</strong> to measure displacement from.</p>
+    <p>For motion between two fixed extremes, there is a halfway point between them. Choosing that halfway point as our reference gives equal maximum distances on either side. We can label that reference zero to make the measurements easier to describe.</p>
+    <p>However, the reference could be anywhere along the journey. The oscillation refers to the back-and-forth motion itself.</p>
+    <p>Moving the reference doesn’t change when or where the dot reverses direction; it changes how far the dot is on either side of that reference. In other words, it changes our measurements of the oscillation, not the motion itself.</p>
+    <div class="reference-oscillation">
+      <svg viewBox="0 0 320 250" role="group" aria-label="The same up-and-down motion, with a movable white reference point, an orange displacement line, and a faint dotted path marking the full journey.">
+        <line class="full-journey" x1="160" x2="160" y1="65" y2="185"/>
+        <line class="displacement-line" x1="160" x2="160" y1="125" y2="185"/>
+        <circle class="reference-point" cx="160" cy="125" r="4.5"/>
+        <circle class="oscillating-point" cx="160" cy="185" r="4"/>
+      </svg>
+      <input class="reference-position" type="range" min="0" max="100" step="1" value="50" aria-label="Move the reference point from the bottom to the top of the journey" aria-valuetext="Reference at the midpoint of the journey">
+    </div>
+    <p>For our sinusoidal wave, starting at a rising centre-line crossing, one complete oscillation takes the height to its maximum, down through the centre line to its minimum, and back to the centre line while rising.</p>
     <p>This is one cycle of the oscillation. “Oscillation” describes the back-and-forth variation; “cycle” identifies one complete repetition.</p>
     <p>For a sinusoidal wave, each cycle corresponds to one complete rotation of the point. Frequency therefore counts complete oscillations, or cycles, per second.</p>
     <h3>Period</h3>
@@ -955,19 +1019,26 @@
       const hit = box.querySelector(".window-hit");
       let start = 0, dragOffset = 0;
       function draw(value) {
-        start = Math.max(0, Math.min(2, value));
-        const x = LEFT + start * PERIOD, end = x + PERIOD, y = MID - AMPLITUDE * triangle(start);
+        start = Math.max(0, Math.min(1, value));
+        const x = LEFT + start * PERIOD, end = x + PERIOD, nextEnd = end + PERIOD, y = MID - AMPLITUDE * triangle(start);
         for (const selector of [".cycle-shade", ".cycle-clip", ".window-hit"]) box.querySelector(selector).setAttribute("x", x);
+        box.querySelector(".next-cycle-shade").setAttribute("x", end);
         const a = box.querySelector(".window-start"), b = box.querySelector(".window-end");
         a.setAttribute("x1", x); a.setAttribute("x2", x);
         b.setAttribute("x1", end); b.setAttribute("x2", end);
+        const c = box.querySelector(".next-window-end");
+        c.setAttribute("x1", nextEnd); c.setAttribute("x2", nextEnd);
         box.querySelector(".window-bracket").setAttribute("d", `M${x} 36 V29 H${end} V36`);
         box.querySelector(".window-label").setAttribute("x", x + PERIOD / 2);
+        box.querySelector(".next-window-bracket").setAttribute("d", `M${end} 36 V29 H${nextEnd} V36`);
+        box.querySelector(".next-window-label").setAttribute("x", end + PERIOD / 2);
         const first = box.querySelector(".start-point"), last = box.querySelector(".end-point");
         first.setAttribute("cx", x); first.setAttribute("cy", y);
         last.setAttribute("cx", end); last.setAttribute("cy", y);
+        const next = box.querySelector(".next-end-point");
+        next.setAttribute("cx", nextEnd); next.setAttribute("cy", y);
         slider.value = Math.round(start * 1000);
-        slider.setAttribute("aria-valuetext", `Window starts at ${start.toFixed(3)} cycles and spans one complete cycle`);
+        slider.setAttribute("aria-valuetext", `Two matching one-cycle windows, starting at ${start.toFixed(3)} cycles`);
       }
       const localX = event => new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
       slider.addEventListener("input", () => draw(Number(slider.value) / 1000));
@@ -983,6 +1054,92 @@
       hit.addEventListener("pointerup", release);
       hit.addEventListener("pointercancel", release);
       draw(0);
+    })();
+  </script>
+  <script>
+    (function () {
+      const plain = document.querySelector(".bare-oscillation"), measured = document.querySelector(".reference-oscillation");
+      const reference = measured.querySelector(".reference-point"), line = measured.querySelector(".displacement-line");
+      const slider = measured.querySelector("input"), CY = 125, RANGE = 60, PERIOD = 8;
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let elapsed = 0, last = null, frame = null, paused = reduce;
+      const visible = new Set();
+      function draw() {
+        // Both points follow this one motion; moving the reference never changes time or position.
+        const y = CY + RANGE * Math.cos(elapsed / PERIOD * Math.PI * 2);
+        plain.querySelector(".oscillating-point").setAttribute("cx",320 - 200 * Math.cos(elapsed / PERIOD * Math.PI * 2));
+        measured.querySelector(".oscillating-point").setAttribute("cy",y);
+        const fraction = Math.max(0,Math.min(100,Number(slider.value))) / 100;
+        const referenceY = CY + RANGE - 2 * RANGE * fraction;
+        reference.setAttribute("cy",referenceY);
+        line.setAttribute("y1",referenceY); line.setAttribute("y2",y);
+        slider.setAttribute("aria-valuetext",fraction === 0.5
+          ? "Reference at the midpoint of the journey"
+          : `Reference ${Math.round(fraction * 100)} percent of the way from bottom to top`);
+      }
+      function toggle() { paused = !paused; playback(); }
+      const plainSvg = plain.querySelector("svg"), hit = document.createElementNS("http://www.w3.org/2000/svg","rect");
+      for (const [key,value] of Object.entries({ class:"circle-toggle", x:72, y:25, width:496, height:85, rx:8, role:"button", tabindex:0 })) hit.setAttribute(key,value);
+      hit.addEventListener("click",toggle);
+      hit.addEventListener("keydown",event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); } });
+      plainSvg.appendChild(hit);
+      const toggles = [
+        paused => hit.setAttribute("aria-label",paused?"Resume animation":"Pause animation"),
+        bindCircleToggle(measured.querySelector("svg"),160,CY,100,toggle)
+      ];
+      const tick = now => {
+        if (last !== null) elapsed = (elapsed + Math.min(0.1,(now-last)/1000)) % PERIOD;
+        last = now; draw(); frame = requestAnimationFrame(tick);
+      };
+      function playback() {
+        toggles.forEach(update => update(paused));
+        if (visible.size && !paused && frame === null) { last = null; frame = requestAnimationFrame(tick); }
+        else if ((!visible.size || paused) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = null; }
+      }
+      slider.addEventListener("input",draw);
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => { if (entry.isIntersecting) visible.add(entry.target); else visible.delete(entry.target); });
+        playback();
+      });
+      observer.observe(plain); observer.observe(measured);
+      draw(); playback();
+    })();
+  </script>
+  <script>
+    (function () {
+      const box = document.querySelector(".path-comparison"), svg = box.querySelector("svg");
+      const resetPath = box.querySelector(".reset-path"), returnPath = box.querySelector(".return-path");
+      const length = resetPath.getTotalLength();
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let elapsed = reduced ? 1.5 : 0, paused = reduced, visible = false, last = null, frame = null;
+      function draw() {
+        // Three seconds to travel the path, then a short hold at the end.
+        // The left point resets; the right one retraces the path on the next leg.
+        const leg = elapsed % 3.5, fraction = Math.min(1,leg/3);
+        const returning = elapsed % 7 >= 3.5;
+        const a = resetPath.getPointAtLength(length*fraction);
+        const b = returnPath.getPointAtLength(length*(returning?1-fraction:fraction));
+        const first = box.querySelector(".reset-point"), second = box.querySelector(".return-point");
+        first.setAttribute("cx",a.x); first.setAttribute("cy",a.y);
+        second.setAttribute("cx",b.x); second.setAttribute("cy",b.y);
+      }
+      const hit = document.createElementNS("http://www.w3.org/2000/svg","rect");
+      for (const [key,value] of Object.entries({ class:"motion-hit", x:16, y:15, width:608, height:155, rx:8, role:"button", tabindex:0 })) hit.setAttribute(key,value);
+      const toggle = () => { paused = !paused; playback(); };
+      hit.addEventListener("click",toggle);
+      hit.addEventListener("keydown",event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); } });
+      svg.appendChild(hit);
+      const tick = now => {
+        if (last !== null) elapsed = (elapsed+Math.min(.1,(now-last)/1000)) % 7;
+        last=now; draw(); frame=requestAnimationFrame(tick);
+      };
+      function playback() {
+        hit.setAttribute("aria-label",paused?"Resume path comparison":"Pause path comparison");
+        if (visible && !paused && frame === null) { last=null; frame=requestAnimationFrame(tick); }
+        else if ((!visible || paused) && frame !== null) { cancelAnimationFrame(frame); frame=null; last=null; }
+      }
+      new IntersectionObserver(entries=>{ visible=entries.some(e=>e.isIntersecting);playback(); }).observe(box);
+      draw();playback();
     })();
   </script>
 </body>
