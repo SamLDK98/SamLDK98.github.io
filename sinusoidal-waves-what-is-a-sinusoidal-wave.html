@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Is a Sinusoidal Wave? | Sinusoidal Waves | Sam Kirwan</title>
+  <meta name="description" content="A sinusoidal wave is the height of a point moving steadily around a circle. Why it has the shape it does, and the three properties that describe it." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:    #0e0e11;
+      --ink:   #f4f6ff;
+      --body:  rgba(243, 246, 255, 0.88);
+      --dim:   rgba(238, 242, 252, 0.5);
+      --faint: rgba(238, 242, 252, 0.15);
+      --hair:  rgba(238, 242, 252, 0.08);
+      --wave:  #e8a33d;
+      --measure: 40rem;
+    }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--body); font-family: "Spectral", Georgia, serif; -webkit-font-smoothing: antialiased; }
+    .sheet { width: min(var(--measure), calc(100% - 2.4rem)); margin: 0 auto; padding: clamp(2.4rem, 7vh, 4.5rem) 0 4rem; }
+    .crumb { font-family: "IBM Plex Mono", monospace; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); text-decoration: none; }
+    .crumb::before { content: "← "; }
+    .crumb:hover { color: var(--ink); }
+    h1 { margin: 1.2rem 0 1.8rem; font-weight: 400; font-size: clamp(2.3rem, 7.4vw, 3.9rem); line-height: 1.05; color: var(--ink); }
+    .page-heading { margin-bottom: 2.8rem; }
+    .page-heading h1 { font-size: clamp(1.7rem, 7.2vw, 3.65rem); line-height: 1.12; margin-bottom: 1.4rem; }
+    .page-heading h1 span { display: block; }
+    .page-heading .motion-hint { font-size: clamp(1.1rem, 2.4vw, 1.22rem); line-height: 1.6; color: var(--body); }
+    h2 { margin: 3rem 0 1rem; font-weight: 400; font-size: clamp(1.45rem, 3.6vw, 1.9rem); color: var(--ink); }
+    p, li { font-size: clamp(1.1rem, 2.4vw, 1.22rem); line-height: 1.7; }
+    p + p, .math + p, p + .math, .wv + p, ul + p { margin-top: 0.9rem; }
+    ul { margin: 0.9rem 0 0 1.3rem; }
+    li + li { margin-top: 0.3rem; }
+    strong { color: var(--ink); font-weight: 500; }
+    .math { margin: 1.1rem 0; color: var(--ink); }
+    .c-wave { color: var(--wave); }
+    a { color: #b9a8d4; }
+    .next { margin-top: 2.6rem; font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; }
+    .next a { color: var(--wave); text-decoration: none; border-bottom: 1px solid rgba(232, 163, 61, 0.4); }
+    .next a:hover { border-bottom-color: var(--wave); }
+    /* the way on to the next page: a single arrow, bottom right */
+    /* out in the right-hand margin, partway in from the edge, glowing softly */
+    .sheet p.next-down { display: flex; justify-content: flex-end; margin-top: 6rem; margin-right: calc((100% - 100vw) / 4); }
+    .next-down a {
+      display: inline-block; color: var(--wave); text-decoration: none; font-size: 2.6rem; line-height: 1;
+      text-shadow: 0 0 10px rgba(232, 163, 61, 0.55), 0 0 26px rgba(232, 163, 61, 0.3);
+      transition: transform 0.25s ease, text-shadow 0.25s ease;
+    }
+    .next-down a:hover, .next-down a:focus-visible {
+      transform: translateX(4px); outline: none;
+      text-shadow: 0 0 12px rgba(232, 163, 61, 0.8), 0 0 34px rgba(232, 163, 61, 0.45);
+    }
+
+    /* the parameters of the circle, each linked to the property of the wave it sets */
+    figure.map { margin: 1.6rem 0 1.2rem; }
+    figure.map svg { display: block; width: 100%; overflow: visible; }
+    figure.map .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.55; stroke-width: 1.3; }
+    figure.map .arc, figure.map .arm { fill: none; stroke: var(--wave); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    figure.map .axis { stroke: var(--faint); stroke-width: 1; }
+    figure.map .pt { fill: var(--wave); }
+    figure.map .lab { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: var(--ink); }
+    figure.map .lab .sym { font-style: italic; fill: var(--wave); }
+    figure.map .link { fill: none; stroke: var(--dim); stroke-width: 1.2; }
+    figure.map .wave1 { fill: none; stroke: var(--wave); stroke-width: 1.6; }
+    figure.map .wave2 { fill: none; stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 4 4; }
+    ul.after-colon { margin-top: 1.5rem; }
+    hr { border: 0; border-top: 1px solid var(--faint); margin: 3.6rem 0 2.4rem; }
+    .math.big { font-size: 1.3em; margin: 1.6rem 0 1.8rem; }
+    /* each term of the function, with what it means */
+    ul.terms { list-style: none; margin: 1.4rem 0 1.4rem; }
+    ul.terms li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: baseline; }
+    ul.terms li + li { margin-top: 0.9rem; }
+    ul.terms .t { color: var(--ink); text-align: right; }
+    @media (max-width: 560px) { ul.terms li { grid-template-columns: 1fr; gap: 0.2rem; } ul.terms .t { text-align: left; } }
+    .nw { white-space: nowrap; }
+    .pair-ctl { display: flex; justify-content: center; gap: 0.5rem; margin-top: 2.4rem; flex-wrap: wrap; }
+    .pair-ctl button { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.06em; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--faint); background: none; color: var(--dim); cursor: pointer; }
+    .pair-ctl button[aria-pressed="true"] { color: var(--ink); border-color: var(--dim); }
+    .pair-key { display: flex; justify-content: center; gap: 1.6rem; margin-top: 0.6rem; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; color: var(--dim); }
+    .pair-key .b { color: var(--wave); } .pair-key .s { color: #7aa7ff; }
+    .wv .ring2 { fill: none; stroke: #7aa7ff; stroke-opacity: 0.55; stroke-width: 1.3; }
+    .wv .arm2 { stroke: #7aa7ff; stroke-width: 1.8; }
+    .wv .trace2 { fill: none; stroke: #7aa7ff; stroke-width: 2.2; }
+    .wv .wave2 { fill: none; stroke: #7aa7ff; stroke-width: 1.4; stroke-opacity: 0.3; }
+    .wv .dot2 { fill: #7aa7ff; }
+
+    /* the circle-and-wave widgets */
+    .wv { margin: 1.8rem 0 1.4rem; }
+    .pair-widget { margin-bottom: 3.2rem; }
+    .wv svg { display: block; width: 100%; overflow: visible; }
+    .wv text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: var(--dim); }
+    .wv .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .wv .grid { stroke: var(--hair); stroke-width: 1; }
+    .wv .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.5; stroke-width: 1.3; }
+    .wv .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .wv .wave { fill: none; stroke: var(--wave); stroke-width: 1.4; stroke-opacity: 0.3; }
+    .wv .trace { fill: none; stroke: var(--wave); stroke-width: 2.2; }
+    .wv .ghost { fill: none; stroke: var(--dim); stroke-width: 1.3; stroke-dasharray: 5 5; }
+    .wv .link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .wv .dot { fill: var(--wave); }
+    .wv .start { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+    .ctl { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.2rem 3rem; margin-top: 1.4rem; }
+    .dial-ctl { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .dial-ctl .name { font-family: "Spectral", Georgia, serif; font-style: italic; font-size: 2.4rem; line-height: 1; color: var(--wave); }
+    .dial-ctl .row { display: flex; align-items: center; gap: 0.7rem; }
+    .dial-ctl .val { font-family: "IBM Plex Mono", monospace; font-size: 1.05rem; color: var(--ink); min-width: 3.6rem; text-align: center; }
+    .round {
+      font: inherit; font-size: 1rem; line-height: 1; width: 2rem; height: 2rem; border-radius: 50%;
+      background: none; border: 1px solid var(--faint); color: var(--ink); cursor: pointer;
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .round:hover:not(:disabled) { border-color: var(--dim); }
+    .round:disabled { opacity: 0.25; cursor: default; }
+    .round:focus-visible { outline: 1px solid var(--dim); outline-offset: 3px; }
+    /* the point on the circle, at a constant or varying speed */
+    .spin { margin: 1.8rem 0 1.4rem; }
+    .spin svg { display: block; width: 100%; overflow: visible; }
+    .spin .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .spin .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.5; stroke-width: 1.3; }
+    .spin .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .spin .wave { fill: none; stroke: var(--wave); stroke-width: 1.4; stroke-opacity: 0.25; }
+    .spin .trace { fill: none; stroke: var(--wave); stroke-width: 2.2; }
+    .spin .link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .spin .dot { fill: var(--wave); }
+    .spin-ctl { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.6rem; flex-wrap: wrap; }
+    .spin-ctl button { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.06em; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--faint); background: none; color: var(--dim); cursor: pointer; }
+    .spin-ctl button[aria-pressed="true"] { color: var(--ink); border-color: var(--dim); }
+    /* some periodic waves that are not sinusoidal */
+    h2.periodicity-heading { margin-top: clamp(3rem, 7vh, 5rem); }
+    figure.periodic { margin: 1.8rem 0 1.4rem; }
+    figure.periodic svg { display: block; width: 100%; overflow: visible; }
+    figure.periodic .axis { stroke: var(--faint); stroke-width: 1; }
+    figure.periodic .w { fill: none; stroke: var(--wave); stroke-width: 1.6; stroke-linejoin: round; }
+    figure.periodic text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: var(--dim); }
+    /* compact circle animations with a single readout to the right */
+    .spin + p { margin-top: 3.2rem; }
+    .rotation-demo { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; column-gap: 1.2rem; margin: 1.5rem auto 2rem; max-width: 23rem; }
+    .rotation-demo > svg { display: block; width: 100%; }
+    .rotation-demo .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.35; stroke-width: 1.3; }
+    .rotation-demo .baseline { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 4; }
+    .rotation-demo .sweep { fill: none; stroke: var(--wave); stroke-width: 1.5; }
+    .rotation-demo .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .rotation-demo .dot { fill: var(--wave); }
+    .rotation-demo output { display: block; font-family: "IBM Plex Mono", monospace; font-size: clamp(1.35rem, 4vw, 1.8rem); line-height: 1.4; color: #fff; white-space: nowrap; }
+    .angular-widget output { font-size: clamp(1.1rem, 3vw, 1.35rem); }
+    .rotation-demo .demo-note { display: block; margin-top: 0.4rem; font-family: "IBM Plex Mono", monospace; font-size: 0.62rem; line-height: 1.6; color: var(--dim); }
+    .rotation-demo > div { position: relative; text-align: center; }
+    .rotation-demo > div .demo-note { position: absolute; top: 100%; left: 0; right: 0; }
+    .angle-widget output [hidden] { display: none; }
+    .frequency-widget .demo-note, .angular-widget .demo-note { margin-top: 0.9rem; }
+    .frequency-widget > div .demo-note { position: static; font-family: inherit; font-size: 0.92rem; color: rgba(244, 246, 255, 0.78); }
+    .frequency-widget output [hidden], .angular-widget output [hidden], .radian-widget output [hidden] { display: none; }
+    /* one radian: a radius laid along the circle, then counted round it */
+    .radian-widget { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; column-gap: 1.8rem; margin: 1.8rem auto 2rem; max-width: 32rem; text-align: center; }
+    .radian-widget > svg { display: block; width: 100%; overflow: visible; }
+    .radian-widget .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.35; stroke-width: 1.3; }
+    .radian-widget .baseline { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 4; }
+    .radian-widget .r-line { fill: none; stroke: var(--wave); stroke-width: 2; stroke-linecap: round; }
+    .radian-widget .seg { fill: none; stroke: var(--wave); stroke-width: 3; stroke-linecap: butt; }
+    .radian-widget .seg.alt { stroke-opacity: 0.5; }
+    .radian-widget .tail { fill: none; stroke: #fff; stroke-width: 3; }
+    .radian-widget .sweep { fill: none; stroke: var(--wave); stroke-width: 1.4; }
+    .radian-widget .dot { fill: var(--wave); }
+    .radian-widget text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: #fff; }
+    .radian-widget text.r { font-family: "Spectral", Georgia, serif; font-style: italic; font-size: 15px; fill: var(--wave); }
+    .radian-widget output { display: block; margin-top: 0.4rem; font-family: inherit; font-size: clamp(1rem, 2.2vw, 1.1rem); line-height: 1.7; color: #fff; min-height: 1.4em; }
+    .radian-widget .spin-ctl { margin-top: 1.8rem; gap: 0.1rem; }
+    .radian-widget .spin-ctl button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; }
+    .radian-widget .spin-ctl button::before { content: ""; width: 0.8rem; height: 0.8rem; border: 1.5px solid var(--dim); border-radius: 50%; background: transparent; }
+    .radian-widget .spin-ctl button[aria-pressed="true"]::before { border-color: var(--wave); background: var(--wave); }
+    .radian-widget .spin-ctl button:hover::before { border-color: var(--ink); }
+    .radian-widget .spin-ctl button:focus-visible { outline: none; }
+    .radian-widget .spin-ctl button:focus-visible::before { outline: 1px solid var(--ink); outline-offset: 4px; }
+    /* change rotation rate while keeping the same two-second graph */
+    .rate-widget { margin: 2rem 0 3rem; }
+    .rate-widget > svg { display: block; width: 100%; }
+    .rate-widget .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .rate-widget .grid { stroke: var(--hair); stroke-width: 1; }
+    .rate-widget .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.5; stroke-width: 1.3; }
+    .rate-widget .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .rate-widget .wave { fill: none; stroke: var(--wave); stroke-width: 1.8; stroke-opacity: 0.22; }
+    .rate-widget .trace { fill: none; stroke: var(--wave); stroke-width: 2; }
+    .rate-widget .link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .rate-widget .dot { fill: var(--wave); }
+    .rate-widget svg text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: var(--dim); }
+    .rate-widget .rate-controls { text-align: center; margin-top: 1rem; }
+    .rate-widget output { display: block; color: #fff; font-size: 1.5rem; min-height: 3.4rem; }
+    .rate-widget output [hidden] { display: none; }
+    .rate-widget input { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: 0.7rem auto 0; padding: 0; background: transparent; cursor: pointer; }
+    .rate-widget input::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--wave) 0%, var(--wave) var(--rate-position, 0%), #fff var(--rate-position, 0%), #fff 100%); }
+    .rate-widget input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--wave); }
+    .rate-widget input::-moz-range-track { height: 2px; border-radius: 1px; background: #fff; }
+    .rate-widget input::-moz-range-progress { height: 2px; background: var(--wave); }
+    .rate-widget input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--wave); }
+    .rate-widget .spin-ctl { margin-top: 1.2rem; }
+    .rate-widget button:focus-visible, .rate-widget input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .circle-toggle { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+    .circle-toggle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .height-change { margin: 2rem 0 1.8rem; }
+    .height-change > svg { display: block; width: 100%; overflow: visible; }
+    .height-change .whole-wave { fill: none; stroke: var(--wave); stroke-width: 2; }
+    .height-change .axis { stroke: var(--faint); stroke-width: 1; }
+    .height-change .time-window { fill: #fff; fill-opacity: 0.05; }
+    .height-change .step-guide { stroke: var(--ink); stroke-opacity: 0.3; stroke-width: 1; }
+    .height-change .height-step { stroke: #62b5e5; stroke-width: 3; }
+    .height-change .sample { fill: #fff; }
+    .height-change .time-bracket { fill: none; stroke: var(--dim); stroke-width: 1; }
+    .height-change text { font-family: "Spectral", Georgia, serif; fill: #fff; font-size: 21px; }
+    .height-change .change-label { fill: #62b5e5; }
+    .height-change .interval-label { font-size: 18px; }
+    .height-change figcaption { margin-top: 0.7rem; color: var(--body); font-size: 1rem; line-height: 1.6; }
+    .wave-interval-widget .height-bracket { fill: none; stroke: #62b5e5; stroke-width: 2; }
+    .wave-interval-widget .sample { fill: var(--wave); }
+    .wave-interval-widget .change-label { fill: #62b5e5; }
+    .height-speed-widget { margin: 2.4rem 0 2rem; }
+    .height-speed-widget > svg { display: block; width: 100%; }
+    .height-speed-widget .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.5; stroke-width: 1.4; }
+    .height-speed-widget .centre { stroke: var(--faint); stroke-width: 1; }
+    .height-speed-widget .radius { stroke: var(--wave); stroke-opacity: 0.4; stroke-width: 1.3; }
+    .height-speed-widget .height-bar { stroke: var(--wave); stroke-width: 2; }
+    .height-speed-widget .point { fill: var(--wave); }
+    .height-speed-widget .rotation-slider { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: 0 auto 1.4rem; padding: 0; background: transparent; cursor: pointer; }
+    .height-speed-widget .rotation-slider::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--wave) 0%, var(--wave) var(--rotation-position, 0%), #fff var(--rotation-position, 0%), #fff 100%); }
+    .height-speed-widget .rotation-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--wave); }
+    .height-speed-widget .rotation-slider::-moz-range-track { height: 2px; border-radius: 1px; background: #fff; }
+    .height-speed-widget .rotation-slider::-moz-range-progress { height: 2px; background: var(--wave); }
+    .height-speed-widget .rotation-slider::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--wave); }
+    .height-speed-widget .rotation-slider:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .height-speed-widget text { font-family: "Spectral", Georgia, serif; font-size: 18px; fill: var(--ink); }
+    .height-interval-widget .height-guide { stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 3 4; }
+    .height-interval-widget .interval-arc { fill: none; stroke: var(--wave); stroke-width: 3; }
+    .height-interval-widget .next-point { fill: var(--wave); }
+    .height-interval-widget .change-bracket { fill: none; stroke: #62b5e5; stroke-width: 1.5; }
+    .height-interval-widget .change-label { fill: #62b5e5; }
+    .cycle-example { margin: 1.8rem 0; }
+    .cycle-example > svg { display: block; width: 100%; overflow: visible; }
+    .cycle-example .axis { stroke: var(--faint); stroke-width: 1; }
+    .cycle-example .wave { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .cycle-example .cycle-bracket { fill: none; stroke: var(--ink); stroke-width: 1; }
+    .cycle-example .marker { fill: var(--ink); }
+    .cycle-example text { font-family: "Spectral", Georgia, serif; fill: var(--ink); }
+    .cycle-example .plot-title { font-size: 17px; }
+    .cycle-example .annotation { font-size: 15px; }
+    .cycle-example .stage { fill: none; stroke: var(--wave); stroke-opacity: 0.65; stroke-width: 1.3; }
+    .cycle-example .stage-label { font-size: 23px; }
+    .cycle-example .sequence-arrow { fill: none; stroke: var(--dim); stroke-width: 1.2; }
+    .cycle-example figcaption { margin-top: 0.7rem; font-size: 1rem; line-height: 1.6; color: var(--body); }
+    .sheet h3 { margin: 2.3rem 0 0.9rem; font-weight: 400; font-size: 1.35rem; line-height: 1.3; color: var(--ink); }
+    .cycle-window-widget { margin: 2rem 0; }
+    .cycle-window-widget > svg { display: block; width: 100%; }
+    .cycle-window-widget .axis { stroke: var(--faint); stroke-width: 1; }
+    .cycle-window-widget .background-wave { fill: none; stroke: var(--wave); stroke-opacity: 0.3; stroke-width: 1.7; }
+    .cycle-window-widget .selected-wave { fill: none; stroke: var(--wave); stroke-width: 2.2; }
+    .cycle-window-widget .cycle-shade { fill: var(--wave); fill-opacity: 0.07; }
+    .cycle-window-widget .next-cycle-shade { fill: var(--wave); fill-opacity: 0.04; }
+    .cycle-window-widget .window-start, .cycle-window-widget .window-end, .cycle-window-widget .next-window-end { stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1; }
+    .cycle-window-widget .window-bracket, .cycle-window-widget .next-window-bracket { fill: none; stroke: var(--ink); stroke-width: 1; }
+    .cycle-window-widget .start-point, .cycle-window-widget .end-point, .cycle-window-widget .next-end-point { fill: #fff; }
+    .cycle-window-widget text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: #fff; }
+    .cycle-window-widget .window-hit { fill: transparent; cursor: grab; touch-action: none; }
+    .cycle-window-widget .window-hit:active { cursor: grabbing; }
+    .cycle-window-widget input { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: 0 auto 1.3rem; padding: 0; background: transparent; cursor: pointer; }
+    .cycle-window-widget input::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--wave) 0%, var(--wave) var(--cycle-position, 0%), #fff var(--cycle-position, 0%), #fff 100%); }
+    .cycle-window-widget input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--wave); }
+    .cycle-window-widget input::-moz-range-track { height: 2px; border-radius: 1px; background: #fff; }
+    .cycle-window-widget input::-moz-range-progress { height: 2px; background: var(--wave); }
+    .cycle-window-widget input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--wave); }
+    .cycle-window-widget input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .cycle-window-widget .window-caption { color: #fff; text-align: center; font-size: 1rem; line-height: 1.6; }
+    .half-wave-example { margin: 2rem 0; }
+    .half-wave-example svg { display: block; width: 100%; }
+    .half-wave-example .centre-line { stroke: var(--faint); stroke-width: 1; }
+    .half-wave-example .wave { fill: none; stroke: var(--wave); stroke-width: 2; }
+    .half-wave-example .second-half { fill: none; stroke: #62b5e5; stroke-width: 2; }
+    .half-wave-example .reflected-half { fill: none; stroke: #62b5e5; stroke-width: 2; stroke-dasharray: 5 5; }
+    .half-wave-example figcaption { margin-top: 0.7rem; font-size: 1rem; line-height: 1.6; color: var(--body); }
+    .half-wave-example text { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: var(--ink); }
+    .bare-oscillation, :is(.reference-oscillation, .fixed-reference-oscillation) { margin: 1.5rem auto 2rem; max-width: 26rem; }
+    .bare-oscillation > svg, :is(.reference-oscillation, .fixed-reference-oscillation) > svg { display: block; width: min(20rem, 100%); margin: 0 auto; }
+    .bare-oscillation .oscillating-point, :is(.reference-oscillation, .fixed-reference-oscillation) .oscillating-point { fill: var(--wave); }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .full-journey { stroke: var(--wave); stroke-opacity: 0.25; stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .displacement-line { stroke: var(--wave); stroke-width: 2.5; stroke-linecap: round; }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .reference-point { fill: #fff; }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .endpoint-label { font-family: "Spectral", Georgia, serif; font-size: 18px; fill: var(--ink); }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .displacement-label { font-family: "Spectral", Georgia, serif; font-size: 14px; fill: var(--ink); }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .displacement-value { font-family: "Spectral", Georgia, serif; font-size: 23px; font-variant-numeric: tabular-nums; fill: var(--ink); }
+    :is(.reference-oscillation, .fixed-reference-oscillation) input { display: block; width: min(20rem, 80%); margin: 0.8rem auto 0; accent-color: var(--wave); cursor: pointer; }
+    :is(.reference-oscillation, .fixed-reference-oscillation) input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .sinusoidal-displacement { margin: 2rem 0; }
+    .sinusoidal-displacement svg { display: block; width: 100%; }
+    .sinusoidal-displacement .axis { stroke: var(--dim); stroke-width: 1; }
+    .sinusoidal-displacement .centre { stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 3 4; }
+    .sinusoidal-displacement .wave { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .sinusoidal-displacement .journey { stroke: var(--wave); stroke-opacity: 0.25; stroke-width: 1.5; stroke-dasharray: 2 5; }
+    .sinusoidal-displacement .displacement { stroke: var(--wave); stroke-width: 2.5; }
+    .sinusoidal-displacement .graph-point, .sinusoidal-displacement .value-point { fill: var(--wave); }
+    .sinusoidal-displacement .reference { fill: #fff; }
+    .sinusoidal-displacement text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: var(--ink); }
+    .sinusoidal-displacement .readout { font-size: 14px; }
+    .sinusoidal-displacement .displacement-value { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .sinusoidal-displacement .motion-hit { fill: transparent; cursor: pointer; }
+    .sinusoidal-displacement .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .rhythmic-graph { margin: 2rem 0; }
+    .rhythmic-graph svg { display: block; width: 100%; }
+    .rhythmic-graph .axis { stroke: var(--dim); stroke-width: 1; }
+    .rhythmic-graph .wave { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .rhythmic-graph .moving-point { fill: var(--wave); }
+    .rhythmic-graph text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: var(--ink); }
+    .rhythmic-graph .motion-hit { fill: transparent; cursor: pointer; }
+    .rhythmic-graph .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .complex-oscillation { margin: 2rem 0; }
+    .complex-oscillation svg { display: block; width: 100%; }
+    .complex-oscillation .signal { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .complex-oscillation .moving-point, .complex-oscillation .value-point { fill: var(--wave); }
+    .complex-oscillation .axis, .complex-oscillation .ticks { fill: none; stroke: var(--dim); stroke-width: 1; }
+    .complex-oscillation text { font-family: "Spectral", Georgia, serif; font-size: 15px; fill: var(--ink); }
+    .complex-oscillation .motion-hit { fill: transparent; cursor: pointer; }
+    .complex-oscillation .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .drifting-oscillation { margin: 1.5rem auto 2rem; }
+    .drifting-oscillation svg { display: block; width: 100%; }
+    .drifting-oscillation .number-axis, .drifting-oscillation .scale-tick line { stroke: var(--dim); stroke-width: 1; }
+    .drifting-oscillation text { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+    .drifting-oscillation .moving-point { fill: var(--wave); }
+    .drifting-oscillation .trend-graph { margin-top: 1.5rem; }
+    .drifting-oscillation .trend-wave { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .drifting-oscillation .graph-point { fill: var(--wave); }
+    .drifting-oscillation .graph-hit { fill: transparent; cursor: pointer; }
+    .drifting-oscillation .graph-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .drifting-oscillation .current-value { fill: var(--wave); font-size: 16px; }
+    .drifting-oscillation .motion-hit { fill: transparent; cursor: pointer; }
+    .drifting-oscillation .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .changing-path { margin: 2rem 0; }
+    .changing-path svg { display: block; width: 100%; }
+    .changing-path .trail { fill: none; stroke: #fff; stroke-opacity: 0.55; stroke-width: 1.7; stroke-dasharray: 2 5; stroke-linecap: round; }
+    .changing-path .extent { fill: none; stroke: #fff; stroke-width: 8; }
+    .changing-path .moving-point { fill: var(--wave); }
+    .changing-path .motion-hit { fill: transparent; cursor: pointer; }
+    .changing-path .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .path-comparison { margin: 2rem 0; }
+    .path-comparison > svg { display: block; width: 100%; }
+    .path-comparison path { fill: none; stroke: var(--wave); stroke-opacity: 0.4; stroke-width: 1.7; stroke-dasharray: 2 5; stroke-linecap: round; }
+    .path-comparison .reset-point, .path-comparison .return-point { fill: var(--wave); }
+    .path-comparison text, .bare-oscillation text { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: #fff; }
+    .path-comparison .motion-hit { fill: transparent; cursor: pointer; }
+    .path-comparison .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .bare-oscillation { max-width: 40rem; }
+    .bare-oscillation > svg { width: 100%; }
+    .bare-oscillation .number-axis, .bare-oscillation .number-ticks { fill: none; stroke: var(--dim); stroke-width: 1; }
+    /* Radio choices for the first two demonstrations. */
+    .drift-modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 0.6rem; }
+    .spin > .spin-ctl, .pair-widget > .pair-ctl { gap: 0.5rem 2rem; }
+    .spin > .spin-ctl label, .pair-widget > .pair-ctl label, .drift-modes label { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 44px; padding: 0.25rem 0; font-family: inherit; font-size: clamp(1rem, 2.4vw, 1.15rem); line-height: 1.35; color: var(--dim); cursor: pointer; }
+    .spin > .spin-ctl input, .pair-widget > .pair-ctl input, .drift-modes input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; flex-shrink: 0; width: 1rem; height: 1rem; margin: 0; border: 1.5px solid var(--dim); border-radius: 50%; background: transparent; cursor: pointer; }
+    .spin > .spin-ctl input:checked, .pair-widget > .pair-ctl input:checked, .drift-modes input:checked { border-color: var(--wave); background: var(--wave); }
+    .spin > .spin-ctl input:checked + span, .pair-widget > .pair-ctl input:checked + span, .drift-modes input:checked + span { color: #fff; }
+    .spin > .spin-ctl input:focus-visible, .pair-widget > .pair-ctl input:focus-visible, .drift-modes input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .page-motion-toggle { position: fixed; top: 50%; right: max(4.5rem, calc((100vw - var(--measure)) / 4)); transform: translate(50%, -50%); z-index: 100; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+    .page-motion-toggle::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: #d94955; }
+    .page-motion-toggle:hover::before { background: #ef5b67; }
+    .page-motion-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    @media (max-width: 56rem) {
+      .page-motion-toggle { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <button class="page-motion-toggle" type="button" aria-label="Pause all animations" aria-pressed="false"></button>
+  <div class="sheet">
+    <header class="page-heading">
+      <h1><span>What Is a Sinusoidal Wave?</span></h1>
+      <p class="motion-hint"><em>Click on anything moving to pause it.</em></p>
+    </header>
+
+    <p><strong>Circular motion</strong> is the movement of a point around the circumference of a circle.</p>
+    <p>If we graph the point's height against time as it moves, we obtain a <strong>waveform</strong>.</p>
+    <p>If the point moves around the circle at a constant rate of rotation, the waveform is a <strong>sinusoidal wave</strong>.</p>
+    <div class="spin" aria-label="Interactive: a point travels round a circle, at a constant speed or at a varying speed, drawing the wave of its height against time."></div>
+    <h2>Sinusoidal Form</h2>
+    <p>The form of a sinusoidal wave is generated by tracking the vertical height of a point moving steadily around a circle. Notice that, although its rate of rotation is constant, the rate at which the height changes is slower near the top and bottom of the circle than near the sides.</p>
+    <div class="height-speed-widget height-interval-widget">
+      <svg viewBox="0 0 640 280" role="img" aria-label="Compare the change in height over a fixed short time interval as the point moves around a circle.">
+        <text x="156" y="23" text-anchor="middle">Height</text>
+        <line class="centre" x1="42" x2="270" y1="132" y2="132"/>
+        <circle class="ring" cx="156" cy="132" r="88"/>
+        <line class="radius" x1="156" y1="132" x2="244" y2="132"/>
+        <line class="height-bar" x1="244" x2="244" y1="132" y2="132"/>
+        <path class="interval-arc"/>
+        <line class="height-guide guide-start"/>
+        <line class="height-guide guide-end"/>
+        <path class="change-bracket"/>
+        <circle class="point" r="4"/>
+        <circle class="next-point" r="4"/>
+        <text class="change-label" x="472" y="139" text-anchor="middle">change in height</text>
+      </svg>
+      <input class="rotation-slider" type="range" min="0" max="360" step="1" value="0" aria-label="Position around the circle in degrees">
+    </div>
+    <p>The graph that tracks the vertical height crosses the centre line while the point is moving quickly up or down along the sides of the circle. It reaches its peaks and troughs while the point is moving more horizontally across the top and bottom.</p>
+    <div class="height-change height-speed-widget wave-interval-widget">
+      <svg viewBox="0 0 960 320" role="img" aria-label="Slide a fixed time interval along a sinusoidal wave to compare changes in height.">
+        <line class="axis" x1="32" x2="928" y1="145" y2="145"/>
+        <path class="whole-wave" d="M32.000 145.000 L33.400 143.979 L34.800 142.958 L36.200 141.937 L37.600 140.917 L39.000 139.897 L40.400 138.877 L41.800 137.859 L43.200 136.840 L44.600 135.823 L46.000 134.806 L47.400 133.791 L48.800 132.776 L50.200 131.763 L51.600 130.751 L53.000 129.740 L54.400 128.731 L55.800 127.723 L57.200 126.717 L58.600 125.713 L60.000 124.711 L61.400 123.710 L62.800 122.712 L64.200 121.716 L65.600 120.722 L67.000 119.730 L68.400 118.741 L69.800 117.754 L71.200 116.770 L72.600 115.789 L74.000 114.810 L75.400 113.835 L76.800 112.862 L78.200 111.893 L79.600 110.926 L81.000 109.963 L82.400 109.004 L83.800 108.048 L85.200 107.095 L86.600 106.146 L88.000 105.201 L89.400 104.260 L90.800 103.322 L92.200 102.389 L93.600 101.459 L95.000 100.534 L96.400 99.613 L97.800 98.697 L99.200 97.785 L100.600 96.878 L102.000 95.975 L103.400 95.077 L104.800 94.183 L106.200 93.295 L107.600 92.412 L109.000 91.533 L110.400 90.660 L111.800 89.792 L113.200 88.930 L114.600 88.072 L116.000 87.221 L117.400 86.375 L118.800 85.534 L120.200 84.699 L121.600 83.870 L123.000 83.047 L124.400 82.230 L125.800 81.419 L127.200 80.614 L128.600 79.816 L130.000 79.023 L131.400 78.237 L132.800 77.457 L134.200 76.684 L135.600 75.918 L137.000 75.158 L138.400 74.405 L139.800 73.658 L141.200 72.919 L142.600 72.186 L144.000 71.461 L145.400 70.742 L146.800 70.031 L148.200 69.327 L149.600 68.630 L151.000 67.941 L152.400 67.259 L153.800 66.585 L155.200 65.918 L156.600 65.259 L158.000 64.607 L159.400 63.963 L160.800 63.327 L162.200 62.699 L163.600 62.079 L165.000 61.466 L166.400 60.862 L167.800 60.266 L169.200 59.678 L170.600 59.099 L172.000 58.527 L173.400 57.964 L174.800 57.409 L176.200 56.863 L177.600 56.325 L179.000 55.796 L180.400 55.276 L181.800 54.764 L183.200 54.260 L184.600 53.766 L186.000 53.280 L187.400 52.803 L188.800 52.335 L190.200 51.876 L191.600 51.426 L193.000 50.985 L194.400 50.553 L195.800 50.130 L197.200 49.716 L198.600 49.312 L200.000 48.917 L201.400 48.530 L202.800 48.154 L204.200 47.786 L205.600 47.428 L207.000 47.079 L208.400 46.740 L209.800 46.410 L211.200 46.090 L212.600 45.779 L214.000 45.478 L215.400 45.187 L216.800 44.905 L218.200 44.632 L219.600 44.370 L221.000 44.117 L222.400 43.874 L223.800 43.640 L225.200 43.416 L226.600 43.202 L228.000 42.998 L229.400 42.804 L230.800 42.620 L232.200 42.445 L233.600 42.280 L235.000 42.126 L236.400 41.981 L237.800 41.846 L239.200 41.721 L240.600 41.606 L242.000 41.501 L243.400 41.406 L244.800 41.321 L246.200 41.245 L247.600 41.180 L249.000 41.125 L250.400 41.080 L251.800 41.045 L253.200 41.020 L254.600 41.005 L256.000 41.000 L257.400 41.005 L258.800 41.020 L260.200 41.045 L261.600 41.080 L263.000 41.125 L264.400 41.180 L265.800 41.245 L267.200 41.321 L268.600 41.406 L270.000 41.501 L271.400 41.606 L272.800 41.721 L274.200 41.846 L275.600 41.981 L277.000 42.126 L278.400 42.280 L279.800 42.445 L281.200 42.620 L282.600 42.804 L284.000 42.998 L285.400 43.202 L286.800 43.416 L288.200 43.640 L289.600 43.874 L291.000 44.117 L292.400 44.370 L293.800 44.632 L295.200 44.905 L296.600 45.187 L298.000 45.478 L299.400 45.779 L300.800 46.090 L302.200 46.410 L303.600 46.740 L305.000 47.079 L306.400 47.428 L307.800 47.786 L309.200 48.154 L310.600 48.530 L312.000 48.917 L313.400 49.312 L314.800 49.716 L316.200 50.130 L317.600 50.553 L319.000 50.985 L320.400 51.426 L321.800 51.876 L323.200 52.335 L324.600 52.803 L326.000 53.280 L327.400 53.766 L328.800 54.260 L330.200 54.764 L331.600 55.276 L333.000 55.796 L334.400 56.325 L335.800 56.863 L337.200 57.409 L338.600 57.964 L340.000 58.527 L341.400 59.099 L342.800 59.678 L344.200 60.266 L345.600 60.862 L347.000 61.466 L348.400 62.079 L349.800 62.699 L351.200 63.327 L352.600 63.963 L354.000 64.607 L355.400 65.259 L356.800 65.918 L358.200 66.585 L359.600 67.259 L361.000 67.941 L362.400 68.630 L363.800 69.327 L365.200 70.031 L366.600 70.742 L368.000 71.461 L369.400 72.186 L370.800 72.919 L372.200 73.658 L373.600 74.405 L375.000 75.158 L376.400 75.918 L377.800 76.684 L379.200 77.457 L380.600 78.237 L382.000 79.023 L383.400 79.816 L384.800 80.614 L386.200 81.419 L387.600 82.230 L389.000 83.047 L390.400 83.870 L391.800 84.699 L393.200 85.534 L394.600 86.375 L396.000 87.221 L397.400 88.072 L398.800 88.930 L400.200 89.792 L401.600 90.660 L403.000 91.533 L404.400 92.412 L405.800 93.295 L407.200 94.183 L408.600 95.077 L410.000 95.975 L411.400 96.878 L412.800 97.785 L414.200 98.697 L415.600 99.613 L417.000 100.534 L418.400 101.459 L419.800 102.389 L421.200 103.322 L422.600 104.260 L424.000 105.201 L425.400 106.146 L426.800 107.095 L428.200 108.048 L429.600 109.004 L431.000 109.963 L432.400 110.926 L433.800 111.893 L435.200 112.862 L436.600 113.835 L438.000 114.810 L439.400 115.789 L440.800 116.770 L442.200 117.754 L443.600 118.741 L445.000 119.730 L446.400 120.722 L447.800 121.716 L449.200 122.712 L450.600 123.710 L452.000 124.711 L453.400 125.713 L454.800 126.717 L456.200 127.723 L457.600 128.731 L459.000 129.740 L460.400 130.751 L461.800 131.763 L463.200 132.776 L464.600 133.791 L466.000 134.806 L467.400 135.823 L468.800 136.840 L470.200 137.859 L471.600 138.877 L473.000 139.897 L474.400 140.917 L475.800 141.937 L477.200 142.958 L478.600 143.979 L480.000 145.000 L481.400 146.021 L482.800 147.042 L484.200 148.063 L485.600 149.083 L487.000 150.103 L488.400 151.123 L489.800 152.141 L491.200 153.160 L492.600 154.177 L494.000 155.194 L495.400 156.209 L496.800 157.224 L498.200 158.237 L499.600 159.249 L501.000 160.260 L502.400 161.269 L503.800 162.277 L505.200 163.283 L506.600 164.287 L508.000 165.289 L509.400 166.290 L510.800 167.288 L512.200 168.284 L513.600 169.278 L515.000 170.270 L516.400 171.259 L517.800 172.246 L519.200 173.230 L520.600 174.211 L522.000 175.190 L523.400 176.165 L524.800 177.138 L526.200 178.107 L527.600 179.074 L529.000 180.037 L530.400 180.996 L531.800 181.952 L533.200 182.905 L534.600 183.854 L536.000 184.799 L537.400 185.740 L538.800 186.678 L540.200 187.611 L541.600 188.541 L543.000 189.466 L544.400 190.387 L545.800 191.303 L547.200 192.215 L548.600 193.122 L550.000 194.025 L551.400 194.923 L552.800 195.817 L554.200 196.705 L555.600 197.588 L557.000 198.467 L558.400 199.340 L559.800 200.208 L561.200 201.070 L562.600 201.928 L564.000 202.779 L565.400 203.625 L566.800 204.466 L568.200 205.301 L569.600 206.130 L571.000 206.953 L572.400 207.770 L573.800 208.581 L575.200 209.386 L576.600 210.184 L578.000 210.977 L579.400 211.763 L580.800 212.543 L582.200 213.316 L583.600 214.082 L585.000 214.842 L586.400 215.595 L587.800 216.342 L589.200 217.081 L590.600 217.814 L592.000 218.539 L593.400 219.258 L594.800 219.969 L596.200 220.673 L597.600 221.370 L599.000 222.059 L600.400 222.741 L601.800 223.415 L603.200 224.082 L604.600 224.741 L606.000 225.393 L607.400 226.037 L608.800 226.673 L610.200 227.301 L611.600 227.921 L613.000 228.534 L614.400 229.138 L615.800 229.734 L617.200 230.322 L618.600 230.901 L620.000 231.473 L621.400 232.036 L622.800 232.591 L624.200 233.137 L625.600 233.675 L627.000 234.204 L628.400 234.724 L629.800 235.236 L631.200 235.740 L632.600 236.234 L634.000 236.720 L635.400 237.197 L636.800 237.665 L638.200 238.124 L639.600 238.574 L641.000 239.015 L642.400 239.447 L643.800 239.870 L645.200 240.284 L646.600 240.688 L648.000 241.083 L649.400 241.470 L650.800 241.846 L652.200 242.214 L653.600 242.572 L655.000 242.921 L656.400 243.260 L657.800 243.590 L659.200 243.910 L660.600 244.221 L662.000 244.522 L663.400 244.813 L664.800 245.095 L666.200 245.368 L667.600 245.630 L669.000 245.883 L670.400 246.126 L671.800 246.360 L673.200 246.584 L674.600 246.798 L676.000 247.002 L677.400 247.196 L678.800 247.380 L680.200 247.555 L681.600 247.720 L683.000 247.874 L684.400 248.019 L685.800 248.154 L687.200 248.279 L688.600 248.394 L690.000 248.499 L691.400 248.594 L692.800 248.679 L694.200 248.755 L695.600 248.820 L697.000 248.875 L698.400 248.920 L699.800 248.955 L701.200 248.980 L702.600 248.995 L704.000 249.000 L705.400 248.995 L706.800 248.980 L708.200 248.955 L709.600 248.920 L711.000 248.875 L712.400 248.820 L713.800 248.755 L715.200 248.679 L716.600 248.594 L718.000 248.499 L719.400 248.394 L720.800 248.279 L722.200 248.154 L723.600 248.019 L725.000 247.874 L726.400 247.720 L727.800 247.555 L729.200 247.380 L730.600 247.196 L732.000 247.002 L733.400 246.798 L734.800 246.584 L736.200 246.360 L737.600 246.126 L739.000 245.883 L740.400 245.630 L741.800 245.368 L743.200 245.095 L744.600 244.813 L746.000 244.522 L747.400 244.221 L748.800 243.910 L750.200 243.590 L751.600 243.260 L753.000 242.921 L754.400 242.572 L755.800 242.214 L757.200 241.846 L758.600 241.470 L760.000 241.083 L761.400 240.688 L762.800 240.284 L764.200 239.870 L765.600 239.447 L767.000 239.015 L768.400 238.574 L769.800 238.124 L771.200 237.665 L772.600 237.197 L774.000 236.720 L775.400 236.234 L776.800 235.740 L778.200 235.236 L779.600 234.724 L781.000 234.204 L782.400 233.675 L783.800 233.137 L785.200 232.591 L786.600 232.036 L788.000 231.473 L789.400 230.901 L790.800 230.322 L792.200 229.734 L793.600 229.138 L795.000 228.534 L796.400 227.921 L797.800 227.301 L799.200 226.673 L800.600 226.037 L802.000 225.393 L803.400 224.741 L804.800 224.082 L806.200 223.415 L807.600 222.741 L809.000 222.059 L810.400 221.370 L811.800 220.673 L813.200 219.969 L814.600 219.258 L816.000 218.539 L817.400 217.814 L818.800 217.081 L820.200 216.342 L821.600 215.595 L823.000 214.842 L824.400 214.082 L825.800 213.316 L827.200 212.543 L828.600 211.763 L830.000 210.977 L831.400 210.184 L832.800 209.386 L834.200 208.581 L835.600 207.770 L837.000 206.953 L838.400 206.130 L839.800 205.301 L841.200 204.466 L842.600 203.625 L844.000 202.779 L845.400 201.928 L846.800 201.070 L848.200 200.208 L849.600 199.340 L851.000 198.467 L852.400 197.588 L853.800 196.705 L855.200 195.817 L856.600 194.923 L858.000 194.025 L859.400 193.122 L860.800 192.215 L862.200 191.303 L863.600 190.387 L865.000 189.466 L866.400 188.541 L867.800 187.611 L869.200 186.678 L870.600 185.740 L872.000 184.799 L873.400 183.854 L874.800 182.905 L876.200 181.952 L877.600 180.996 L879.000 180.037 L880.400 179.074 L881.800 178.107 L883.200 177.138 L884.600 176.165 L886.000 175.190 L887.400 174.211 L888.800 173.230 L890.200 172.246 L891.600 171.259 L893.000 170.270 L894.400 169.278 L895.800 168.284 L897.200 167.288 L898.600 166.290 L900.000 165.289 L901.400 164.287 L902.800 163.283 L904.200 162.277 L905.600 161.269 L907.000 160.260 L908.400 159.249 L909.800 158.237 L911.200 157.224 L912.600 156.209 L914.000 155.194 L915.400 154.177 L916.800 153.160 L918.200 152.141 L919.600 151.123 L921.000 150.103 L922.400 149.083 L923.800 148.063 L925.200 147.042 L926.600 146.021 L928.000 145.000"/>
+        <rect class="time-window" y="30" height="230"/>
+        <line class="step-guide"/>
+        <path class="height-bracket"/>
+        <circle class="sample start-sample" r="4"/>
+        <circle class="sample end-sample" r="4"/>
+        <text class="change-label" dominant-baseline="middle">change in height</text>
+        <path class="time-bracket"/>
+        <text class="interval-label" y="303" text-anchor="middle">fixed time interval</text>
+      </svg>
+      <input class="rotation-slider" type="range" min="0" max="1000" step="1" value="0" aria-label="Position of the fixed time window along the wave">
+    </div>
+    <h2>Three Properties</h2>
+    <p>Three parameters of this circular motion can vary:</p>
+    <ul class="after-colon">
+      <li>The speed at which the point travels around the circle.</li>
+      <li>The size of the circle (its radius).</li>
+      <li>The position the point starts from.</li>
+    </ul>
+    <p style="margin-top: 2.2rem">Each one sets a property of the resulting wave:</p>
+    <ul class="props after-colon">
+      <li><strong>Frequency</strong> <span class="c-wave">\((f)\)</span>: the number of complete oscillations (cycles) per second.</li>
+      <li><strong>Amplitude</strong> <span class="c-wave">\((A)\)</span>: the greatest height of the peaks, and depth of the troughs, measured from the centre line.</li>
+      <li><strong>Initial phase</strong> <span class="c-wave">\((\phi)\)</span>: where the wave starts, both its height on the <span class="nw">\(y\)-axis</span> and the direction it is moving in. Two waves can start at the same height, one rising and the other falling.</li>
+    </ul>
+    <div class="wv" data-dials="w A p" data-start="1,1,0"></div>
+    <p>The next page sets out the vocabulary for describing any repeating movement: cycles, oscillation and the centre line. The three pages after it take each property in turn.</p>
+
+    <p class="next-down"><a href="sinusoidal-waves-cycles-and-oscillation.html" aria-label="Next: Cycles, Oscillation and the Centre Line" title="Next: Cycles, Oscillation and the Centre Line">→</a></p>
+  </div>
+  <script>
+    // A shared override freezes every animation while preserving its individual pause state.
+    const pageMotion = (() => {
+      const listeners = new Set();
+      const button = document.querySelector(".page-motion-toggle");
+      let paused = false;
+      button.addEventListener("click", () => {
+        paused = !paused;
+        button.classList.toggle("is-paused", paused);
+        button.setAttribute("aria-pressed", String(paused));
+        const label = paused ? "Resume all animations" : "Pause all animations";
+        button.setAttribute("aria-label", label);
+        listeners.forEach(update => update());
+      });
+      return { get paused() { return paused; }, subscribe(update) { listeners.add(update); } };
+    })();
+    // An invisible, keyboard-accessible hit area covers the whole circle.
+    function bindCircleToggle(svg, cx, cy, r, toggle) {
+      svg.setAttribute("role", "group");
+      const hit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      for (const [key, value] of Object.entries({ class: "circle-toggle", cx, cy, r: r + 4, role: "button", tabindex: 0 })) hit.setAttribute(key, value);
+      hit.addEventListener("click", toggle);
+      hit.addEventListener("keydown", event => {
+        if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); }
+      });
+      svg.appendChild(hit);
+      return paused => hit.setAttribute("aria-label", paused ? "Resume animation" : "Pause animation");
+    }
+    // A point going round a circle, and the wave its height draws against time. At a constant speed the wave is
+    // sinusoidal; at a speed that varies (the same way on every turn) it is still periodic, but not sinusoidal.
+    (function () {
+      const box = document.querySelector(".spin"); if (!box) return;
+      const NS = "http://www.w3.org/2000/svg", TMAX = 4 * Math.PI, CX = 72, L = 170, R = 630, MID = 96, SC = 54, H = 196;
+      const MODES = {
+        constant: t => t,
+        surge: t => t + 0.8 * Math.sin(t),          // speeds up and slows down once a turn
+        stutter: t => {
+          // Pause for 55% of each half-turn, then move smoothly to the next one.
+          const halfTurn = Math.floor(t / Math.PI), progress = t / Math.PI - halfTurn;
+          const move = Math.max(0, (progress - 0.55) / 0.45);
+          return Math.PI * (halfTurn + move * move * (3 - 2 * move));
+        }
+      };
+      let mode = "constant", tau = 0, last = 0;
+      const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 640 ${H}`); box.appendChild(svg);
+      const graphics = document.createElementNS(NS, "g"); svg.appendChild(graphics);
+      const ctl = document.createElement("div"); ctl.className = "spin-ctl";
+      ctl.setAttribute("role", "radiogroup"); ctl.setAttribute("aria-label", "Rotation mode");
+      ctl.innerHTML = '<label><input type="radio" name="spin-motion" value="constant" checked><span>Constant</span></label><label><input type="radio" name="spin-motion" value="surge"><span>Varied</span></label><label><input type="radio" name="spin-motion" value="stutter"><span>Stop-Start</span></label>';
+      box.appendChild(ctl);
+      ctl.querySelectorAll("input").forEach(input => input.addEventListener("change", () => {
+        if (!input.checked) return;
+        mode = input.value; tau = 0; draw();
+      }));
+      const tx = t => L + t / TMAX * (R - L);
+      const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); graphics.appendChild(e); return e; };
+      const path = upto => { let d = ""; for (let i = 0; i <= 400; i++) { const t = i / 400 * TMAX; if (t > upto) break; d += (i ? "L" : "M") + tx(t).toFixed(1) + " " + (MID - SC * Math.sin(MODES[mode](t))).toFixed(1) + " "; } return d; };
+      function draw() {
+        graphics.innerHTML = "";
+        el("line", { class: "axis", x1: L, x2: R, y1: MID, y2: MID });
+        el("line", { class: "axis", x1: L, x2: L, y1: MID - 1.5 * SC, y2: MID + 1.5 * SC });
+        el("line", { class: "axis", x1: CX - 1.5 * SC, x2: CX + 1.5 * SC, y1: MID, y2: MID });
+        el("path", { class: "wave", d: path(TMAX) });
+        el("path", { class: "trace", d: path(tau) });
+        const a = MODES[mode](tau), px = CX + SC * Math.cos(a), py = MID - SC * Math.sin(a);
+        el("circle", { class: "ring", cx: CX, cy: MID, r: SC });
+        el("line", { class: "arm", x1: CX, y1: MID, x2: px, y2: py });
+        el("line", { class: "link", x1: px, y1: py, x2: tx(tau), y2: py });
+        el("circle", { class: "dot", cx: px, cy: py, r: 3.5 });
+        el("circle", { class: "dot", cx: tx(tau), cy: py, r: 3.5 });
+      }
+      let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let visible = false, frame = null;
+      if (paused) tau = TMAX;
+      const updateToggle = bindCircleToggle(svg, CX, MID, SC, () => { paused = !paused; playback(); });
+      const tick = now => {
+        const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+        last = now; tau += dt * 1.5;
+        if (tau > TMAX) tau = 0;
+        draw(); frame = requestAnimationFrame(tick);
+      };
+      pageMotion.subscribe(playback);
+      function playback() {
+        const stopped = paused || pageMotion.paused;
+        updateToggle(stopped);
+        if (visible && !stopped && frame === null) { last = 0; frame = requestAnimationFrame(tick); }
+        else if ((!visible || stopped) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = 0; }
+      }
+      new IntersectionObserver(entries => {
+        visible = entries.some(entry => entry.isIntersecting); playback();
+      }).observe(box);
+      playback();
+      draw();
+    })();
+
+    (function () {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function setCircle(box, degrees) {
+        const a = (degrees % 360) * Math.PI / 180;
+        const x = 120 + 86 * Math.cos(a), y = 115 - 86 * Math.sin(a);
+        const arm = box.querySelector(".arm"), tip = box.querySelector(".tip");
+        arm.setAttribute("x2", x); arm.setAttribute("y2", y);
+        tip.setAttribute("cx", x); tip.setAttribute("cy", y);
+        const sweep = box.querySelector(".sweep");
+        if (sweep) {
+          const withinTurn = degrees % 360 || (degrees ? 360 : 0);
+          const steps = Math.ceil(withinTurn / 4), points = [];
+          for (let i = 0; i <= steps; i++) {
+            const t = withinTurn * Math.PI / 180 * i / Math.max(1, steps);
+            points.push(`${i ? "L" : "M"}${120 + 28 * Math.cos(t)} ${115 - 28 * Math.sin(t)}`);
+          }
+          sweep.setAttribute("d", points.join(" "));
+        }
+      }
+      const frequency = document.querySelector(".frequency-widget");
+      const angle = document.querySelector(".angle-widget");
+      const angular = document.querySelector(".angular-widget");
+      if (!frequency || !angle || !angular) return;
+      // Typeset each digit once; animation only switches which glyphs are visible.
+      const degreePlaces = [...angle.querySelectorAll("[data-degree-place]")].map(slot => ({
+        slot, digits: [...slot.querySelectorAll("[data-digit]")]
+      }));
+      let previousDegrees = null;
+      function updateDegrees(value) {
+        const whole = Math.floor(value);
+        if (whole === previousDegrees) return;
+        previousDegrees = whole;
+        const number = String(whole).padStart(4, " ");
+        degreePlaces.forEach(({ slot, digits }, i) => {
+          slot.hidden = number[i] === " ";
+          digits.forEach(digit => { digit.hidden = digit.dataset.digit !== number[i]; });
+        });
+        angle.querySelector("output").setAttribute("aria-label", `${whole} degrees`);
+      }
+      function render(elapsed) {
+        // All three circles use the same angle, clock, and reset.
+        const progress = Math.min(1, (elapsed % 14) / 12);
+        const degrees = progress * 2160;
+        const turns = Math.min(6, Math.floor(progress * 6 + 1e-8));
+        setCircle(frequency, degrees);
+        setCircle(angle, degrees);
+        setCircle(angular, degrees);
+        frequency.querySelectorAll("[data-frequency]").forEach(label => {
+          label.hidden = Number(label.dataset.frequency) !== turns;
+        });
+        frequency.querySelector("output").setAttribute("aria-label", `f = ${turns} hertz`);
+        updateDegrees(degrees);
+        angular.querySelectorAll("[data-angular]").forEach(label => {
+          label.hidden = Number(label.dataset.angular) !== turns;
+        });
+        angular.querySelector("output").setAttribute("aria-label", `omega = ${turns * 2} pi radians per second`);
+      }
+      let elapsed = reduce ? 12 : 0, last = null, frame = null, paused = reduce;
+      const visible = new Set();
+      const toggles = [frequency, angle, angular].map(box => bindCircleToggle(box.querySelector("svg"), 120, 115, 86, () => {
+        paused = !paused; playback();
+      }));
+      const tick = now => {
+        if (last !== null) elapsed += Math.min(0.1, (now - last) / 1000);
+        last = now; render(elapsed); frame = requestAnimationFrame(tick);
+      };
+      pageMotion.subscribe(playback);
+      function playback() {
+        const stopped = paused || pageMotion.paused;
+        toggles.forEach(update => update(stopped));
+        if (visible.size && !stopped && frame === null) {
+          last = null; frame = requestAnimationFrame(tick);
+        } else if ((!visible.size || stopped) && frame !== null) {
+          cancelAnimationFrame(frame); frame = null; last = null;
+        }
+      }
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        });
+        playback();
+      });
+      render(elapsed); playback();
+      observer.observe(frequency);
+      observer.observe(angle);
+      observer.observe(angular);
+    })();
+  </script>
+  <script>
+    (function () {
+      const box = document.querySelector(".height-interval-widget");
+      const slider = box.querySelector(".rotation-slider");
+      const delta = Math.PI / 9; // Fixed 20-degree advance: equal time at a constant rotation rate.
+      function draw() {
+        const degrees = Number(slider.value), a = degrees * Math.PI / 180;
+        const x = 156 + 88 * Math.cos(a), y = 132 - 88 * Math.sin(a);
+        const nx = 156 + 88 * Math.cos(a + delta), ny = 132 - 88 * Math.sin(a + delta);
+        function attrs(selector, values) {
+          const el = box.querySelector(selector);
+          for (const [key, value] of Object.entries(values)) el.setAttribute(key, value);
+        }
+        attrs(".radius", {x2: x, y2: y});
+        attrs(".height-bar", {x1: x, x2: x, y1: 132, y2: y});
+        attrs(".point", {cx: x, cy: y});
+        attrs(".next-point", {cx: nx, cy: ny});
+        attrs(".interval-arc", {d: `M ${x} ${y} A 88 88 0 0 0 ${nx} ${ny}`});
+        attrs(".guide-start", {x1: x, x2: 326, y1: y, y2: y});
+        attrs(".guide-end", {x1: nx, x2: 326, y1: ny, y2: ny});
+        attrs(".change-bracket", {d: `M 320 ${y} H 332 M 326 ${y} V ${ny} M 320 ${ny} H 332`});
+        slider.style.setProperty("--rotation-position", `${degrees / 360 * 100}%`);
+        slider.setAttribute("aria-valuetext", `${degrees} degrees; height changes by ${Math.abs(Math.sin(a + delta) - Math.sin(a)).toFixed(3)} radii over the fixed time interval`);
+      }
+      slider.addEventListener("input", draw);
+      draw();
+    })();
+  </script>
+  <script>
+    (function () {
+      const box = document.querySelector(".wave-interval-widget");
+      const slider = box.querySelector(".rotation-slider");
+      const left = 32, width = 896, interval = 45 / 360;
+      function attrs(selector, values) {
+        const el = box.querySelector(selector);
+        for (const [key, value] of Object.entries(values)) el.setAttribute(key, value);
+      }
+      function draw() {
+        const progress = Number(slider.value) / 1000;
+        const start = progress * (1 - interval), end = start + interval;
+        const x = left + width * start, nx = left + width * end;
+        const y = 145 - 104 * Math.sin(2 * Math.PI * start);
+        const ny = 145 - 104 * Math.sin(2 * Math.PI * end);
+        // The horizontal width is fixed: only the position of the time window changes.
+        attrs(".time-window", {x, width: width * interval});
+        attrs(".start-sample", {cx: x, cy: y});
+        attrs(".end-sample", {cx: nx, cy: ny});
+        attrs(".step-guide", {x1: x, x2: nx, y1: y, y2: y});
+        attrs(".height-bracket", {d: `M ${nx - 5} ${y} H ${nx + 5} M ${nx} ${y} V ${ny} M ${nx - 5} ${ny} H ${nx + 5}`});
+        const labelOnLeft = nx > 720;
+        attrs(".change-label", {x: labelOnLeft ? x - 14 : nx + 14, y: (y + ny) / 2, "text-anchor": labelOnLeft ? "end" : "start"});
+        attrs(".time-bracket", {d: `M ${x} 276 V 283 H ${nx} V 276`});
+        attrs(".interval-label", {x: Math.max(132, Math.min(828, (x + nx) / 2)), "text-anchor": "middle"});
+        slider.style.setProperty("--rotation-position", `${progress * 100}%`);
+        slider.setAttribute("aria-valuetext", `Window starts ${Math.round(start * 100)} percent through the cycle; fixed interval is one eighth of a cycle; height change is ${Math.abs(Math.sin(2 * Math.PI * end) - Math.sin(2 * Math.PI * start)).toFixed(3)} times the amplitude`);
+      }
+      slider.addEventListener("input", draw);
+      draw();
+    })();
+  </script>
+  <script>
+    // Each .wv is a circle with a point going round it and the wave its height draws.
+    // data-dials lists the dials shown (A, w, p); data-start gives A, ω, ϕ/π at the start;
+    // data-ghost draws the starting wave dashed, so a change can be compared with it.
+    (function () {
+      const NS = "http://www.w3.org/2000/svg";
+      const STEP = { A: 0.1, w: 0.5, p: 1 / 12 }, MIN = { A: 0.3, w: 0.5, p: -Infinity }, MAX = { A: 1.5, w: 4, p: Infinity };
+      const NAME = { A: "A", w: "f", p: "ϕ" }, LABEL = { A: "amplitude", w: "frequency", p: "phase" };
+      const TMAX = 4 * Math.PI, CX = 72, L = 170, R = 630, MID = 96, SC = 52, H = 200;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const fmt = (k, v) => k === "p" ? ((((v % 2) + 2) % 2).toFixed(2).replace(/\.?0+$/, "") || "0") + "π" : v.toFixed(1);
+
+      document.querySelectorAll(".wv").forEach(box => {
+        const dials = box.dataset.dials.split(" ").filter(Boolean);
+        const [A0, w0, p0] = box.dataset.start.split(",").map(Number);
+        const v = { A: A0, w: w0, p: p0 }, ghost = !!box.dataset.ghost;
+        // data-pair: two circles of different radius, turning either at the same rate of rotation or at the same
+        // speed along the circle; a switch chooses which
+        const pair = box.dataset.pair ? box.dataset.pair.split(",").map(Number) : null;
+        let same = "rate";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", `0 0 640 ${H}`); svg.setAttribute("role", "img");
+        box.appendChild(svg);
+        
+        const ctl = document.createElement("div"); ctl.className = "ctl"; if (dials.length) box.appendChild(ctl);
+        if (pair) {
+          const sw = document.createElement("div"); sw.className = "pair-ctl"; sw.setAttribute("role", "group");
+          sw.innerHTML = '<button type="button" data-s="rate" aria-pressed="true">Same rate of rotation</button><button type="button" data-s="speed" aria-pressed="false">Same speed along the circle</button>';
+          sw.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+            same = b.dataset.s; tau = 0;
+            sw.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false")); draw();
+          }));
+          box.appendChild(sw);
+        }
+        dials.forEach(k => {
+          const d = document.createElement("div"); d.className = "dial-ctl";
+          d.innerHTML = `<span class="name">${NAME[k]}</span><div class="row"><button class="round" data-d="-1" aria-label="Decrease ${LABEL[k]}">−</button><span class="val"></span><button class="round" data-d="1" aria-label="Increase ${LABEL[k]}">+</button></div>`;
+          d.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+            const n = Math.round((v[k] + +b.dataset.d * STEP[k]) / STEP[k]) * STEP[k];
+            v[k] = Math.min(MAX[k], Math.max(MIN[k], +n.toFixed(4))); draw();
+          }));
+          d.dataset.k = k; ctl.appendChild(d);
+        });
+        const tx = t => L + t / TMAX * (R - L);
+        function el(tag, attrs) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); svg.appendChild(e); return e; }
+        function wpath(A, w, p, upto) {
+          let d = ""; const n = 360;
+          for (let i = 0; i <= n; i++) { const t = i / n * TMAX; if (t > upto) break; d += (i ? "L" : "M") + tx(t).toFixed(1) + " " + (MID - A * SC * Math.sin(w * t + p * Math.PI)).toFixed(1) + " "; }
+          return d;
+        }
+        let tau = 0, last = 0;
+        function draw() {
+          svg.innerHTML = "";
+          [-1, 1].forEach(g => el("line", { class: "grid", x1: L, x2: R, y1: MID - g * SC, y2: MID - g * SC }));
+          el("line", { class: "axis", x1: L, x2: R, y1: MID, y2: MID });
+          el("line", { class: "axis", x1: L, x2: L, y1: MID - 1.6 * SC, y2: MID + 1.6 * SC });
+          const t1 = el("text", { x: L - 6, y: MID - SC + 4, "text-anchor": "end" }); t1.textContent = "1";
+          const t2 = el("text", { x: L - 6, y: MID + SC + 4, "text-anchor": "end" }); t2.textContent = "−1";
+          if (pair) {
+            // circle A, the larger, and circle B; at the same speed along the circle, A turns more slowly
+            const [ra, rb] = pair, wb = v.w, wa = same === "rate" ? v.w : v.w * rb / ra;
+            [[ra, wa, ""], [rb, wb, "2"]].forEach(([rr, ww, k]) => {
+              el("path", { class: "wave" + k, d: wpath(rr, ww, 0, TMAX) });
+              el("path", { class: (k ? "trace2" : "trace"), d: wpath(rr, ww, 0, tau) });
+            });
+            el("line", { class: "axis", x1: CX - 1.6 * SC, x2: CX + 1.6 * SC, y1: MID, y2: MID });
+            [[ra, wa, ""], [rb, wb, "2"]].forEach(([rr, ww, k]) => {
+              const R0 = rr * SC, an = ww * tau, px = CX + R0 * Math.cos(an), py = MID - R0 * Math.sin(an);
+              el("circle", { class: k ? "ring2" : "ring", cx: CX, cy: MID, r: R0 });
+              el("line", { class: k ? "arm2" : "arm", x1: CX, y1: MID, x2: px, y2: py });
+              el("line", { class: "link", x1: px, y1: py, x2: tx(tau), y2: py });
+              el("circle", { class: k ? "dot2" : "dot", cx: px, cy: py, r: 3.5 });
+              el("circle", { class: k ? "dot2" : "dot", cx: tx(tau), cy: py, r: 3.5 });
+            });
+            svg.setAttribute("aria-label", same === "rate" ? "Two circles turning at the same rate of rotation: their waves have the same frequency and different amplitudes." : "Two circles whose points travel at the same speed along the circle: the larger circle's wave has half the frequency.");
+            return;
+          }
+          if (ghost) el("path", { class: "ghost", d: wpath(A0, w0, p0, TMAX) });
+          el("path", { class: "wave", d: wpath(v.A, v.w, v.p, TMAX) });
+          el("path", { class: "trace", d: wpath(v.A, v.w, v.p, tau) });
+          // the circle, its starting point, and the point now
+          const r = v.A * SC, a = v.w * tau + v.p * Math.PI, a0 = v.p * Math.PI;
+          el("line", { class: "axis", x1: CX - 1.6 * SC, x2: CX + 1.6 * SC, y1: MID, y2: MID });
+          el("circle", { class: "ring", cx: CX, cy: MID, r });
+          el("circle", { class: "start", cx: CX + r * Math.cos(a0), cy: MID - r * Math.sin(a0), r: 4 });
+          const px = CX + r * Math.cos(a), py = MID - r * Math.sin(a);
+          el("line", { class: "arm", x1: CX, y1: MID, x2: px, y2: py });
+          el("line", { class: "link", x1: px, y1: py, x2: tx(tau), y2: py });
+          el("circle", { class: "dot", cx: px, cy: py, r: 3.5 });
+          el("circle", { class: "dot", cx: tx(tau), cy: py, r: 3.5 });
+          ctl.querySelectorAll(".dial-ctl").forEach(d => {
+            const k = d.dataset.k; d.querySelector(".val").textContent = fmt(k, v[k]);
+            const [dn, up] = d.querySelectorAll("button");
+            dn.disabled = v[k] - STEP[k] < MIN[k] - 1e-9; up.disabled = v[k] + STEP[k] > MAX[k] + 1e-9;
+          });
+          svg.setAttribute("aria-label", `A point going round a circle of radius ${v.A.toFixed(1)}, drawing the wave y = ${v.A.toFixed(1)} sin(${v.w.toFixed(1)} t + ${fmt("p", v.p)})`);
+        }
+        // the point goes round continuously; the trace restarts at the left edge every pass
+        if (reduce) { tau = TMAX; draw(); }
+        else {
+          // only animate while the widget is on screen
+          let running = false;
+          new IntersectionObserver(es => es.forEach(e => {
+            if (e.isIntersecting && !running) { running = true; last = 0; requestAnimationFrame(function loop(n) { if (!running) return; tick0(n); requestAnimationFrame(loop); }); }
+            else if (!e.isIntersecting) running = false;
+          })).observe(box);
+          const tick0 = now => { const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; tau += dt * 1.6; if (tau > TMAX) tau = 0; draw(); };
+          draw();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
