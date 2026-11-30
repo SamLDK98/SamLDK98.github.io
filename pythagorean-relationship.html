@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pythagorean Relationship | Misc | Sam Kirwan</title>
+  <meta name="description" content="Explore a fixed-sum relationship with green and blue lengths that always add up to one." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg: #0e0e11; --ink: #f4f6ff; --body: rgba(243,246,255,.88); --dim: rgba(238,242,252,.5); --faint: rgba(238,242,252,.15); --green: #72ce9d; --blue: #62b5e5; }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--body); font-family: "Spectral", Georgia, serif; -webkit-font-smoothing: antialiased; }
+    .sheet { width: min(40rem, calc(100% - 2.4rem)); margin: 0 auto; padding: clamp(2.4rem, 7vh, 4.5rem) 0 4rem; }
+    h1 { margin: 1.2rem 0 2.5rem; font-weight: 400; font-size: clamp(2.3rem, 7.4vw, 3.9rem); line-height: 1.08; color: var(--ink); }
+    h2 { margin: 2.6rem 0 1rem; font-weight: 400; font-size: clamp(1.45rem, 3.6vw, 1.9rem); color: var(--ink); }
+    p { font-size: clamp(1.1rem, 2.4vw, 1.22rem); line-height: 1.7; }
+    p + p, .math + p { margin-top: .9rem; }
+    strong { font-weight: 500; color: var(--ink); }
+    .green { color: var(--green); }
+    .blue { color: var(--blue); }
+    .math { margin: 1.5rem 0; color: var(--ink); }
+    .line-widget { margin: 2rem 0 2.6rem; }
+    .line-widget svg, .total-widget svg { display: block; width: 100%; overflow: visible; }
+    svg text { font-family: "Spectral", Georgia, serif; font-size: 18px; fill: var(--ink); }
+    .scale, .scale-tick { stroke: var(--faint); stroke-width: 1; }
+    .green-line, .green-edge { stroke: var(--green); stroke-width: 3; stroke-linecap: round; }
+    .blue-line, .blue-edge { stroke: var(--blue); stroke-width: 3; stroke-linecap: round; }
+    .green-point { fill: var(--green); }
+    .blue-point { fill: var(--blue); }
+    .green-label { fill: var(--green); }
+    .blue-label { fill: var(--blue); }
+    .scale-label { fill: var(--dim); font-size: 15px; }
+    .live-sum { display: block; text-align: center; margin: .5rem 0 1.1rem; font-size: clamp(1.2rem, 3vw, 1.65rem); color: var(--ink); font-variant-numeric: tabular-nums; }
+    .length-slider { appearance: none; -webkit-appearance: none; display: block; width: min(20rem, 85%); height: 44px; margin: .35rem auto 0; padding: 0; background: transparent; cursor: pointer; }
+    .length-slider::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--green) 0%, var(--green) var(--position,50%), var(--ink) var(--position,50%), var(--ink) 100%); }
+    .length-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--green); }
+    .length-slider::-moz-range-track { height: 2px; background: var(--ink); }
+    .length-slider::-moz-range-progress { height: 2px; background: var(--green); }
+    .length-slider::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--green); }
+    .length-slider:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .total-widget { margin-top: 1.7rem; }
+    @media (max-width: 30rem) { svg text { font-size: 24px; } .scale-label { font-size: 22px; } }
+    .rotation-widget { margin: 2rem 0; }
+    .rotation-widget svg { display: block; width: min(100%, 28rem); margin: 1rem auto; }
+    .rotation-widget .axis { stroke: var(--faint); stroke-width: 1; }
+    .rotation-widget .fixed-radius { fill: none; stroke: var(--green); stroke-opacity: .35; stroke-width: 1.5; }
+    .rotation-widget .fixed-total { fill: none; stroke: var(--blue); stroke-opacity: .5; stroke-width: 1.5; }
+    .rotation-widget .unit-vector { stroke: var(--green); stroke-width: 5; stroke-opacity: .5; }
+    .rotation-widget .sum-vector { stroke: var(--blue); stroke-width: 3; }
+    .rotation-widget .legend, .rotation-widget .readouts { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem 2rem; font-size: 1rem; }
+    .rotation-widget .legend span { display: inline-flex; align-items: center; gap: .45rem; }
+    .rotation-widget .swatch { width: 1rem; height: 2px; background: var(--green); }
+    .rotation-widget .swatch.sum { background: var(--blue); }
+    .rotation-widget .angle-label { display: block; text-align: center; margin-top: 1rem; font-size: 1rem; }
+    .rotation-widget output { font-variant-numeric: tabular-nums; }
+    .rotation-widget .readouts { margin-top: .7rem; }
+    .right-triangle-diagram { margin: 1.6rem auto; max-width: 32rem; }
+    .right-triangle-diagram svg { display: block; width: 100%; }
+    .right-triangle-diagram .components { fill: none; stroke: var(--blue); stroke-width: 2; }
+    .right-triangle-diagram .right-angle { fill: none; stroke: var(--blue); stroke-width: 1; stroke-opacity: .5; }
+    .right-triangle-diagram .diagonal { stroke: var(--green); stroke-width: 3; }
+    .area-proof { margin: 1.8rem 0; text-align: center; }
+    .proof-panels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+    .proof-panels figcaption { font-size: 1rem; color: var(--ink); }
+    .proof-panels svg { display: block; width: 100%; }
+    .proof-square { fill: rgba(98,181,229,.16); stroke: var(--faint); stroke-width: 1; }
+    .proof-triangle { fill: #151519; stroke: rgba(244,246,255,.45); stroke-width: 1; stroke-linejoin: round; }
+    .area-proof .piece-number { fill: var(--dim); font-size: 15px; }
+    .area-proof [hidden] { display: none; }
+    .proof-toggle { font: inherit; font-size: 1rem; min-height: 44px; padding: .35rem .9rem; border: 1px solid var(--dim); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+    .proof-toggle:hover { border-color: var(--blue); }
+    .proof-toggle:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .proof-status { margin-top: .7rem; min-height: 1.7em; font-size: 1rem; }
+    @media (max-width: 36rem) { .proof-panels { grid-template-columns: 1fr; } .proof-panels figure { width: min(100%,20rem); margin: 0 auto; } }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <h1>Pythagorean Relationship</h1>
+    <h2>Negative Linear Relationships</h2>
+    <p>Every decrease of a fixed amount in one quantity corresponds to an increase of a fixed amount in the other.</p>
+    <p>These fixed amounts need not be the same. For example, whenever \(x\) decreases by 5, \(y\) increases by 2.</p>
+    <p>When the amounts are equal, the two variables have a fixed sum. For every decrease of 1 in \(x\), there is an increase of 1 in \(y\), so their total remains unchanged.</p>
+    <p>In the example below, <strong>we choose that total to be 1</strong>. When \(x=1\), \(y=0\), and vice versa.</p>
+    <div class="line-widget">
+      <svg viewBox="0 0 640 130" role="img" aria-label="Green and blue line lengths always add up to one. Use the slider to change their relative lengths.">
+        <line class="green-line" x1="50" x2="290" y1="35" y2="35"/>
+        <line class="blue-line" x1="50" x2="290" y1="95" y2="95"/>
+        <circle class="green-point green-end" cx="290" cy="35" r="4"/>
+        <circle class="blue-point blue-end" cx="290" cy="95" r="4"/>
+      </svg>
+      <output class="live-sum" aria-live="off"><span class="green sum-green">0.5</span> + <span class="blue sum-blue">0.5</span> = 1</output>
+      <input class="length-slider" id="green-length" aria-label="Adjust the green line’s length" type="range" min="0" max="1" step="0.01" value="0.5">
+      <span class="interaction-status" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
+    </div>
+    <h2>Sharing One Unit of Length</h2>
+    <p>Placing the two lines end to end makes the fixed total visible. Their meeting point moves, but their combined length remains 1.</p>
+    <div class="total-widget">
+      <svg viewBox="0 0 640 175" role="img" aria-label="The green and blue lines placed end to end. Together they always span one unit.">
+        <line class="green-edge" x1="80" x2="320" y1="80" y2="80"/>
+        <line class="blue-edge" x1="320" x2="560" y1="80" y2="80"/>
+        <text class="green-label total-green" x="200" y="49" text-anchor="middle">G = 0.5</text>
+        <text class="blue-label total-blue" x="440" y="49" text-anchor="middle">B = 0.5</text>
+        <path class="scale-tick" d="M80 70V90 M560 70V90"/>
+        <text class="scale-label" x="80" y="115" text-anchor="middle">0</text>
+        <text class="scale-label" x="560" y="115" text-anchor="middle">1</text>
+        <text x="320" y="165" text-anchor="middle">Total length = 1</text>
+      </svg>
+    </div>
+    <h2>Rotating a Line</h2>
+    <p>What if a line rotates while its horizontal and vertical distances always add up to 1? Its tip follows a diamond, and the line must shorten between the horizontal and vertical directions. A line that keeps its actual length at 1 follows a circle instead.</p>
+    <div class="rotation-widget">
+      <div class="legend">
+        <span><i class="swatch" aria-hidden="true"></i>Fixed length: circle</span>
+        <span><i class="swatch sum" aria-hidden="true"></i>Fixed sum: diamond</span>
+      </div>
+      <svg viewBox="0 0 440 440" role="img" aria-label="Two lines point in the same adjustable direction. The green line has a constant length of one and ends on a circle. The blue line ends on a diamond: its horizontal and vertical distance magnitudes add up to one, so its length changes.">
+        <line class="axis" x1="20" x2="420" y1="220" y2="220"/>
+        <line class="axis" x1="220" x2="220" y1="20" y2="420"/>
+        <circle class="fixed-radius" cx="220" cy="220" r="166"/>
+        <path class="fixed-total" d="M386 220 L220 54 L54 220 L220 386 Z"/>
+        <line class="unit-vector" x1="220" y1="220" x2="337.38" y2="102.62"/>
+        <line class="sum-vector" x1="220" y1="220" x2="303" y2="137"/>
+        <circle class="green-point unit-end" cx="337.38" cy="102.62" r="4"/>
+        <circle class="blue-point sum-end" cx="303" cy="137" r="4"/>
+        <text x="408" y="240" text-anchor="middle">1</text>
+        <text x="32" y="240" text-anchor="middle">−1</text>
+        <text x="241" y="34" text-anchor="middle">1</text>
+        <text x="241" y="411" text-anchor="middle">−1</text>
+      </svg>
+      <label class="angle-label" for="rotation-angle">Direction: <output class="angle-value" for="rotation-angle">45°</output></label>
+      <input class="length-slider" id="rotation-angle" type="range" min="0" max="360" step="1" value="45">
+      <div class="readouts">
+        <span>Fixed-length line: 1.000</span>
+        <span>Fixed-sum line: <output class="sum-length" for="rotation-angle">0.707</output></span>
+      </div>
+    </div>
+    <p>Here, horizontal and vertical distances mean their nonnegative magnitudes. Keeping their sum fixed at 1 makes the line shrink to approximately 0.707 at each diagonal direction, then grow back to 1 when horizontal or vertical.</p>
+    <h2>Following the Circle</h2>
+    <p>When the line’s tip follows the circle’s circumference, the line is a radius of the circle, so its length stays fixed. What changes is how far its tip is horizontally and vertically from the centre.</p>
+    <p>Call the horizontal distance \(h\), the vertical distance \(v\), and the line’s length \(d\). The horizontal and vertical distances form the perpendicular sides of a right-angled triangle. The line itself is the diagonal, or hypotenuse. Their relationship is given by <strong>Pythagoras’ theorem</strong>:</p>
+    <figure class="right-triangle-diagram">
+      <svg viewBox="0 0 520 270" role="img" aria-label="A right triangle: the horizontal distance h and vertical distance v are perpendicular, and the line of length d is the hypotenuse.">
+        <path class="components" d="M150 210 H330 V30"/>
+        <path class="right-angle" d="M314 210 V194 H330"/>
+        <line class="diagonal" x1="150" y1="210" x2="330" y2="30"/>
+        <text x="240" y="241" text-anchor="middle">h</text>
+        <text x="353" y="125" text-anchor="middle">v</text>
+        <text x="221" y="108" text-anchor="middle">d</text>
+      </svg>
+    </figure>
+    <div class="math">\[h^2+v^2=d^2.\]</div>
+    <p>For our line of length 1, this becomes \(h^2+v^2=1\). It is the <strong>sum of the squares</strong> that stays fixed, rather than the sum of the distances.</p>
+    <p>When the line is horizontal, \(h=1\) and \(v=0\). At \(45^\circ\), the distances are equal, so each square contributes half of the total: \(h^2=v^2=0.5\). Each distance is therefore \(\sqrt{0.5}\approx0.707\).</p>
+    <p>Adding those two distances gives approximately 1.414, but this is the length of an L-shaped route to the tip. The straight line from the centre to the tip still has length 1. This is why the fixed-length line follows a circle rather than the constant-sum diamond.</p>
+    <h2>Why Do the Squares Add Up?</h2>
+    <p>A square with side length \(d\) has area \(d^2\). We can understand Pythagoras’ theorem by comparing areas.</p>
+    <p>Each arrangement below uses the same four right-angled triangles inside the same large square. At first, the uncovered space is a tilted square whose sides have length \(d\). Rearrange the triangles on the right, and the uncovered space becomes two squares, with sides \(h\) and \(v\).</p>
+    <div class="area-proof">
+      <div class="proof-panels">
+        <figure>
+          <figcaption>Original arrangement</figcaption>
+        <svg class="original-arrangement" viewBox="0 0 300 300" role="img" aria-label="Four triangles around an uncovered square of area d squared.">
+          <rect class="proof-square" x="40" y="40" width="220" height="220"/>
+          <polygon class="proof-triangle" data-piece="0" points="40.000,40.000 150.000,40.000 40.000,150.000"/><text class="piece-number" data-piece-label="0" x="76.667" y="76.667" text-anchor="middle" dominant-baseline="middle">1</text><polygon class="proof-triangle" data-piece="1" points="260.000,40.000 260.000,150.000 150.000,40.000"/><text class="piece-number" data-piece-label="1" x="223.333" y="76.667" text-anchor="middle" dominant-baseline="middle">2</text><polygon class="proof-triangle" data-piece="2" points="260.000,260.000 150.000,260.000 260.000,150.000"/><text class="piece-number" data-piece-label="2" x="223.333" y="223.333" text-anchor="middle" dominant-baseline="middle">3</text><polygon class="proof-triangle" data-piece="3" points="40.000,260.000 40.000,150.000 150.000,260.000"/><text class="piece-number" data-piece-label="3" x="76.667" y="223.333" text-anchor="middle" dominant-baseline="middle">4</text>
+          <text class="diagonal-area" x="150" y="150" text-anchor="middle" dominant-baseline="middle">d²</text>
+          
+        </svg>
+        </figure>
+        <figure>
+          <figcaption>Same four triangles</figcaption>
+        <svg class="moving-arrangement" viewBox="0 0 300 300" role="img" aria-label="Rearrangeable copy of the same four triangles.">
+          <rect class="proof-square" x="40" y="40" width="220" height="220"/>
+          <polygon class="proof-triangle" data-piece="0" points="40.000,40.000 150.000,40.000 40.000,150.000"/><text class="piece-number" data-piece-label="0" x="76.667" y="76.667" text-anchor="middle" dominant-baseline="middle">1</text><polygon class="proof-triangle" data-piece="1" points="260.000,40.000 260.000,150.000 150.000,40.000"/><text class="piece-number" data-piece-label="1" x="223.333" y="76.667" text-anchor="middle" dominant-baseline="middle">2</text><polygon class="proof-triangle" data-piece="2" points="260.000,260.000 150.000,260.000 260.000,150.000"/><text class="piece-number" data-piece-label="2" x="223.333" y="223.333" text-anchor="middle" dominant-baseline="middle">3</text><polygon class="proof-triangle" data-piece="3" points="40.000,260.000 40.000,150.000 150.000,260.000"/><text class="piece-number" data-piece-label="3" x="76.667" y="223.333" text-anchor="middle" dominant-baseline="middle">4</text>
+          <text class="diagonal-area" x="150" y="150" text-anchor="middle" dominant-baseline="middle">d²</text>
+          <text class="horizontal-area" x="95" y="95" text-anchor="middle" dominant-baseline="middle" hidden>h²</text><text class="vertical-area" x="205" y="205" text-anchor="middle" dominant-baseline="middle" hidden>v²</text>
+        </svg>
+        </figure>
+      </div>
+      <button class="proof-toggle" type="button">Rearrange triangles</button>
+      <p class="proof-status" role="status">Both arrangements leave a square of area d².</p>
+    </div>
+    <p>The large square has not changed, and the four triangles occupy the same total area in both completed arrangements. The uncovered areas must therefore be equal:</p>
+    <div class="math">\[d^2=h^2+v^2.\]</div>
+    <p>At \(45^\circ\), with \(d=1\), the two smaller squares each have area 0.5. The equal split is between the <strong>square areas</strong>. Their side lengths are each \(\sqrt{0.5}\approx0.707\).</p>
+  </main>
+  <script>
+    (() => {
+      const slider = document.getElementById('green-length');
+      const status = document.querySelector('.interaction-status');
+      let green = .5;
+      const format = n => Number(n.toFixed(2)).toString();
+      function draw(value) {
+        green = Math.max(0, Math.min(1, value));
+        const blue = 1 - green;
+        document.querySelector('.green-line').setAttribute('x2', 50+480*green);
+        document.querySelector('.blue-line').setAttribute('x2', 50+480*blue);
+        document.querySelector('.green-end').setAttribute('cx', 50+480*green);
+        document.querySelector('.blue-end').setAttribute('cx', 50+480*blue);
+        document.querySelector('.sum-green').textContent = format(green);
+        document.querySelector('.sum-blue').textContent = format(blue);
+        slider.value = green;
+        slider.style.setProperty('--position', `${green*100}%`);
+        slider.setAttribute('aria-valuetext', `Green length ${format(green)}; blue length ${format(blue)}; total 1`);
+        const join = 80 + 480 * green;
+        document.querySelector('.green-edge').setAttribute('x2',join);
+        document.querySelector('.blue-edge').setAttribute('x1',join);
+        const gl=document.querySelector('.total-green'),bl=document.querySelector('.total-blue');
+        gl.setAttribute('x',(80+join)/2);gl.textContent=`G = ${format(green)}`;
+        bl.setAttribute('x',(join+560)/2);bl.textContent=`B = ${format(blue)}`;
+      }
+      function announce() {status.textContent=`Green length ${format(green)}, blue length ${format(1-green)}. Their sum remains one.`;}
+      slider.addEventListener('input',()=>draw(Number(slider.value)));
+      slider.addEventListener('change',announce);
+      draw(.5);
+    })();
+  </script>
+  <script>
+    (() => {
+      const box = document.querySelector('.rotation-widget');
+      const slider = document.getElementById('rotation-angle');
+      function draw() {
+        const degrees = Number(slider.value), angle = degrees * Math.PI / 180;
+        const x = Math.cos(angle), y = Math.sin(angle);
+        const length = 1 / (Math.abs(x) + Math.abs(y));
+        const ux = 220 + 166*x, uy = 220 - 166*y;
+        const sx = 220 + 166*x*length, sy = 220 - 166*y*length;
+        function attrs(selector, values) {
+          const el = box.querySelector(selector);
+          for (const [key,value] of Object.entries(values)) el.setAttribute(key,value);
+        }
+        attrs('.unit-vector',{x2:ux,y2:uy});attrs('.sum-vector',{x2:sx,y2:sy});
+        attrs('.unit-end',{cx:ux,cy:uy});attrs('.sum-end',{cx:sx,cy:sy});
+        box.querySelector('.angle-value').textContent = `${degrees}°`;
+        box.querySelector('.sum-length').textContent = length.toFixed(3);
+        slider.style.setProperty('--position',`${degrees/360*100}%`);
+        slider.setAttribute('aria-valuetext',`${degrees} degrees; fixed-length line 1; fixed-sum line length ${length.toFixed(3)}`);
+      }
+      slider.addEventListener('input',draw);
+      draw();
+    })();
+  </script>
+  <script>
+    (() => {
+      const box = document.querySelector('.area-proof'), svg = box.querySelector('.moving-arrangement');
+      const button = box.querySelector('.proof-toggle'), status = box.querySelector('.proof-status');
+      const pieces = [...svg.querySelectorAll('[data-piece]')], labels = [...svg.querySelectorAll('[data-piece-label]')];
+      const a=Math.SQRT1_2,b=Math.SQRT1_2,L=a+b;
+      const initial=[[[0,0],[a,0],[0,b]],[[L,0],[L,a],[a,0]],[[L,L],[b,L],[L,a]],[[0,L],[0,b],[b,L]]];
+      const final=[[[0,a],[a,a],[0,L]],[[L,0],[L,a],[a,0]],[[a,L],[0,L],[a,a]],[[a,a],[a,0],[L,a]]];
+      let progress=0,target=0,animation=null;
+      const pos=v=>40+220*v/L;
+      function draw() {
+        pieces.forEach((piece,i)=>{
+          const points=initial[i].map((point,j)=>point.map((value,k)=>value+(final[i][j][k]-value)*progress));
+          piece.setAttribute('points',points.map(p=>`${pos(p[0])},${pos(p[1])}`).join(' '));
+          labels[i].setAttribute('x',pos(points.reduce((sum,p)=>sum+p[0],0)/3));
+          labels[i].setAttribute('y',pos(points.reduce((sum,p)=>sum+p[1],0)/3));
+        });
+        const show=(selector,visible)=>svg.querySelector(selector).toggleAttribute('hidden',!visible);
+        show('.diagonal-area',progress===0);show('.horizontal-area',progress===1);show('.vertical-area',progress===1);
+      }
+      function settled() {
+        animation=null;
+        status.textContent=target===1?'The same uncovered area: d² on the left, h² + v² on the right.':'Both arrangements leave a square of area d².';
+      }
+      button.addEventListener('click',()=>{
+        cancelAnimationFrame(animation);target=target===1?0:1;
+        button.textContent=target===1?'Put triangles back':'Rearrange triangles';
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches){progress=target;draw();settled();return;}
+        const from=progress,start=performance.now(),duration=1600*Math.abs(target-from);
+        status.textContent='Rearranging the same four triangles…';
+        function tick(now){
+          const t=duration?Math.min(1,(now-start)/duration):1,ease=t*t*(3-2*t);
+          progress=from+(target-from)*ease;draw();
+          if(t<1)animation=requestAnimationFrame(tick);else{progress=target;draw();settled();}
+        }
+        animation=requestAnimationFrame(tick);
+      });
+      draw();
+    })();
+  </script>
+</body>
+</html>

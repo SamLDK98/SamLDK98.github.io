@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Form (1) | Sinusoidal Waves | Sam Kirwan</title>
-  <meta name="description" content="A sinusoidal wave is the height of a point moving steadily around a circle. Why it has the shape it does, and the three properties that describe it." />
+  <title>Circular Motion and Coordinate Relationships | Misc | Sam Kirwan</title>
+  <meta name="description" content="Notes on horizontal and vertical coordinates, Pythagorean constraints, and rates of change during circular motion." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -221,6 +221,7 @@
     .height-change .change-label { fill: #62b5e5; }
     .height-change .interval-label { font-size: 18px; }
     .height-change figcaption { margin-top: 0.7rem; color: var(--body); font-size: 1rem; line-height: 1.6; }
+    .wave-interval-widget .axis { stroke: #fff; }
     .wave-interval-widget .height-bracket { fill: none; stroke: #62b5e5; stroke-width: 2; }
     .wave-interval-widget .sample { fill: var(--wave); }
     .wave-interval-widget .change-label { fill: #62b5e5; }
@@ -240,8 +241,9 @@
     .height-speed-widget .rotation-slider:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
     .height-speed-widget text { font-family: "Spectral", Georgia, serif; font-size: 18px; fill: var(--ink); }
     .height-interval-widget .height-guide { stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 3 4; }
-    .height-interval-widget .interval-arc { fill: none; stroke: var(--wave); stroke-width: 3; }
-    .height-interval-widget .next-point { fill: var(--wave); }
+    .height-interval-widget .interval-arc { fill: none; stroke: #bb9be8; stroke-width: 3; }
+    .height-interval-widget .point, .height-interval-widget .next-point { fill: #bb9be8; }
+    .height-interval-widget .time-label { fill: #bb9be8; }
     .height-interval-widget .change-bracket { fill: none; stroke: #62b5e5; stroke-width: 1.5; }
     .height-interval-widget .change-label { fill: #62b5e5; }
     .cycle-example { margin: 1.8rem 0; }
@@ -418,132 +420,14 @@
     .turner-controls { text-align: center; margin-top: 0.6rem; }
     .turn-btn { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; color: var(--ink); background: transparent; border: 1px solid var(--faint); border-radius: 999px; padding: 0.35rem 1rem; cursor: pointer; }
     .turn-btn:hover { border-color: var(--dim); }
-    .step-diagram { margin: 2rem 0; }
-    .step-diagram svg { display: block; width: 100%; }
-    .step-diagram text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: var(--ink); }
-    .step-diagram .axis { fill: none; stroke: var(--faint); stroke-width: 1; }
-    .step-diagram .step { stroke: var(--wave); stroke-width: 2.5; }
-    .step-diagram .start { fill: var(--wave); }
-    .step-diagram .components { fill: none; stroke: #62b5e5; stroke-width: 1.5; }
-    .step-diagram .right-angle { fill: none; stroke: #62b5e5; stroke-opacity: 0.5; stroke-width: 1; }
-    .step-diagram .component { fill: #62b5e5; }
-    .rotating-step .unit-square { fill: none; stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 5; }
-    .rotating-step .horizontal-distance, .rotating-step .vertical-distance { stroke: #62b5e5; stroke-width: 2; }
-    .rotating-step .distance-value { font-size: 25px; font-variant-numeric: tabular-nums; fill: #62b5e5; }
   </style>
 </head>
 <body>
   <button class="page-motion-toggle" type="button" aria-label="Pause all animations" aria-pressed="false"></button>
   <div class="sheet">
     <header class="page-heading">
-      <h1><span>Form (1)</span></h1>
+      <h1>Circular Motion and Coordinate Relationships</h1>
     </header>
-
-    <p><strong>Circular motion</strong> is the movement of a point around the circumference of a circle.</p>
-    <p>If we graph the point's height against time as it moves, we obtain a <strong>waveform</strong>.</p>
-    <p>If the point moves around the circle at a constant rate of rotation, the waveform is a <strong>sinusoidal wave</strong>.</p>
-    <div class="spin" aria-label="Interactive: a point travels round a circle, at a constant speed or at a varying speed, drawing the wave of its height against time."></div>
-    <p>The vertical height oscillates between 1 and −1. It slows down as it approaches either extreme, then speeds up again as it approaches 0. This change in speed is why we get rounded curves in our graph.</p>
-    <div class="bare-oscillation intro-height-line">
-      <svg viewBox="0 0 640 140" role="group" aria-label="The vertical height represented on a number line between minus one and one. The point slows near each extreme and moves fastest through zero.">
-        <line class="number-axis" x1="80" x2="560" y1="65" y2="65"/>
-        <path class="number-ticks" d="M120 59 V71 M320 59 V71 M520 59 V71"/>
-        <text x="120" y="103" text-anchor="middle">−1</text>
-        <text x="320" y="103" text-anchor="middle">0</text>
-        <text x="520" y="103" text-anchor="middle">1</text>
-        <circle class="oscillating-point" cx="320" cy="65" r="4"/>
-        <rect class="circle-toggle" x="72" y="25" width="496" height="85" rx="8" role="button" tabindex="0" aria-label="Pause animation"/>
-      </svg>
-    </div>
-    <p>To understand why the speed slows and quickens in this manner, let's first consider movement in 2D planes more generally.</p>
-    <p>To move, we need a direction and a step. If we move purely horizontally with a step size of 1, we move 1 unit horizontally and 0 units vertically. The same logic applies to purely vertical movement.</p>
-    <figure class="step-diagram">
-      <svg viewBox="0 0 640 245" role="img" aria-labelledby="straight-step-title straight-step-desc">
-        <title id="straight-step-title">Horizontal and vertical steps of length one</title>
-        <desc id="straight-step-desc">A horizontal unit step moves one unit horizontally and zero vertically. A vertical unit step moves zero units horizontally and one vertically. Both arrows have the same length.</desc>
-        <defs><marker id="unit-step-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#e8a33d"/></marker></defs>
-        <text x="160" y="25" text-anchor="middle">Horizontal step</text>
-        <text x="480" y="25" text-anchor="middle">Vertical step</text>
-        <path class="axis" d="M90 55 V175 H250 M410 55 V175 H570"/>
-        <line class="step" x1="90" y1="175" x2="210" y2="175" marker-end="url(#unit-step-arrow)"/>
-        <line class="step" x1="410" y1="175" x2="410" y2="55" marker-end="url(#unit-step-arrow)"/>
-        <circle class="start" cx="90" cy="175" r="3"/>
-        <circle class="start" cx="410" cy="175" r="3"/>
-        <text class="component" x="150" y="157" text-anchor="middle">1</text>
-        <text class="component" x="431" y="115" dominant-baseline="middle">1</text>
-        <text x="160" y="220" text-anchor="middle">1 horizontal, 0 vertical</text>
-        <text x="480" y="220" text-anchor="middle">0 horizontal, 1 vertical</text>
-      </svg>
-    </figure>
-    <p>But what about a diagonal step? Keep the step length fixed at 1, but change its direction. Turning the step diagonally does not make it longer. Instead, it changes how much horizontal and vertical distance we cover.</p>
-    <div class="step-diagram rotating-step">
-      <svg viewBox="0 0 640 300" role="group" aria-label="An arrow of fixed length one rotates between horizontal and vertical. Blue lines and numerical readouts show the horizontal and vertical distances covered by that same step.">
-        <path class="unit-square" d="M100 235 V35 H300 V235"/>
-        <path class="axis" d="M100 20 V235 H325"/>
-        <text x="300" y="263" text-anchor="middle">1</text>
-        <text x="80" y="35" text-anchor="end" dominant-baseline="middle">1</text>
-        <text x="100" y="263" text-anchor="middle">0</text>
-        <line class="horizontal-distance" x1="100" x2="300" y1="235" y2="235"/>
-        <line class="vertical-distance" x1="300" x2="300" y1="235" y2="235"/>
-        <line class="step" x1="100" y1="235" x2="300" y2="235" marker-end="url(#unit-step-arrow)"/>
-        <circle class="start" cx="100" cy="235" r="3"/>
-        <text x="422" y="39">Step length: 1</text>
-        <text class="component" x="422" y="108">Horizontal distance</text>
-        <text class="distance-value horizontal-value" x="422" y="144">1.00</text>
-        <text class="component" x="422" y="201">Vertical distance</text>
-        <text class="distance-value vertical-value" x="422" y="237">0.00</text>
-        <rect class="circle-toggle" x="65" y="15" width="550" height="265" rx="8" role="button" tabindex="0" aria-label="Pause animation"/>
-      </svg>
-    </div>
-    <p>When the step is horizontal, it covers 1 unit horizontally and 0 vertically. As it turns towards vertical, the horizontal distance decreases and the vertical distance increases. At \(45^\circ\), the same step covers approximately \(0.707\) units in each direction—not 0.5 each. It does not reach the opposite corner of the unit square, which is more than 1 unit away.</p>
-    <p>If each step takes the same amount of time, these horizontal and vertical distances also tell us the horizontal and vertical speeds. A change in direction can therefore change the vertical speed even when the overall speed stays constant.</p>
-    <h2>Sinusoidal Form</h2>
-    <p>The form of a sinusoidal wave is generated by tracking the vertical height of a point moving steadily around a circle. Notice that, although its rate of rotation is constant, the rate at which the height changes is slower near the top and bottom of the circle than near the sides.</p>
-    <div class="height-speed-widget height-interval-widget">
-      <svg viewBox="0 0 640 280" role="img" aria-label="Compare the change in height over a fixed short time interval as the point moves around a circle.">
-        <text x="156" y="23" text-anchor="middle">Height</text>
-        <line class="centre" x1="42" x2="270" y1="132" y2="132"/>
-        <circle class="ring" cx="156" cy="132" r="88"/>
-        <line class="radius" x1="156" y1="132" x2="244" y2="132"/>
-        <line class="height-bar" x1="244" x2="244" y1="132" y2="132"/>
-        <path class="interval-arc"/>
-        <line class="height-guide guide-start"/>
-        <line class="height-guide guide-end"/>
-        <path class="change-bracket"/>
-        <circle class="point" r="4"/>
-        <circle class="next-point" r="4"/>
-        <text class="change-label" x="472" y="139" text-anchor="middle">change in height</text>
-      </svg>
-      <input class="rotation-slider" type="range" min="0" max="360" step="1" value="0" aria-label="Position around the circle in degrees">
-    </div>
-    <p>The graph that tracks the vertical height crosses the centre line while the point is moving quickly up or down along the sides of the circle. It reaches its peaks and troughs while the point is moving more horizontally across the top and bottom.</p>
-    <div class="height-change height-speed-widget wave-interval-widget">
-      <svg viewBox="0 0 960 320" role="img" aria-label="Slide a fixed time interval along a sinusoidal wave to compare changes in height.">
-        <line class="axis" x1="32" x2="928" y1="145" y2="145"/>
-        <path class="whole-wave" d="M32.000 145.000 L33.400 143.979 L34.800 142.958 L36.200 141.937 L37.600 140.917 L39.000 139.897 L40.400 138.877 L41.800 137.859 L43.200 136.840 L44.600 135.823 L46.000 134.806 L47.400 133.791 L48.800 132.776 L50.200 131.763 L51.600 130.751 L53.000 129.740 L54.400 128.731 L55.800 127.723 L57.200 126.717 L58.600 125.713 L60.000 124.711 L61.400 123.710 L62.800 122.712 L64.200 121.716 L65.600 120.722 L67.000 119.730 L68.400 118.741 L69.800 117.754 L71.200 116.770 L72.600 115.789 L74.000 114.810 L75.400 113.835 L76.800 112.862 L78.200 111.893 L79.600 110.926 L81.000 109.963 L82.400 109.004 L83.800 108.048 L85.200 107.095 L86.600 106.146 L88.000 105.201 L89.400 104.260 L90.800 103.322 L92.200 102.389 L93.600 101.459 L95.000 100.534 L96.400 99.613 L97.800 98.697 L99.200 97.785 L100.600 96.878 L102.000 95.975 L103.400 95.077 L104.800 94.183 L106.200 93.295 L107.600 92.412 L109.000 91.533 L110.400 90.660 L111.800 89.792 L113.200 88.930 L114.600 88.072 L116.000 87.221 L117.400 86.375 L118.800 85.534 L120.200 84.699 L121.600 83.870 L123.000 83.047 L124.400 82.230 L125.800 81.419 L127.200 80.614 L128.600 79.816 L130.000 79.023 L131.400 78.237 L132.800 77.457 L134.200 76.684 L135.600 75.918 L137.000 75.158 L138.400 74.405 L139.800 73.658 L141.200 72.919 L142.600 72.186 L144.000 71.461 L145.400 70.742 L146.800 70.031 L148.200 69.327 L149.600 68.630 L151.000 67.941 L152.400 67.259 L153.800 66.585 L155.200 65.918 L156.600 65.259 L158.000 64.607 L159.400 63.963 L160.800 63.327 L162.200 62.699 L163.600 62.079 L165.000 61.466 L166.400 60.862 L167.800 60.266 L169.200 59.678 L170.600 59.099 L172.000 58.527 L173.400 57.964 L174.800 57.409 L176.200 56.863 L177.600 56.325 L179.000 55.796 L180.400 55.276 L181.800 54.764 L183.200 54.260 L184.600 53.766 L186.000 53.280 L187.400 52.803 L188.800 52.335 L190.200 51.876 L191.600 51.426 L193.000 50.985 L194.400 50.553 L195.800 50.130 L197.200 49.716 L198.600 49.312 L200.000 48.917 L201.400 48.530 L202.800 48.154 L204.200 47.786 L205.600 47.428 L207.000 47.079 L208.400 46.740 L209.800 46.410 L211.200 46.090 L212.600 45.779 L214.000 45.478 L215.400 45.187 L216.800 44.905 L218.200 44.632 L219.600 44.370 L221.000 44.117 L222.400 43.874 L223.800 43.640 L225.200 43.416 L226.600 43.202 L228.000 42.998 L229.400 42.804 L230.800 42.620 L232.200 42.445 L233.600 42.280 L235.000 42.126 L236.400 41.981 L237.800 41.846 L239.200 41.721 L240.600 41.606 L242.000 41.501 L243.400 41.406 L244.800 41.321 L246.200 41.245 L247.600 41.180 L249.000 41.125 L250.400 41.080 L251.800 41.045 L253.200 41.020 L254.600 41.005 L256.000 41.000 L257.400 41.005 L258.800 41.020 L260.200 41.045 L261.600 41.080 L263.000 41.125 L264.400 41.180 L265.800 41.245 L267.200 41.321 L268.600 41.406 L270.000 41.501 L271.400 41.606 L272.800 41.721 L274.200 41.846 L275.600 41.981 L277.000 42.126 L278.400 42.280 L279.800 42.445 L281.200 42.620 L282.600 42.804 L284.000 42.998 L285.400 43.202 L286.800 43.416 L288.200 43.640 L289.600 43.874 L291.000 44.117 L292.400 44.370 L293.800 44.632 L295.200 44.905 L296.600 45.187 L298.000 45.478 L299.400 45.779 L300.800 46.090 L302.200 46.410 L303.600 46.740 L305.000 47.079 L306.400 47.428 L307.800 47.786 L309.200 48.154 L310.600 48.530 L312.000 48.917 L313.400 49.312 L314.800 49.716 L316.200 50.130 L317.600 50.553 L319.000 50.985 L320.400 51.426 L321.800 51.876 L323.200 52.335 L324.600 52.803 L326.000 53.280 L327.400 53.766 L328.800 54.260 L330.200 54.764 L331.600 55.276 L333.000 55.796 L334.400 56.325 L335.800 56.863 L337.200 57.409 L338.600 57.964 L340.000 58.527 L341.400 59.099 L342.800 59.678 L344.200 60.266 L345.600 60.862 L347.000 61.466 L348.400 62.079 L349.800 62.699 L351.200 63.327 L352.600 63.963 L354.000 64.607 L355.400 65.259 L356.800 65.918 L358.200 66.585 L359.600 67.259 L361.000 67.941 L362.400 68.630 L363.800 69.327 L365.200 70.031 L366.600 70.742 L368.000 71.461 L369.400 72.186 L370.800 72.919 L372.200 73.658 L373.600 74.405 L375.000 75.158 L376.400 75.918 L377.800 76.684 L379.200 77.457 L380.600 78.237 L382.000 79.023 L383.400 79.816 L384.800 80.614 L386.200 81.419 L387.600 82.230 L389.000 83.047 L390.400 83.870 L391.800 84.699 L393.200 85.534 L394.600 86.375 L396.000 87.221 L397.400 88.072 L398.800 88.930 L400.200 89.792 L401.600 90.660 L403.000 91.533 L404.400 92.412 L405.800 93.295 L407.200 94.183 L408.600 95.077 L410.000 95.975 L411.400 96.878 L412.800 97.785 L414.200 98.697 L415.600 99.613 L417.000 100.534 L418.400 101.459 L419.800 102.389 L421.200 103.322 L422.600 104.260 L424.000 105.201 L425.400 106.146 L426.800 107.095 L428.200 108.048 L429.600 109.004 L431.000 109.963 L432.400 110.926 L433.800 111.893 L435.200 112.862 L436.600 113.835 L438.000 114.810 L439.400 115.789 L440.800 116.770 L442.200 117.754 L443.600 118.741 L445.000 119.730 L446.400 120.722 L447.800 121.716 L449.200 122.712 L450.600 123.710 L452.000 124.711 L453.400 125.713 L454.800 126.717 L456.200 127.723 L457.600 128.731 L459.000 129.740 L460.400 130.751 L461.800 131.763 L463.200 132.776 L464.600 133.791 L466.000 134.806 L467.400 135.823 L468.800 136.840 L470.200 137.859 L471.600 138.877 L473.000 139.897 L474.400 140.917 L475.800 141.937 L477.200 142.958 L478.600 143.979 L480.000 145.000 L481.400 146.021 L482.800 147.042 L484.200 148.063 L485.600 149.083 L487.000 150.103 L488.400 151.123 L489.800 152.141 L491.200 153.160 L492.600 154.177 L494.000 155.194 L495.400 156.209 L496.800 157.224 L498.200 158.237 L499.600 159.249 L501.000 160.260 L502.400 161.269 L503.800 162.277 L505.200 163.283 L506.600 164.287 L508.000 165.289 L509.400 166.290 L510.800 167.288 L512.200 168.284 L513.600 169.278 L515.000 170.270 L516.400 171.259 L517.800 172.246 L519.200 173.230 L520.600 174.211 L522.000 175.190 L523.400 176.165 L524.800 177.138 L526.200 178.107 L527.600 179.074 L529.000 180.037 L530.400 180.996 L531.800 181.952 L533.200 182.905 L534.600 183.854 L536.000 184.799 L537.400 185.740 L538.800 186.678 L540.200 187.611 L541.600 188.541 L543.000 189.466 L544.400 190.387 L545.800 191.303 L547.200 192.215 L548.600 193.122 L550.000 194.025 L551.400 194.923 L552.800 195.817 L554.200 196.705 L555.600 197.588 L557.000 198.467 L558.400 199.340 L559.800 200.208 L561.200 201.070 L562.600 201.928 L564.000 202.779 L565.400 203.625 L566.800 204.466 L568.200 205.301 L569.600 206.130 L571.000 206.953 L572.400 207.770 L573.800 208.581 L575.200 209.386 L576.600 210.184 L578.000 210.977 L579.400 211.763 L580.800 212.543 L582.200 213.316 L583.600 214.082 L585.000 214.842 L586.400 215.595 L587.800 216.342 L589.200 217.081 L590.600 217.814 L592.000 218.539 L593.400 219.258 L594.800 219.969 L596.200 220.673 L597.600 221.370 L599.000 222.059 L600.400 222.741 L601.800 223.415 L603.200 224.082 L604.600 224.741 L606.000 225.393 L607.400 226.037 L608.800 226.673 L610.200 227.301 L611.600 227.921 L613.000 228.534 L614.400 229.138 L615.800 229.734 L617.200 230.322 L618.600 230.901 L620.000 231.473 L621.400 232.036 L622.800 232.591 L624.200 233.137 L625.600 233.675 L627.000 234.204 L628.400 234.724 L629.800 235.236 L631.200 235.740 L632.600 236.234 L634.000 236.720 L635.400 237.197 L636.800 237.665 L638.200 238.124 L639.600 238.574 L641.000 239.015 L642.400 239.447 L643.800 239.870 L645.200 240.284 L646.600 240.688 L648.000 241.083 L649.400 241.470 L650.800 241.846 L652.200 242.214 L653.600 242.572 L655.000 242.921 L656.400 243.260 L657.800 243.590 L659.200 243.910 L660.600 244.221 L662.000 244.522 L663.400 244.813 L664.800 245.095 L666.200 245.368 L667.600 245.630 L669.000 245.883 L670.400 246.126 L671.800 246.360 L673.200 246.584 L674.600 246.798 L676.000 247.002 L677.400 247.196 L678.800 247.380 L680.200 247.555 L681.600 247.720 L683.000 247.874 L684.400 248.019 L685.800 248.154 L687.200 248.279 L688.600 248.394 L690.000 248.499 L691.400 248.594 L692.800 248.679 L694.200 248.755 L695.600 248.820 L697.000 248.875 L698.400 248.920 L699.800 248.955 L701.200 248.980 L702.600 248.995 L704.000 249.000 L705.400 248.995 L706.800 248.980 L708.200 248.955 L709.600 248.920 L711.000 248.875 L712.400 248.820 L713.800 248.755 L715.200 248.679 L716.600 248.594 L718.000 248.499 L719.400 248.394 L720.800 248.279 L722.200 248.154 L723.600 248.019 L725.000 247.874 L726.400 247.720 L727.800 247.555 L729.200 247.380 L730.600 247.196 L732.000 247.002 L733.400 246.798 L734.800 246.584 L736.200 246.360 L737.600 246.126 L739.000 245.883 L740.400 245.630 L741.800 245.368 L743.200 245.095 L744.600 244.813 L746.000 244.522 L747.400 244.221 L748.800 243.910 L750.200 243.590 L751.600 243.260 L753.000 242.921 L754.400 242.572 L755.800 242.214 L757.200 241.846 L758.600 241.470 L760.000 241.083 L761.400 240.688 L762.800 240.284 L764.200 239.870 L765.600 239.447 L767.000 239.015 L768.400 238.574 L769.800 238.124 L771.200 237.665 L772.600 237.197 L774.000 236.720 L775.400 236.234 L776.800 235.740 L778.200 235.236 L779.600 234.724 L781.000 234.204 L782.400 233.675 L783.800 233.137 L785.200 232.591 L786.600 232.036 L788.000 231.473 L789.400 230.901 L790.800 230.322 L792.200 229.734 L793.600 229.138 L795.000 228.534 L796.400 227.921 L797.800 227.301 L799.200 226.673 L800.600 226.037 L802.000 225.393 L803.400 224.741 L804.800 224.082 L806.200 223.415 L807.600 222.741 L809.000 222.059 L810.400 221.370 L811.800 220.673 L813.200 219.969 L814.600 219.258 L816.000 218.539 L817.400 217.814 L818.800 217.081 L820.200 216.342 L821.600 215.595 L823.000 214.842 L824.400 214.082 L825.800 213.316 L827.200 212.543 L828.600 211.763 L830.000 210.977 L831.400 210.184 L832.800 209.386 L834.200 208.581 L835.600 207.770 L837.000 206.953 L838.400 206.130 L839.800 205.301 L841.200 204.466 L842.600 203.625 L844.000 202.779 L845.400 201.928 L846.800 201.070 L848.200 200.208 L849.600 199.340 L851.000 198.467 L852.400 197.588 L853.800 196.705 L855.200 195.817 L856.600 194.923 L858.000 194.025 L859.400 193.122 L860.800 192.215 L862.200 191.303 L863.600 190.387 L865.000 189.466 L866.400 188.541 L867.800 187.611 L869.200 186.678 L870.600 185.740 L872.000 184.799 L873.400 183.854 L874.800 182.905 L876.200 181.952 L877.600 180.996 L879.000 180.037 L880.400 179.074 L881.800 178.107 L883.200 177.138 L884.600 176.165 L886.000 175.190 L887.400 174.211 L888.800 173.230 L890.200 172.246 L891.600 171.259 L893.000 170.270 L894.400 169.278 L895.800 168.284 L897.200 167.288 L898.600 166.290 L900.000 165.289 L901.400 164.287 L902.800 163.283 L904.200 162.277 L905.600 161.269 L907.000 160.260 L908.400 159.249 L909.800 158.237 L911.200 157.224 L912.600 156.209 L914.000 155.194 L915.400 154.177 L916.800 153.160 L918.200 152.141 L919.600 151.123 L921.000 150.103 L922.400 149.083 L923.800 148.063 L925.200 147.042 L926.600 146.021 L928.000 145.000"/>
-        <rect class="time-window" y="30" height="230"/>
-        <line class="step-guide"/>
-        <path class="height-bracket"/>
-        <circle class="sample start-sample" r="4"/>
-        <circle class="sample end-sample" r="4"/>
-        <text class="change-label" dominant-baseline="middle">change in height</text>
-        <path class="time-bracket"/>
-        <text class="interval-label" y="303" text-anchor="middle">fixed time interval</text>
-      </svg>
-      <input class="rotation-slider" type="range" min="0" max="1000" step="1" value="0" aria-label="Position of the fixed time window along the wave">
-    </div>
-    <p>The value of the point’s vertical height oscillates between 1 and −1, slowing down as it approaches each extreme, and speeding up as it moves towards 0.</p>
-    <div class="bare-oscillation height-line">
-      <svg viewBox="0 0 640 140" role="group" aria-label="An orange point moving left and right on a number line between −1 and 1, following the point's height: it slows down near −1 and 1 and moves fastest through 0.">
-        <line class="number-axis" x1="80" x2="560" y1="65" y2="65"/>
-        <path class="number-ticks" d="M120 59 V71 M320 59 V71 M520 59 V71"/>
-        <text x="120" y="103" text-anchor="middle">−1</text>
-        <text x="320" y="103" text-anchor="middle">0</text>
-        <text x="520" y="103" text-anchor="middle">1</text>
-        <circle class="oscillating-point" cx="320" cy="65" r="4"/>
-      </svg>
-      <p class="speed-readout">Speed: <span>0.79</span></p>
-    </div>
     <p>Although our graph tracks only the vertical height, the point also moves horizontally. Its horizontal position oscillates in the same way as its vertical height, except that the two are a quarter of a cycle out of step.</p>
     <div class="bare-oscillation coord-lines">
       <svg viewBox="0 0 640 260" role="group" aria-label="Two number lines from −1 to 1. On the first, a dot follows the point's vertical coordinate; on the second, a dot follows its horizontal coordinate. Both move in the same way, a quarter of a cycle apart: when one dot is at an end, the other is passing through 0.">
@@ -634,7 +518,6 @@
       </svg>
     </div>
     <p>Because the total is fixed, one can only rise if the other falls. As one coordinate slows down, the other must speed up.</p>
-    <p class="next-down"><a href="sinusoidal-waves-cycles-and-oscillation.html" aria-label="Next: Cycles, Oscillation and the Centre Line" title="Next: Cycles, Oscillation and the Centre Line">→</a></p>
   </div>
   <script>
     // A shared override freezes every animation while preserving its individual pause state.
@@ -664,367 +547,8 @@
       svg.appendChild(hit);
       return paused => hit.setAttribute("aria-label", paused ? "Resume animation" : "Pause animation");
     }
-    // A point going round a circle, and the wave its height draws against time. At a constant speed the wave is
-    // sinusoidal; at a speed that varies (the same way on every turn) it is still periodic, but not sinusoidal.
-    (function () {
-      const box = document.querySelector(".spin"); if (!box) return;
-      const NS = "http://www.w3.org/2000/svg", TMAX = 4 * Math.PI, CX = 72, L = 170, R = 630, MID = 96, SC = 54, H = 196;
-      const MODES = {
-        constant: t => t,
-        surge: t => t + 0.8 * Math.sin(t),          // speeds up and slows down once a turn
-        stutter: t => {
-          // Pause for 55% of each half-turn, then move smoothly to the next one.
-          const halfTurn = Math.floor(t / Math.PI), progress = t / Math.PI - halfTurn;
-          const move = Math.max(0, (progress - 0.55) / 0.45);
-          return Math.PI * (halfTurn + move * move * (3 - 2 * move));
-        }
-      };
-      let mode = "constant", tau = 0, last = 0;
-      const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 640 ${H}`); box.appendChild(svg);
-      const graphics = document.createElementNS(NS, "g"); svg.appendChild(graphics);
-      const ctl = document.createElement("div"); ctl.className = "spin-ctl";
-      ctl.setAttribute("role", "radiogroup"); ctl.setAttribute("aria-label", "Rotation mode");
-      ctl.innerHTML = '<label><input type="radio" name="spin-motion" value="constant" checked><span>Constant</span></label><label><input type="radio" name="spin-motion" value="surge"><span>Varied</span></label><label><input type="radio" name="spin-motion" value="stutter"><span>Stop-Start</span></label>';
-      box.appendChild(ctl);
-      ctl.querySelectorAll("input").forEach(input => input.addEventListener("change", () => {
-        if (!input.checked) return;
-        mode = input.value; tau = 0; draw();
-      }));
-      const tx = t => L + t / TMAX * (R - L);
-      const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); graphics.appendChild(e); return e; };
-      const path = upto => { let d = ""; for (let i = 0; i <= 400; i++) { const t = i / 400 * TMAX; if (t > upto) break; d += (i ? "L" : "M") + tx(t).toFixed(1) + " " + (MID - SC * Math.sin(MODES[mode](t))).toFixed(1) + " "; } return d; };
-      function draw() {
-        graphics.innerHTML = "";
-        el("line", { class: "axis", x1: L, x2: R, y1: MID, y2: MID });
-        el("line", { class: "axis", x1: L, x2: L, y1: MID - 1.5 * SC, y2: MID + 1.5 * SC });
-        el("line", { class: "axis", x1: CX - 1.5 * SC, x2: CX + 1.5 * SC, y1: MID, y2: MID });
-        el("path", { class: "wave", d: path(TMAX) });
-        el("path", { class: "trace", d: path(tau) });
-        const a = MODES[mode](tau), px = CX + SC * Math.cos(a), py = MID - SC * Math.sin(a);
-        el("circle", { class: "ring", cx: CX, cy: MID, r: SC });
-        el("line", { class: "arm", x1: CX, y1: MID, x2: px, y2: py });
-        el("line", { class: "link", x1: px, y1: py, x2: tx(tau), y2: py });
-        el("circle", { class: "dot", cx: px, cy: py, r: 3.5 });
-        el("circle", { class: "dot", cx: tx(tau), cy: py, r: 3.5 });
-      }
-      let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let visible = false, frame = null;
-      if (paused) tau = TMAX;
-      const updateToggle = bindCircleToggle(svg, CX, MID, SC, () => { paused = !paused; playback(); });
-      const tick = now => {
-        const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-        last = now; tau += dt * 1.5;
-        if (tau > TMAX) tau = 0;
-        draw(); frame = requestAnimationFrame(tick);
-      };
-      pageMotion.subscribe(playback);
-      function playback() {
-        const stopped = paused || pageMotion.paused;
-        updateToggle(stopped);
-        if (visible && !stopped && frame === null) { last = 0; frame = requestAnimationFrame(tick); }
-        else if ((!visible || stopped) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = 0; }
-      }
-      new IntersectionObserver(entries => {
-        visible = entries.some(entry => entry.isIntersecting); playback();
-      }).observe(box);
-      playback();
-      draw();
-    })();
-
-    (function () {
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      function setCircle(box, degrees) {
-        const a = (degrees % 360) * Math.PI / 180;
-        const x = 120 + 86 * Math.cos(a), y = 115 - 86 * Math.sin(a);
-        const arm = box.querySelector(".arm"), tip = box.querySelector(".tip");
-        arm.setAttribute("x2", x); arm.setAttribute("y2", y);
-        tip.setAttribute("cx", x); tip.setAttribute("cy", y);
-        const sweep = box.querySelector(".sweep");
-        if (sweep) {
-          const withinTurn = degrees % 360 || (degrees ? 360 : 0);
-          const steps = Math.ceil(withinTurn / 4), points = [];
-          for (let i = 0; i <= steps; i++) {
-            const t = withinTurn * Math.PI / 180 * i / Math.max(1, steps);
-            points.push(`${i ? "L" : "M"}${120 + 28 * Math.cos(t)} ${115 - 28 * Math.sin(t)}`);
-          }
-          sweep.setAttribute("d", points.join(" "));
-        }
-      }
-      const frequency = document.querySelector(".frequency-widget");
-      const angle = document.querySelector(".angle-widget");
-      const angular = document.querySelector(".angular-widget");
-      if (!frequency || !angle || !angular) return;
-      // Typeset each digit once; animation only switches which glyphs are visible.
-      const degreePlaces = [...angle.querySelectorAll("[data-degree-place]")].map(slot => ({
-        slot, digits: [...slot.querySelectorAll("[data-digit]")]
-      }));
-      let previousDegrees = null;
-      function updateDegrees(value) {
-        const whole = Math.floor(value);
-        if (whole === previousDegrees) return;
-        previousDegrees = whole;
-        const number = String(whole).padStart(4, " ");
-        degreePlaces.forEach(({ slot, digits }, i) => {
-          slot.hidden = number[i] === " ";
-          digits.forEach(digit => { digit.hidden = digit.dataset.digit !== number[i]; });
-        });
-        angle.querySelector("output").setAttribute("aria-label", `${whole} degrees`);
-      }
-      function render(elapsed) {
-        // All three circles use the same angle, clock, and reset.
-        const progress = Math.min(1, (elapsed % 14) / 12);
-        const degrees = progress * 2160;
-        const turns = Math.min(6, Math.floor(progress * 6 + 1e-8));
-        setCircle(frequency, degrees);
-        setCircle(angle, degrees);
-        setCircle(angular, degrees);
-        frequency.querySelectorAll("[data-frequency]").forEach(label => {
-          label.hidden = Number(label.dataset.frequency) !== turns;
-        });
-        frequency.querySelector("output").setAttribute("aria-label", `f = ${turns} hertz`);
-        updateDegrees(degrees);
-        angular.querySelectorAll("[data-angular]").forEach(label => {
-          label.hidden = Number(label.dataset.angular) !== turns;
-        });
-        angular.querySelector("output").setAttribute("aria-label", `omega = ${turns * 2} pi radians per second`);
-      }
-      let elapsed = reduce ? 12 : 0, last = null, frame = null, paused = reduce;
-      const visible = new Set();
-      const toggles = [frequency, angle, angular].map(box => bindCircleToggle(box.querySelector("svg"), 120, 115, 86, () => {
-        paused = !paused; playback();
-      }));
-      const tick = now => {
-        if (last !== null) elapsed += Math.min(0.1, (now - last) / 1000);
-        last = now; render(elapsed); frame = requestAnimationFrame(tick);
-      };
-      pageMotion.subscribe(playback);
-      function playback() {
-        const stopped = paused || pageMotion.paused;
-        toggles.forEach(update => update(stopped));
-        if (visible.size && !stopped && frame === null) {
-          last = null; frame = requestAnimationFrame(tick);
-        } else if ((!visible.size || stopped) && frame !== null) {
-          cancelAnimationFrame(frame); frame = null; last = null;
-        }
-      }
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) visible.add(entry.target);
-          else visible.delete(entry.target);
-        });
-        playback();
-      });
-      render(elapsed); playback();
-      observer.observe(frequency);
-      observer.observe(angle);
-      observer.observe(angular);
-    })();
   </script>
-  <script>
-    (function () {
-      const box = document.querySelector(".height-interval-widget");
-      const slider = box.querySelector(".rotation-slider");
-      const delta = Math.PI / 9; // Fixed 20-degree advance: equal time at a constant rotation rate.
-      function draw() {
-        const degrees = Number(slider.value), a = degrees * Math.PI / 180;
-        const x = 156 + 88 * Math.cos(a), y = 132 - 88 * Math.sin(a);
-        const nx = 156 + 88 * Math.cos(a + delta), ny = 132 - 88 * Math.sin(a + delta);
-        function attrs(selector, values) {
-          const el = box.querySelector(selector);
-          for (const [key, value] of Object.entries(values)) el.setAttribute(key, value);
-        }
-        attrs(".radius", {x2: x, y2: y});
-        attrs(".height-bar", {x1: x, x2: x, y1: 132, y2: y});
-        attrs(".point", {cx: x, cy: y});
-        attrs(".next-point", {cx: nx, cy: ny});
-        attrs(".interval-arc", {d: `M ${x} ${y} A 88 88 0 0 0 ${nx} ${ny}`});
-        attrs(".guide-start", {x1: x, x2: 326, y1: y, y2: y});
-        attrs(".guide-end", {x1: nx, x2: 326, y1: ny, y2: ny});
-        attrs(".change-bracket", {d: `M 320 ${y} H 332 M 326 ${y} V ${ny} M 320 ${ny} H 332`});
-        slider.style.setProperty("--rotation-position", `${degrees / 360 * 100}%`);
-        slider.setAttribute("aria-valuetext", `${degrees} degrees; height changes by ${Math.abs(Math.sin(a + delta) - Math.sin(a)).toFixed(3)} radii over the fixed time interval`);
-      }
-      slider.addEventListener("input", draw);
-      draw();
-    })();
-  </script>
-  <script>
-    (function () {
-      const box = document.querySelector(".wave-interval-widget");
-      const slider = box.querySelector(".rotation-slider");
-      const left = 32, width = 896, interval = 45 / 360;
-      function attrs(selector, values) {
-        const el = box.querySelector(selector);
-        for (const [key, value] of Object.entries(values)) el.setAttribute(key, value);
-      }
-      function draw() {
-        const progress = Number(slider.value) / 1000;
-        const start = progress * (1 - interval), end = start + interval;
-        const x = left + width * start, nx = left + width * end;
-        const y = 145 - 104 * Math.sin(2 * Math.PI * start);
-        const ny = 145 - 104 * Math.sin(2 * Math.PI * end);
-        // The horizontal width is fixed: only the position of the time window changes.
-        attrs(".time-window", {x, width: width * interval});
-        attrs(".start-sample", {cx: x, cy: y});
-        attrs(".end-sample", {cx: nx, cy: ny});
-        attrs(".step-guide", {x1: x, x2: nx, y1: y, y2: y});
-        attrs(".height-bracket", {d: `M ${nx - 5} ${y} H ${nx + 5} M ${nx} ${y} V ${ny} M ${nx - 5} ${ny} H ${nx + 5}`});
-        const labelOnLeft = nx > 720;
-        attrs(".change-label", {x: labelOnLeft ? x - 14 : nx + 14, y: (y + ny) / 2, "text-anchor": labelOnLeft ? "end" : "start"});
-        attrs(".time-bracket", {d: `M ${x} 276 V 283 H ${nx} V 276`});
-        attrs(".interval-label", {x: Math.max(132, Math.min(828, (x + nx) / 2)), "text-anchor": "middle"});
-        slider.style.setProperty("--rotation-position", `${progress * 100}%`);
-        slider.setAttribute("aria-valuetext", `Window starts ${Math.round(start * 100)} percent through the cycle; fixed interval is one eighth of a cycle; height change is ${Math.abs(Math.sin(2 * Math.PI * end) - Math.sin(2 * Math.PI * start)).toFixed(3)} times the amplitude`);
-      }
-      slider.addEventListener("input", draw);
-      draw();
-    })();
-  </script>
-  <script>
-    // Each .wv is a circle with a point going round it and the wave its height draws.
-    // data-dials lists the dials shown (A, w, p); data-start gives A, ω, ϕ/π at the start;
-    // data-ghost draws the starting wave dashed, so a change can be compared with it.
-    (function () {
-      const NS = "http://www.w3.org/2000/svg";
-      const STEP = { A: 0.1, w: 0.5, p: 1 / 12 }, MIN = { A: 0.3, w: 0.5, p: -Infinity }, MAX = { A: 1.5, w: 4, p: Infinity };
-      const NAME = { A: "A", w: "f", p: "ϕ" }, LABEL = { A: "amplitude", w: "frequency", p: "phase" };
-      const TMAX = 4 * Math.PI, CX = 72, L = 170, R = 630, MID = 96, SC = 52, H = 200;
-      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const fmt = (k, v) => k === "p" ? ((((v % 2) + 2) % 2).toFixed(2).replace(/\.?0+$/, "") || "0") + "π" : v.toFixed(1);
-
-      document.querySelectorAll(".wv").forEach(box => {
-        const dials = box.dataset.dials.split(" ").filter(Boolean);
-        const [A0, w0, p0] = box.dataset.start.split(",").map(Number);
-        const v = { A: A0, w: w0, p: p0 }, ghost = !!box.dataset.ghost;
-        // data-pair: two circles of different radius, turning either at the same rate of rotation or at the same
-        // speed along the circle; a switch chooses which
-        const pair = box.dataset.pair ? box.dataset.pair.split(",").map(Number) : null;
-        let same = "rate";
-        const svg = document.createElementNS(NS, "svg");
-        svg.setAttribute("viewBox", `0 0 640 ${H}`); svg.setAttribute("role", "img");
-        box.appendChild(svg);
-        
-        const ctl = document.createElement("div"); ctl.className = "ctl"; if (dials.length) box.appendChild(ctl);
-        if (pair) {
-          const sw = document.createElement("div"); sw.className = "pair-ctl"; sw.setAttribute("role", "group");
-          sw.innerHTML = '<button type="button" data-s="rate" aria-pressed="true">Same rate of rotation</button><button type="button" data-s="speed" aria-pressed="false">Same speed along the circle</button>';
-          sw.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-            same = b.dataset.s; tau = 0;
-            sw.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false")); draw();
-          }));
-          box.appendChild(sw);
-        }
-        dials.forEach(k => {
-          const d = document.createElement("div"); d.className = "dial-ctl";
-          d.innerHTML = `<span class="name">${NAME[k]}</span><div class="row"><button class="round" data-d="-1" aria-label="Decrease ${LABEL[k]}">−</button><span class="val"></span><button class="round" data-d="1" aria-label="Increase ${LABEL[k]}">+</button></div>`;
-          d.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-            const n = Math.round((v[k] + +b.dataset.d * STEP[k]) / STEP[k]) * STEP[k];
-            v[k] = Math.min(MAX[k], Math.max(MIN[k], +n.toFixed(4))); draw();
-          }));
-          d.dataset.k = k; ctl.appendChild(d);
-        });
-        const tx = t => L + t / TMAX * (R - L);
-        function el(tag, attrs) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); svg.appendChild(e); return e; }
-        function wpath(A, w, p, upto) {
-          let d = ""; const n = 360;
-          for (let i = 0; i <= n; i++) { const t = i / n * TMAX; if (t > upto) break; d += (i ? "L" : "M") + tx(t).toFixed(1) + " " + (MID - A * SC * Math.sin(w * t + p * Math.PI)).toFixed(1) + " "; }
-          return d;
-        }
-        let tau = 0, last = 0;
-        function draw() {
-          svg.innerHTML = "";
-          [-1, 1].forEach(g => el("line", { class: "grid", x1: L, x2: R, y1: MID - g * SC, y2: MID - g * SC }));
-          el("line", { class: "axis", x1: L, x2: R, y1: MID, y2: MID });
-          el("line", { class: "axis", x1: L, x2: L, y1: MID - 1.6 * SC, y2: MID + 1.6 * SC });
-          const t1 = el("text", { x: L - 6, y: MID - SC + 4, "text-anchor": "end" }); t1.textContent = "1";
-          const t2 = el("text", { x: L - 6, y: MID + SC + 4, "text-anchor": "end" }); t2.textContent = "−1";
-          if (pair) {
-            // circle A, the larger, and circle B; at the same speed along the circle, A turns more slowly
-            const [ra, rb] = pair, wb = v.w, wa = same === "rate" ? v.w : v.w * rb / ra;
-            [[ra, wa, ""], [rb, wb, "2"]].forEach(([rr, ww, k]) => {
-              el("path", { class: "wave" + k, d: wpath(rr, ww, 0, TMAX) });
-              el("path", { class: (k ? "trace2" : "trace"), d: wpath(rr, ww, 0, tau) });
-            });
-            el("line", { class: "axis", x1: CX - 1.6 * SC, x2: CX + 1.6 * SC, y1: MID, y2: MID });
-            [[ra, wa, ""], [rb, wb, "2"]].forEach(([rr, ww, k]) => {
-              const R0 = rr * SC, an = ww * tau, px = CX + R0 * Math.cos(an), py = MID - R0 * Math.sin(an);
-              el("circle", { class: k ? "ring2" : "ring", cx: CX, cy: MID, r: R0 });
-              el("line", { class: k ? "arm2" : "arm", x1: CX, y1: MID, x2: px, y2: py });
-              el("line", { class: "link", x1: px, y1: py, x2: tx(tau), y2: py });
-              el("circle", { class: k ? "dot2" : "dot", cx: px, cy: py, r: 3.5 });
-              el("circle", { class: k ? "dot2" : "dot", cx: tx(tau), cy: py, r: 3.5 });
-            });
-            svg.setAttribute("aria-label", same === "rate" ? "Two circles turning at the same rate of rotation: their waves have the same frequency and different amplitudes." : "Two circles whose points travel at the same speed along the circle: the larger circle's wave has half the frequency.");
-            return;
-          }
-          if (ghost) el("path", { class: "ghost", d: wpath(A0, w0, p0, TMAX) });
-          el("path", { class: "wave", d: wpath(v.A, v.w, v.p, TMAX) });
-          el("path", { class: "trace", d: wpath(v.A, v.w, v.p, tau) });
-          // the circle, its starting point, and the point now
-          const r = v.A * SC, a = v.w * tau + v.p * Math.PI, a0 = v.p * Math.PI;
-          el("line", { class: "axis", x1: CX - 1.6 * SC, x2: CX + 1.6 * SC, y1: MID, y2: MID });
-          el("circle", { class: "ring", cx: CX, cy: MID, r });
-          el("circle", { class: "start", cx: CX + r * Math.cos(a0), cy: MID - r * Math.sin(a0), r: 4 });
-          const px = CX + r * Math.cos(a), py = MID - r * Math.sin(a);
-          el("line", { class: "arm", x1: CX, y1: MID, x2: px, y2: py });
-          el("line", { class: "link", x1: px, y1: py, x2: tx(tau), y2: py });
-          el("circle", { class: "dot", cx: px, cy: py, r: 3.5 });
-          el("circle", { class: "dot", cx: tx(tau), cy: py, r: 3.5 });
-          ctl.querySelectorAll(".dial-ctl").forEach(d => {
-            const k = d.dataset.k; d.querySelector(".val").textContent = fmt(k, v[k]);
-            const [dn, up] = d.querySelectorAll("button");
-            dn.disabled = v[k] - STEP[k] < MIN[k] - 1e-9; up.disabled = v[k] + STEP[k] > MAX[k] + 1e-9;
-          });
-          svg.setAttribute("aria-label", `A point going round a circle of radius ${v.A.toFixed(1)}, drawing the wave y = ${v.A.toFixed(1)} sin(${v.w.toFixed(1)} t + ${fmt("p", v.p)})`);
-        }
-        // the point goes round continuously; the trace restarts at the left edge every pass
-        if (reduce) { tau = TMAX; draw(); }
-        else {
-          // only animate while the widget is on screen
-          let running = false;
-          new IntersectionObserver(es => es.forEach(e => {
-            if (e.isIntersecting && !running) { running = true; last = 0; requestAnimationFrame(function loop(n) { if (!running) return; tick0(n); requestAnimationFrame(loop); }); }
-            else if (!e.isIntersecting) running = false;
-          })).observe(box);
-          const tick0 = now => { const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; tau += dt * 1.6; if (tau > TMAX) tau = 0; draw(); };
-          draw();
-        }
-      });
-    })();
-  </script>
-  <script>
-    // The point's height as a dot on a number line: it follows sin of the angle, so it lingers near ±1.
-    (function () {
-      const box = document.querySelector(".height-line"); if (!box) return;
-      const svg = box.querySelector("svg"), dot = box.querySelector(".oscillating-point");
-      const PERIOD = 8, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let elapsed = 0, paused = reduce, visible = false, last = null, frame = null;
-      const speedOut = box.querySelector(".speed-readout span");
-      // Speed of the value along the number line, in units per second: the size of the rate of change of the height.
-      const render = () => {
-        const a = elapsed / PERIOD * 2 * Math.PI;
-        dot.setAttribute("cx", 320 + 200 * Math.sin(a));
-        speedOut.textContent = Math.abs(2 * Math.PI / PERIOD * Math.cos(a)).toFixed(2);
-      };
-      const hit = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      for (const [k, v] of Object.entries({ class: "circle-toggle", x: 72, y: 25, width: 496, height: 85, rx: 8, role: "button", tabindex: 0 })) hit.setAttribute(k, v);
-      const toggle = () => { paused = !paused; playback(); };
-      hit.addEventListener("click", toggle);
-      hit.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); } });
-      svg.appendChild(hit);
-      function step(now) { if (last !== null) elapsed += (now - last) / 1000; last = now; render(); frame = requestAnimationFrame(step); }
-      function playback() {
-        const stopped = paused || (typeof pageMotion !== "undefined" && pageMotion.paused) || !visible;
-        hit.setAttribute("aria-label", paused ? "Resume animation" : "Pause animation");
-        if (stopped) { cancelAnimationFrame(frame); frame = null; last = null; }
-        else if (!frame) frame = requestAnimationFrame(step);
-      }
-      if (typeof pageMotion !== "undefined") pageMotion.subscribe(playback);
-      new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); playback(); }).observe(box);
-      render(); playback();
-    })();
-  </script>
-  <script>
+<script>
     // Both coordinates of the point as dots on number lines, on one clock: sin for the vertical, cos for the horizontal.
     (function () {
       const box = document.querySelector(".coord-lines"); if (!box) return;
@@ -1050,7 +574,7 @@
       render(); playback();
     })();
   </script>
-  <script>
+<script>
     // Pythagoras as areas: a square on each coordinate; the two squared values always share a total of 1.
     (function () {
       const box = document.querySelector(".tradeoff"); if (!box) return;
@@ -1091,7 +615,7 @@
       render(); playback();
     })();
   </script>
-  <script>
+<script>
     // Direction of motion: a fixed-length arrow tangent to the circle, split into horizontal and vertical parts.
     (function () {
       const box = document.querySelector(".velocity"); if (!box) return;
@@ -1127,7 +651,7 @@
       render(); playback();
     })();
   </script>
-  <script>
+<script>
     // Step-turning arrow: a speed of 10 shared between horizontal and vertical distance per unit time.
     (function () {
       const box = document.querySelector(".turner"); if (!box) return;
@@ -1157,72 +681,6 @@
         })(t0);
       });
       draw(0); readout();
-    })();
-  </script>
-  <script>
-    (function () {
-      const box = document.querySelector(".intro-height-line");
-      const dot = box.querySelector(".oscillating-point"), hit = box.querySelector(".circle-toggle");
-      const period = 8;
-      let elapsed = 0, last = null, frame = null, visible = false;
-      let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      function draw() { dot.setAttribute("cx", 320 + 200 * Math.sin(2 * Math.PI * elapsed / period)); }
-      const tick = now => {
-        if (last !== null) elapsed += Math.min(.1, (now - last) / 1000);
-        last = now; draw(); frame = requestAnimationFrame(tick);
-      };
-      function playback() {
-        const stopped = paused || pageMotion.paused;
-        hit.setAttribute("aria-label", stopped ? "Resume animation" : "Pause animation");
-        if (visible && !stopped && frame === null) { last = null; frame = requestAnimationFrame(tick); }
-        else if ((!visible || stopped) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = null; }
-      }
-      function toggle() { paused = !paused; playback(); }
-      hit.addEventListener("click", toggle);
-      hit.addEventListener("keydown", event => {
-        if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); }
-      });
-      pageMotion.subscribe(playback);
-      new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); playback(); }).observe(box);
-      draw(); playback();
-    })();
-  </script>
-  <script>
-    (function () {
-      const box = document.querySelector(".rotating-step"), hit = box.querySelector(".circle-toggle");
-      let elapsed = 0, last = null, frame = null, visible = false;
-      let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (paused) elapsed = 2.5;
-      function draw() {
-        const angle = Math.PI / 4 * (1 - Math.cos(2 * Math.PI * elapsed / 10));
-        const horizontal = Math.cos(angle), vertical = Math.sin(angle);
-        const x = 100 + 200 * horizontal, y = 235 - 200 * vertical;
-        const arrow = box.querySelector(".step");
-        arrow.setAttribute("x2", x); arrow.setAttribute("y2", y);
-        box.querySelector(".horizontal-distance").setAttribute("x2", x);
-        const v = box.querySelector(".vertical-distance");
-        v.setAttribute("x1", x); v.setAttribute("x2", x); v.setAttribute("y2", y);
-        box.querySelector(".horizontal-value").textContent = horizontal.toFixed(2);
-        box.querySelector(".vertical-value").textContent = vertical.toFixed(2);
-      }
-      const tick = now => {
-        if (last !== null) elapsed = (elapsed + Math.min(.1, (now - last) / 1000)) % 10;
-        last = now; draw(); frame = requestAnimationFrame(tick);
-      };
-      function playback() {
-        const stopped = paused || pageMotion.paused;
-        hit.setAttribute("aria-label", stopped ? "Resume animation" : "Pause animation");
-        if (visible && !stopped && frame === null) { last = null; frame = requestAnimationFrame(tick); }
-        else if ((!visible || stopped) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = null; }
-      }
-      function toggle() { paused = !paused; playback(); }
-      hit.addEventListener("click", toggle);
-      hit.addEventListener("keydown", event => {
-        if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggle(); }
-      });
-      pageMotion.subscribe(playback);
-      new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); playback(); }).observe(box);
-      draw(); playback();
     })();
   </script>
 </body>
