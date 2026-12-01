@@ -49,6 +49,7 @@
     window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="motion-shortcut.js"></script>
 </head>
 <body>
   <div class="sheet">
@@ -164,8 +165,9 @@
         q(".cr-trace").setAttribute("d", "M" + pts.join(" L"));
       }
       function step(now) { if (last !== null) t += (now - last) / 1000; last = now; render(); frame = requestAnimationFrame(step); }
-      function playback() { if (paused || !visible) { cancelAnimationFrame(frame); frame = null; last = null; } else if (!frame) frame = requestAnimationFrame(step); }
+      function playback() { if (paused || window.pageMotion.paused || !visible) { cancelAnimationFrame(frame); frame = null; last = null; } else if (!frame) frame = requestAnimationFrame(step); }
       q(".cr-hit").addEventListener("click", () => { paused = !paused; playback(); });
+      window.pageMotion.subscribe(playback);
       new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); playback(); }).observe(box);
       render(); playback();
     })();
@@ -194,7 +196,7 @@
         q(".ts-arc-b").setAttribute("d", arc(a, a + b, 34));
       }
       function step(now) { if (last !== null) t += (now - last) / 1000; last = now; render(); frame = requestAnimationFrame(step); }
-      function playback() { if (paused || !visible) { cancelAnimationFrame(frame); frame = null; last = null; } else if (!frame) frame = requestAnimationFrame(step); }
+      function playback() { if (paused || window.pageMotion.paused || !visible) { cancelAnimationFrame(frame); frame = null; last = null; } else if (!frame) frame = requestAnimationFrame(step); }
       q(".ts-hit").addEventListener("click", () => { paused = !paused; playback(); });
       q(".ts-btn").addEventListener("click", () => {
         dir = -dir;
@@ -203,6 +205,7 @@
         q(".ts-btn").textContent = dir > 0 ? "Spin opposite ways" : "Spin the same way";
         render();
       });
+      window.pageMotion.subscribe(playback);
       new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); playback(); }).observe(box);
       render(); playback();
     })();

@@ -366,17 +366,10 @@
     .spin > .spin-ctl input:checked, .pair-widget > .pair-ctl input:checked, .drift-modes input:checked { border-color: var(--wave); background: var(--wave); }
     .spin > .spin-ctl input:checked + span, .pair-widget > .pair-ctl input:checked + span, .drift-modes input:checked + span { color: #fff; }
     .spin > .spin-ctl input:focus-visible, .pair-widget > .pair-ctl input:focus-visible, .drift-modes input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
-    .page-motion-toggle { position: fixed; top: 50%; right: max(4.5rem, calc((100vw - var(--measure)) / 4)); transform: translate(50%, -50%); z-index: 100; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-    .page-motion-toggle::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: #d94955; }
-    .page-motion-toggle:hover::before { background: #ef5b67; }
-    .page-motion-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-    @media (max-width: 56rem) {
-      .page-motion-toggle { display: none; }
-    }
   </style>
+  <script src="motion-shortcut.js"></script>
 </head>
 <body>
-  <button class="page-motion-toggle" type="button" aria-label="Pause all animations" aria-pressed="false"></button>
   <div class="sheet">
     <header class="page-heading">
       <h1><span>Phase</span></h1>
@@ -402,21 +395,8 @@
 
   </div>
   <script>
-    // A shared override freezes every animation while preserving its individual pause state.
-    const pageMotion = (() => {
-      const listeners = new Set();
-      const button = document.querySelector(".page-motion-toggle");
-      let paused = false;
-      button.addEventListener("click", () => {
-        paused = !paused;
-        button.classList.toggle("is-paused", paused);
-        button.setAttribute("aria-pressed", String(paused));
-        const label = paused ? "Resume all animations" : "Pause all animations";
-        button.setAttribute("aria-label", label);
-        listeners.forEach(update => update());
-      });
-      return { get paused() { return paused; }, subscribe(update) { listeners.add(update); } };
-    })();
+    // S toggles the shared override while preserving each widget’s pause state.
+    const pageMotion = window.pageMotion;
     // An invisible, keyboard-accessible hit area covers the whole circle.
     function bindCircleToggle(svg, cx, cy, r, toggle) {
       svg.setAttribute("role", "group");
@@ -685,13 +665,19 @@
         // the point goes round continuously; the trace restarts at the left edge every pass
         if (reduce) { tau = TMAX; draw(); }
         else {
-          // only animate while the widget is on screen
-          let running = false;
-          new IntersectionObserver(es => es.forEach(e => {
-            if (e.isIntersecting && !running) { running = true; last = 0; requestAnimationFrame(function loop(n) { if (!running) return; tick0(n); requestAnimationFrame(loop); }); }
-            else if (!e.isIntersecting) running = false;
-          })).observe(box);
-          const tick0 = now => { const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; tau += dt * 1.6; if (tau > TMAX) tau = 0; draw(); };
+          // Animate only while visible and while the page-wide S pause is off.
+          let visible = false, frame = null;
+          const tick = now => {
+            const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
+            last = now; tau += dt * 1.6; if (tau > TMAX) tau = 0;
+            draw(); frame = requestAnimationFrame(tick);
+          };
+          function playback() {
+            if (visible && !pageMotion.paused && frame === null) { last = 0; frame = requestAnimationFrame(tick); }
+            else if ((!visible || pageMotion.paused) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = 0; }
+          }
+          pageMotion.subscribe(playback);
+          new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); playback(); }).observe(box);
           draw();
         }
       });
