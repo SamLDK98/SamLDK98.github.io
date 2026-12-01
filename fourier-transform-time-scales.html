@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superposition and Time Scales | Fourier Transform | Sam Kirwan</title>
+  <meta name="description" content="How slow and fast sinusoidal components combine, and how a moving baseline differs from beats and a changing amplitude envelope." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Spectral:ital,wght@0,300;0,400;0,500;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <style>
+    .scales-widget { margin: 1.8rem 0 2.6rem; }
+    .scales-widget svg, .scale-comparison svg { display: block; width: 100%; }
+    .scales-widget .axis, .scale-comparison .axis { stroke: var(--faint); stroke-width: 1; }
+    .scales-widget .line, .scale-comparison .line { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .scales-widget .slow { stroke: #e8a33d; }
+    .scales-widget .fast { stroke: #7aa7ff; }
+    .scales-widget .combined, .scale-comparison .combined { stroke: var(--ink); stroke-width: 2; }
+    .scales-widget .baseline-guide { stroke: #e8a33d; stroke-opacity: .55; stroke-width: 1.3; }
+    .scales-widget .envelope, .scale-comparison .envelope { stroke: #ce8fff; stroke-width: 1.3; stroke-opacity: .75; }
+    .scales-widget svg text { font: 18px "Spectral", Georgia, serif; fill: var(--body); }
+    .scales-widget .slow-label { fill: #e8a33d; }
+    .scales-widget .fast-label { fill: #7aa7ff; }
+    .scales-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 1.2rem; }
+    .scales-control { flex: 1 1 13rem; max-width: 18rem; text-align: center; }
+    .scales-control label { font-size: 1rem; }
+    .scales-control.slow-control { --accent: #e8a33d; }
+    .scales-control.fast-control { --accent: #7aa7ff; }
+    .scales-control.beat-control { --accent: #ce8fff; margin-inline: auto; }
+    .minimal-range { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 90%); height: 44px; padding: 0; margin: .3rem auto; background: transparent; cursor: pointer; }
+    .minimal-range::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--accent) var(--position, 50%), #fff var(--position, 50%)); }
+    .minimal-range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--accent); }
+    .minimal-range::-moz-range-track { height: 2px; background: #fff; }
+    .minimal-range::-moz-range-progress { height: 2px; background: var(--accent); }
+    .minimal-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); }
+    .minimal-range:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .scale-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin: 1.8rem 0; }
+    .scale-comparison figure { min-width: 0; margin: 0; }
+    .scale-comparison figcaption { margin-top: .4rem; font-size: 1rem; line-height: 1.4; text-align: center; color: var(--body); }
+    .scale-comparison .baseline { stroke: #e8a33d; stroke-width: 1.3; }
+    .beat-legend { text-align: center; font-size: 1rem; margin-bottom: .7rem; }
+    .beat-envelope-label { color: #ce8fff; }
+    .beat-period { font-size: 1rem; text-align: center; margin-top: .4rem; color: var(--body); }
+    .next-reading { margin-top: 3rem; }
+    @media (max-width: 36rem) { .scale-comparison { grid-template-columns: 1fr; gap: 1.5rem; } .scales-controls { gap: .6rem; } .scales-control { flex-basis: 100%; } }
+
+    .component-reveal [hidden], .ripple-trace [hidden] { display: none; }
+    .scales-action { display: block; min-height: 44px; padding: .35rem 1rem; margin: .5rem auto; border: 1px solid var(--faint); border-radius: 2rem; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; cursor: pointer; }
+    .scales-action:hover { border-color: var(--dim); }
+    .scales-action:focus-visible, .ripple-steps button:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .ripple-trace .ripple-band { fill: #e8a33d; fill-opacity: .08; }
+    .ripple-trace .ripple-bounds { stroke: #e8a33d; stroke-opacity: .4; stroke-width: 1; }
+    .ripple-trace .ripple-slow { stroke: #e8a33d; stroke-width: 2; }
+    .ripple-steps { display: flex; justify-content: center; gap: .3rem; }
+    .ripple-steps button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; border-radius: 50%; }
+    .ripple-steps button::before { content: ""; width: 13px; height: 13px; border: 1.5px solid var(--dim); border-radius: 50%; }
+    .ripple-steps button[aria-pressed="true"]::before { background: #e8a33d; border-color: #e8a33d; }
+    .ripple-caption { font-size: 1rem; text-align: center; margin-top: .3rem; }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header><h1>Superposition and Time Scales</h1></header>
+    <main>
+      <section>
+        <p>A single sinusoid repeats the same rise and fall. When we add sinusoids of different frequencies, the result can have quicker wiggles within a slower rise and fall. These are variations at different <strong>time scales</strong>.</p>
+        <p>We saw how point-by-point addition works in <a href="fourier-transform-adding-waves.html">Adding Waves</a>. Here we will look at the shapes that <strong>superposition</strong> can produce, and how easily we can recognise the components by eye.</p>
+      </section>
+      <section>
+        <h2>A Slow Wave and a Fast Wave</h2>
+        <p>Here is a composite wave made by adding a slow sinusoid and a faster one. Reveal the components to see the two simple waves inside it.</p>
+        <div class="scales-widget component-reveal">
+          <svg viewBox="0 0 640 230" role="img" aria-label="A composite wave. Reveal its 0.5 hertz and 4 hertz components.">
+            <line class="axis" x1="20" x2="620" y1="115" y2="115"/>
+            <path class="line slow revealed-slow" hidden=""/><path class="line fast revealed-fast" hidden=""/><path class="line combined"/>
+          </svg>
+          <button class="scales-action reveal-components" type="button" aria-pressed="false">Show components</button>
+        </div>
+        <p>The faster wave contributes the ripples. The slower wave acts as a <strong>moving baseline</strong>, carrying those ripples up and down.</p>
+        <p>With well-separated frequencies, tracing the middle of the ripples can help us recognise the slow component. The highest and lowest groups of ripples give clues to its crests and troughs.</p>
+        <div class="scales-widget ripple-trace">
+          <svg viewBox="0 0 640 230" role="img" aria-label="Step through a composite wave, the band around its slow baseline, and the slow component revealed.">
+            <line class="axis" x1="20" x2="620" y1="115" y2="115"/>
+            <path class="ripple-band" hidden=""/><path class="line ripple-bounds" hidden=""/><path class="line ripple-slow" hidden=""/><path class="line combined"/>
+          </svg>
+          <div class="ripple-steps" role="group" aria-label="Reveal the slow component in three steps">
+            <button type="button" data-stage="0" aria-label="Step 1: composite wave" aria-pressed="true"></button>
+            <button type="button" data-stage="1" aria-label="Step 2: a band around the slow component" aria-pressed="false"></button>
+            <button type="button" data-stage="2" aria-label="Step 3: reveal the slow component" aria-pressed="false"></button>
+          </div>
+          <p class="ripple-caption" aria-live="polite">Start with the composite wave.</p>
+        </div>
+        <p>The orange curve is the known slow component; tracing it by eye is an approximation.</p>
+        <h2>Which Component Is Easier to See?</h2>
+        <p>When the slow component has a large amplitude and the fast component has a small amplitude, the ripples follow an obvious slow rise and fall. As the fast component grows, those ripples get larger and the slow baseline becomes harder to pick out.</p>
+        <div class="scales-widget scales-sum">
+          <svg viewBox="0 0 640 250" role="img" aria-label="A composite wave with its known slow component shown in orange. Adjust the relative amplitudes to see which component is easier to recognise.">
+            <line class="axis" x1="20" x2="620" y1="125" y2="125"/>
+            <path class="line baseline-guide"/><path class="line combined"/>
+          </svg>
+          <div class="scales-controls">
+            <div class="scales-control slow-control"><label for="slow-amplitude">Slow-wave amplitude: <output class="slow-value" for="slow-amplitude">1</output></label><input class="minimal-range" id="slow-amplitude" type="range" min="0" max="1.5" step="0.05" value="1"/></div>
+            <div class="scales-control fast-control"><label for="fast-amplitude">Fast-wave amplitude: <output class="fast-value" for="fast-amplitude">0.4</output></label><input class="minimal-range" id="fast-amplitude" type="range" min="0" max="1.5" step="0.05" value="0.4"/></div>
+          </div>
+        </div>
+        <p>Try making the slow amplitude small and the fast amplitude large. Then reduce either amplitude to zero to isolate the other component. The frequencies stay the same throughout.</p>
+      </section>
+
+      <section>
+        <h2>A Moving Centre or a Changing Size?</h2>
+        <p>A slow fluctuation can appear in two different ways. The centre of the fast wiggles can move up and down, or their size can grow and shrink. The boundary tracing their changing size is called an <strong>amplitude envelope</strong>.</p>
+        <div class="scale-comparison">
+          <figure><svg class="baseline-example" viewBox="0 0 320 150" role="img" aria-label="Fast wiggles of fixed size riding along a slower orange baseline."><line class="axis" x1="12" x2="308" y1="75" y2="75"/><path class="line baseline"/><path class="line combined"/></svg><figcaption>A moving baseline</figcaption></figure>
+          <figure><svg class="envelope-example" viewBox="0 0 320 150" role="img" aria-label="Fast wiggles staying centred on zero while their size changes inside purple envelope curves."><line class="axis" x1="12" x2="308" y1="75" y2="75"/><path class="line envelope upper"/><path class="line envelope lower"/><path class="line combined"/></svg><figcaption>A changing amplitude envelope</figcaption></figure>
+        </div>
+      </section>
+      <section>
+        <h2>Close Frequencies and Beats</h2>
+        <p>Adding two sinusoids of equal amplitude and nearby frequencies produces <strong>beats</strong>: faster oscillations whose size repeatedly swells and shrinks as the waves move into and out of alignment.</p>
+        <div class="scales-widget scales-beats">
+          <p class="beat-legend">4 Hz + <output class="second-frequency">4.5</output> Hz</p>
+          <svg viewBox="0 0 640 230" role="img" aria-label="Beats from adding 4 hertz and 4.5 hertz waves over four seconds, with the amplitude envelope shown in purple.">
+            <line class="axis" x1="20" x2="620" y1="110" y2="110"/>
+            <path class="line envelope upper"/><path class="line envelope lower"/><path class="line combined"/>
+            <text x="20" y="220">0 s</text><text x="620" y="220" text-anchor="end">4 s</text>
+          </svg>
+          <p class="beat-legend beat-envelope-label">Amplitude envelope</p>
+          <div class="scales-control beat-control"><label for="beat-difference">Frequency difference: <output class="difference-value" for="beat-difference">0.5</output> Hz</label><input class="minimal-range" id="beat-difference" type="range" min="0" max="1.5" step="0.25" value="0.5"/></div>
+          <p class="beat-period">One swell every <output class="beat-interval">2 seconds</output>.</p>
+        </div>
+        <p>The beat frequency is the difference between the two frequencies. With 4 Hz and 4.5 Hz, the size swells once every two seconds. The graph shows how that interval changes as you adjust the difference.</p>
+      </section>
+      <section>
+        <h2>When Seeing the Components Gets Harder</h2>
+        <p>A strong fast component can obscure a weaker slow one. When frequencies are close, the beat envelope describes the combined signal’s changing size; it is not an extra low-frequency sinusoid that was added to the signal.</p>
+        <p>With many overlapping components, identifying waves by eye becomes unreliable. This is the motivation for the Fourier transform: recovering components even when they are not visually obvious.</p>
+      </section>
+      <section>
+        <h2>Connecting This to Multiplication</h2>
+        <p>Multiplying two sinusoids produces sum- and difference-frequency components. For example, the product of 2 Hz and 3 Hz sinusoids contains 1 Hz and 5 Hz components. Adding those components gives the slower rise and fall with quicker wiggles that we noticed in the product.</p>
+        <p>These examples contain a finite set of components. More visible detail does not by itself imply a fractal or an endless hierarchy of smaller waves.</p>
+        <p class="next-reading">To see how a signal’s components can be recovered, continue to <a href="fourier-transform-visualisation.html">Fourier Transform Visualisation</a>. For the multiplication explanation, see <a href="fourier-transform-zero-average.html">Why Non-Matching Frequencies Average to Zero</a>.</p>
+      </section>
+      <nav class="foot-nav" aria-label="Page navigation"><a href="fourier-transform-adding-waves.html">← Adding Waves</a><a href="fourier-transform-visualisation.html">Next: Fourier Transform Visualisation →</a></nav>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const TAU = 2 * Math.PI;
+      function path(fn, mid, scale, left = 20, width = 600, count = 1600) {
+        return Array.from({length: count + 1}, (_, i) => `${i ? 'L' : 'M'}${(left + width * i / count).toFixed(3)} ${(mid - scale * fn(4 * i / count)).toFixed(3)}`).join(' ');
+      }
+      function progress(input) {
+        input.style.setProperty('--position', `${100 * (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))}%`);
+      }
+      const sumBox = document.querySelector('.scales-sum');
+      const slowInput = sumBox.querySelector('#slow-amplitude'), fastInput = sumBox.querySelector('#fast-amplitude');
+      function drawSum() {
+        const a = Number(slowInput.value), b = Number(fastInput.value);
+        const slow = t => a * Math.sin(TAU * .5 * t), fast = t => b * Math.sin(TAU * 4 * t);
+        sumBox.querySelector('.baseline-guide').setAttribute('d', path(slow, 125, 36));
+        sumBox.querySelector('.combined').setAttribute('d', path(t => slow(t) + fast(t), 125, 36));
+        sumBox.querySelector('.slow-value').textContent = String(a);
+        sumBox.querySelector('.fast-value').textContent = String(b);
+        sumBox.querySelector('svg').setAttribute('aria-label', `Slow 0.5 hertz wave of amplitude ${a}, fast 4 hertz wave of amplitude ${b}, and their sum over four seconds.`);
+        progress(slowInput); progress(fastInput);
+      }
+      slowInput.addEventListener('input', drawSum); fastInput.addEventListener('input', drawSum);
+      drawSum();
+      const baseline = document.querySelector('.baseline-example'), envelope = document.querySelector('.envelope-example');
+      const slow = t => Math.sin(TAU * .5 * t), carrier = t => Math.sin(TAU * 4 * t);
+      baseline.querySelector('.baseline').setAttribute('d', path(slow, 75, 27, 12, 296));
+      baseline.querySelector('.combined').setAttribute('d', path(t => slow(t) + .4 * carrier(t), 75, 27, 12, 296));
+      const size = t => 1 + .7 * Math.cos(TAU * .5 * t);
+      envelope.querySelector('.upper').setAttribute('d', path(size, 75, 27, 12, 296));
+      envelope.querySelector('.lower').setAttribute('d', path(t => -size(t), 75, 27, 12, 296));
+      envelope.querySelector('.combined').setAttribute('d', path(t => size(t) * carrier(t), 75, 27, 12, 296));
+      const beatBox = document.querySelector('.scales-beats'), beatInput = beatBox.querySelector('#beat-difference');
+      function drawBeats() {
+        const delta = Number(beatInput.value), f2 = 4 + delta;
+        const wave = t => Math.sin(TAU * 4 * t) + Math.sin(TAU * f2 * t);
+        const bound = t => 2 * Math.abs(Math.cos(Math.PI * delta * t));
+        beatBox.querySelector('.combined').setAttribute('d', path(wave, 110, 42));
+        beatBox.querySelector('.upper').setAttribute('d', path(bound, 110, 42));
+        beatBox.querySelector('.lower').setAttribute('d', path(t => -bound(t), 110, 42));
+        beatBox.querySelector('.second-frequency').textContent = String(f2);
+        beatBox.querySelector('.difference-value').textContent = String(delta);
+        const period = beatBox.querySelector('.beat-period');
+        period.textContent = delta === 0 ? 'Same frequency: the waves stay aligned, so there are no beats.' : `One swell every ${Number((1 / delta).toFixed(2))} ${delta === 1 ? 'second' : 'seconds'}.`;
+        beatBox.querySelector('svg').setAttribute('aria-label', `Sum of equal-amplitude ${4} and ${f2} hertz waves over four seconds. The purple envelope ${delta === 0 ? 'is constant' : 'swells at ' + delta + ' hertz'}.`);
+        progress(beatInput);
+      }
+      beatInput.addEventListener('input', drawBeats); drawBeats();
+    })();
+  </script>
+  <script>
+    (() => {
+      const TAU = 2 * Math.PI, slow = t => Math.sin(TAU * .5 * t), fast = t => .4 * Math.sin(TAU * 4 * t);
+      function path(fn) { return Array.from({length: 1601}, (_, i) => `${i ? 'L' : 'M'}${(20 + 600 * i / 1600).toFixed(3)} ${(115 - 48 * fn(4 * i / 1600)).toFixed(3)}`).join(' '); }
+      const box = document.querySelector('.component-reveal'), button = box.querySelector('button');
+      box.querySelector('.revealed-slow').setAttribute('d', path(slow));
+      box.querySelector('.revealed-fast').setAttribute('d', path(fast));
+      box.querySelector('.combined').setAttribute('d', path(t => slow(t) + fast(t)));
+      button.addEventListener('click', () => {
+        const show = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(show));
+        button.textContent = show ? 'Hide components' : 'Show components';
+        box.querySelector('.revealed-slow').toggleAttribute('hidden', !show);
+        box.querySelector('.revealed-fast').toggleAttribute('hidden', !show);
+        box.querySelector('.combined').setAttribute('opacity', show ? '.45' : '1');
+      });
+      const trace = document.querySelector('.ripple-trace');
+      trace.querySelector('.combined').setAttribute('d', path(t => slow(t) + fast(t)));
+      trace.querySelector('.ripple-slow').setAttribute('d', path(slow));
+      trace.querySelector('.ripple-bounds').setAttribute('d', path(t => slow(t) + .4) + ' ' + path(t => slow(t) - .4));
+      const upper = Array.from({length: 801}, (_, i) => `${(20 + 600 * i / 800).toFixed(3)} ${(115 - 48 * (slow(4 * i / 800) + .4)).toFixed(3)}`);
+      const lower = Array.from({length: 801}, (_, i) => { const t = 1 - i / 800; return `${(20 + 600 * t).toFixed(3)} ${(115 - 48 * (slow(4 * t) - .4)).toFixed(3)}`; });
+      trace.querySelector('.ripple-band').setAttribute('d', 'M' + upper.join(' L') + ' L' + lower.join(' L') + ' Z');
+      const captions = ['Start with the composite wave.', 'The fast oscillation stays within a band around the slow component.', 'The middle of the ripples traces the slow component.'];
+      function stage(n) {
+        trace.querySelector('.ripple-band').toggleAttribute('hidden', n !== 1);
+        trace.querySelector('.ripple-bounds').toggleAttribute('hidden', n !== 1);
+        trace.querySelector('.ripple-slow').toggleAttribute('hidden', n !== 2);
+        trace.querySelector('.combined').setAttribute('opacity', n === 2 ? '.4' : '1');
+        trace.querySelector('.ripple-caption').textContent = captions[n];
+        trace.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === n)));
+      }
+      trace.querySelectorAll('[data-stage]').forEach(b => b.addEventListener('click', () => stage(Number(b.dataset.stage))));
+      stage(0);
+    })();
+  </script>
+</body>
+</html>

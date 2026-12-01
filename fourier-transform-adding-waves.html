@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adding Waves | Fourier Transform | Sam Kirwan</title>
+  <meta name="description" content="Adding sinusoidal waves point by point: reinforcement, cancellation, partial cancellation and the effect of phase." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:    #0e0e11;
+      --ink:   #f4f6ff;
+      --body:  rgba(243, 246, 255, 0.88);
+      --dim:   rgba(238, 242, 252, 0.5);
+      --faint: rgba(238, 242, 252, 0.15);
+      --hair:  rgba(238, 242, 252, 0.08);
+      --one:   #e8a33d;   /* the first wave */
+      --two:   #7aa7ff;   /* the second wave */
+      --sum:   #f4f6ff;   /* their sum */
+      --measure: 40rem;
+    }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--body); font-family: "Spectral", Georgia, serif; -webkit-font-smoothing: antialiased; }
+    .sheet { width: min(var(--measure), calc(100% - 2.4rem)); margin: 0 auto; padding: clamp(2.4rem, 7vh, 4.5rem) 0 4rem; }
+    .crumb { font-family: "IBM Plex Mono", monospace; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); text-decoration: none; }
+    .crumb::before { content: "← "; }
+    .crumb:hover { color: var(--ink); }
+    h1 { margin: 1.2rem 0 1.8rem; font-weight: 400; font-size: clamp(2.3rem, 7.4vw, 3.9rem); line-height: 1.05; color: var(--ink); }
+    h2 { margin: 3rem 0 1rem; font-weight: 400; font-size: clamp(1.45rem, 3.6vw, 1.9rem); color: var(--ink); }
+    p, li { font-size: clamp(1.1rem, 2.4vw, 1.22rem); line-height: 1.7; }
+    p + p, .math + p, p + .math, .aw + p, ul + p { margin-top: 0.9rem; }
+    ul { margin: 0.9rem 0 0 1.3rem; }
+    li + li { margin-top: 0.3rem; }
+    strong { color: var(--ink); font-weight: 500; }
+    .math { margin: 1.1rem 0; color: var(--ink); }
+    .c-one { color: var(--one); } .c-two { color: var(--two); }
+    a { color: #b9a8d4; }
+    .next { margin-top: 2.6rem; font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; }
+    .next a { color: var(--one); text-decoration: none; border-bottom: 1px solid rgba(232, 163, 61, 0.4); }
+    .next a:hover { border-bottom-color: var(--one); }
+
+    /* the adding widgets */
+    .aw { margin: 1.8rem 0 1.4rem; }
+    .aw svg { display: block; width: 100%; overflow: visible; }
+    .aw text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: var(--dim); }
+    .aw .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .aw .grid { stroke: var(--hair); stroke-width: 1; }
+    .aw .w1 { fill: none; stroke: var(--one); stroke-width: 1.5; stroke-opacity: 0.8; }
+    .aw .w2 { fill: none; stroke: var(--two); stroke-width: 1.5; stroke-opacity: 0.8; }
+    .aw .ws { fill: none; stroke: var(--sum); stroke-width: 2.4; }
+    .aw .b1 { stroke: var(--one); stroke-width: 3; stroke-linecap: round; }
+    .aw .b2 { stroke: var(--two); stroke-width: 3; stroke-linecap: round; }
+    .aw .faded { stroke-opacity: 0.18; }
+    .aw[data-slider] { margin-bottom: 2.8rem; }
+    .aw .axis.mid { stroke: rgba(238, 242, 252, 0.42); stroke-width: 1.3; }
+    .pc { margin: 1.6rem 0 4rem; }
+    .pc svg { display: block; width: 100%; margin: 0 auto; overflow: visible; }
+    .pc .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .pc .ring.strong { fill: none; stroke: var(--dim); stroke-width: 1.4; }
+    .pc .sweep { fill: var(--one); fill-opacity: 0.16; stroke: var(--one); stroke-opacity: 0.6; stroke-width: 1.2; }
+    .pc .tick { fill: var(--dim); }
+    .pc .a1 { stroke: var(--one); stroke-width: 2.2; }
+    .pc .phase-wave { fill: none; stroke: var(--one); stroke-width: 2; }
+    .pc .reference-wave { fill: none; stroke: var(--one); stroke-width: 1.4; stroke-opacity: .18; }
+    .pc .height-link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    @media (max-width: 36rem) { .pc text.rad { font-size: 21px; } }
+
+    .pc text.rad { font-family: "Spectral", Georgia, serif; font-size: 18px; fill: var(--ink); }
+    .pc text.rad.dim { font-size: 14px; fill: var(--dim); }
+    :is(.pc, .aw) input[type="range"] { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: .8rem auto 0; padding: 0; background: transparent; cursor: pointer; }
+    :is(.pc, .aw) input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--one) 0%, var(--one) var(--position, 0%), #fff var(--position, 0%), #fff 100%); }
+    :is(.pc, .aw) input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--one); }
+    :is(.pc, .aw) input[type="range"]::-moz-range-track { height: 2px; border-radius: 1px; background: #fff; }
+    :is(.pc, .aw) input[type="range"]::-moz-range-progress { height: 2px; background: var(--one); }
+    :is(.pc, .aw) input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--one); }
+    :is(.pc, .aw) input[type="range"]:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .pc .read { text-align: center; font-size: clamp(1.02rem, 2.2vw, 1.12rem); margin-top: 0.7rem; }
+    .pc .read .n { font-family: "IBM Plex Mono", monospace; font-size: 0.92em; color: var(--dim); }
+    .pc .read .n1 { color: var(--one); font-size: 1.05em; }
+    .aw .link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .nw { white-space: nowrap; }
+    .aw .cursor { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .aw .ring { fill: none; stroke: rgba(238, 242, 252, 0.34); stroke-width: 1.2; }
+    .aw .a1 { stroke: var(--one); stroke-width: 2; }
+    .aw .a2 { stroke: var(--two); stroke-width: 2; }
+    .aw .as { stroke: var(--sum); stroke-width: 2.2; }
+    .aw .read { text-align: center; font-size: clamp(1.02rem, 2.2vw, 1.12rem); line-height: 1.6; color: var(--body); margin-top: 0.7rem; min-height: 1.8rem; }
+    .aw .read .n { font-family: "IBM Plex Mono", monospace; font-size: 0.92em; }
+    .aw .read .n1 { color: var(--one); } .aw .read .n2 { color: var(--two); } .aw .read .ns { color: var(--sum); }
+    .ctl { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem 1.4rem; margin-top: 1.3rem; }
+    .dial-ctl { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .dial-ctl .row { display: flex; align-items: center; gap: 0.7rem; }
+    .dial-ctl .name { font-family: "Spectral", Georgia, serif; font-style: italic; font-size: 2.1rem; line-height: 1; }
+    .dial-ctl .name sub { font-size: 0.5em; font-style: normal; }
+    .dial-ctl.one .name { color: var(--one); } .dial-ctl.two .name { color: var(--two); }
+    .dial-ctl .val { font-family: "IBM Plex Mono", monospace; font-size: 1.05rem; color: var(--ink); min-width: 3.4rem; text-align: center; }
+    .dial-ctl .row { gap: 0.45rem; }
+    .round {
+      font: inherit; font-size: 1rem; line-height: 1; width: 2rem; height: 2rem; border-radius: 50%;
+      background: none; border: 1px solid var(--faint); color: var(--ink); cursor: pointer;
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .round:hover:not(:disabled) { border-color: var(--dim); }
+    .round:disabled { opacity: 0.25; cursor: default; }
+    .round:focus-visible { outline: 1px solid var(--dim); outline-offset: 3px; }
+
+    .point-addition { margin: 1.7rem 0 2.5rem; }
+    .point-addition svg { display: block; width: 100%; }
+    .point-addition .point-axis { stroke: var(--faint); stroke-width: 1; }
+    .point-addition .point-line { fill: none; stroke-width: 1.8; }
+    .point-addition .point-one { stroke: var(--one); }
+    .point-addition .point-two { stroke: var(--two); }
+    .point-addition .point-sum { stroke: var(--ink); stroke-width: 2.3; }
+    .point-addition .point-cursor { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .point-addition .point-height { stroke-width: 2; }
+    .point-addition svg text { font: 18px "Spectral", Georgia, serif; fill: var(--body); }
+    .point-addition .point-readout { text-align: center; font-size: 1.35rem; margin: .4rem 0 1rem; }
+    .point-addition input { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: .5rem auto; padding: 0; background: transparent; cursor: pointer; }
+    .point-addition input::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--one) var(--position, 8%), #fff var(--position, 8%)); }
+    .point-addition input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--one); }
+    .point-addition input::-moz-range-track { height: 2px; background: #fff; }
+    .point-addition input::-moz-range-progress { height: 2px; background: var(--one); }
+    .point-addition input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--one); }
+    .point-addition input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .addition-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: 1rem; margin-top: .6rem; }
+    .addition-reading { margin-top: 2rem; font-style: italic; font-size: 1rem; }
+    .addition-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; font-size: 1rem; }
+    .displacement-sketch { margin: 1.6rem 0 2rem; }
+    .displacement-sketch svg { display: block; width: 100%; }
+    .displacement-sketch text { font: 19px "Spectral", Georgia, serif; text-anchor: middle; }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <h1>Adding Waves</h1>
+    <p><strong>Displacement</strong> refers to the distance of a point above or below the centre line.</p>
+    <figure class="displacement-sketch">
+      <svg viewBox="0 0 640 200" role="img" aria-label="Four points measured from a centre line: positive displacements of plus 2 and plus 1 shown in green above the line; negative displacements of minus 1 and minus 2 shown in red below it.">
+        <line x1="24" x2="616" y1="100" y2="100" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1"/>
+        <g fill="#7fcf9a" stroke="#7fcf9a">
+          <line x1="84" x2="84" y1="100" y2="40" stroke-width="2"/><circle cx="84" cy="40" r="4"/>
+          <line x1="238" x2="238" y1="100" y2="70" stroke-width="2"/><circle cx="238" cy="70" r="4"/>
+        </g>
+        <g fill="#ff5a5f" stroke="#ff5a5f">
+          <line x1="402" x2="402" y1="100" y2="130" stroke-width="2"/><circle cx="402" cy="130" r="4"/>
+          <line x1="556" x2="556" y1="100" y2="160" stroke-width="2"/><circle cx="556" cy="160" r="4"/>
+        </g>
+        <text x="84" y="26" fill="#7fcf9a">+2</text><text x="238" y="56" fill="#7fcf9a">+1</text>
+        <text x="402" y="155" fill="#ff5a5f">−1</text><text x="556" y="185" fill="#ff5a5f">−2</text>
+      </svg>
+    </figure>
+    <p>To add two waves, we add their displacements at every moment. This pointwise addition is called <strong>superposition</strong>.</p>
+    <div class="point-addition">
+      <svg viewBox="0 0 640 420" role="img" aria-label="Two sinusoidal waves and their point-by-point sum. A shared cursor selects the same moment in all three plots.">
+        <text x="24" y="16">First wave</text><line class="point-axis" x1="24" x2="616" y1="70" y2="70"/><path class="point-line point-one"/>
+        <text x="24" y="136">Second wave</text><line class="point-axis" x1="24" x2="616" y1="190" y2="190"/><path class="point-line point-two"/>
+        <text x="24" y="250">Their sum</text><line class="point-axis" x1="24" x2="616" y1="330" y2="330"/><path class="point-line point-sum"/>
+        <line class="point-cursor" y1="24" y2="405"/>
+        <line class="point-height" data-height="one" stroke="var(--one)"/><line class="point-height" data-height="two" stroke="var(--two)"/><line class="point-height" data-height="sum" stroke="var(--ink)"/>
+        <circle data-point="one" r="4" fill="var(--one)"/><circle data-point="two" r="4" fill="var(--two)"/><circle data-point="sum" r="4" fill="var(--ink)"/>
+      </svg>
+      <input type="range" min="0" max="1000" step="5" value="80" aria-label="Select the same moment in all three waves"/>
+      <p class="point-readout"><span class="c-one" data-value="one"></span> + <span class="c-two" data-value="two"></span> ≈ <span data-value="sum"></span></p>
+    </div>
+    <h2>Reinforcement</h2>
+    <p>If two sinusoidal waves have the same frequency and are <strong>in phase</strong>, their amplitudes add together.</p>
+    <div class="addition-legend"><span class="c-one">First wave</span><span class="c-two">Second wave</span><span>Sum</span></div>
+    <div class="aw" data-w1="1,2,0" data-w2="0.6,2,0" data-max="2" data-bare="1"></div>
+    <h2>Cancellation</h2>
+    <p>If they have the same frequency and amplitude but are <strong>half a cycle out of phase</strong>, every crest of one coincides with a trough of the other. Their heights cancel at every moment, producing a flat line.</p>
+    <div class="aw" data-w1="1,2,0" data-w2="1,2,1" data-max="2" data-bare="1"></div>
+    <p>If the amplitudes differ, cancellation is only partial. The sum below has an amplitude of 1 − 0.6 = 0.4.</p>
+    <div class="aw" data-w1="1,2,0" data-w2="0.6,2,1" data-max="2" data-bare="1"></div>
+    <h2>Between These Two Cases</h2>
+    <p>Change the phase difference below. The sum is still sinusoidal because the frequencies match, but its amplitude and phase depend on how the original waves line up. At half a cycle, these equal-amplitude waves cancel completely.</p>
+    <div class="aw" data-w1="1,2,0" data-w2="1,2,0" data-max="2" data-slider="p2" data-bare="1" data-read="amp"></div>
+    <p>For a closer look at alignment, see <a href="sinusoidal-waves-phase-difference.html">Phase Difference</a>.</p>
+    <p class="addition-reading">For a geometric view of addition using rotating vectors, see <a href="apps/sinusoidal-tetris-adding-waves.html">Adding Waves in Sinusoidal Tetris</a>.</p>
+    <h2>What If the Frequencies Differ?</h2>
+    <p>The same addition rule applies, but the waves no longer maintain a fixed phase difference. Their sum can have a more complicated shape. Next, we will look at how slow and fast components create different <a href="fourier-transform-time-scales.html">time scales</a> within one signal.</p>
+    <nav class="addition-nav" aria-label="Page navigation"><a href="math-fourier-transform.html">← Fourier Transform</a><a href="fourier-transform-time-scales.html">Next: Superposition and Time Scales →</a></nav>
+  </div>
+  <script>
+    (() => {
+      const box = document.querySelector('.point-addition'), q = selector => box.querySelector(selector), slider = q('input');
+      const mid = {one: 70, two: 190, sum: 330};
+      const one = t => Math.sin(4 * Math.PI * t), two = t => .7 * Math.sin(4 * Math.PI * t + Math.PI / 2);
+      const functions = {one, two, sum: t => one(t) + two(t)};
+      for (const [name, fn] of Object.entries(functions)) {
+        q(`.point-${name}`).setAttribute('d', Array.from({length: 601}, (_, i) => `${i ? 'L' : 'M'}${(24 + 592 * i / 600).toFixed(3)} ${(mid[name] - 40 * fn(i / 600)).toFixed(3)}`).join(' '));
+      }
+      const set = (el, attrs) => { for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value); };
+      function draw() {
+        const t = Number(slider.value) / 1000, x = 24 + 592 * t;
+        set(q('.point-cursor'), {x1: x, x2: x});
+        for (const [name, fn] of Object.entries(functions)) {
+          const value = fn(t), y = mid[name] - 40 * value;
+          set(q(`[data-height="${name}"]`), {x1: x, x2: x, y1: mid[name], y2: y});
+          set(q(`[data-point="${name}"]`), {cx: x, cy: y});
+          const text = (Math.abs(value) < .005 ? 0 : value).toFixed(2);
+          q(`[data-value="${name}"]`).textContent = value < -.005 ? `(${text})` : text;
+        }
+        slider.style.setProperty('--position', `${t * 100}%`);
+        slider.setAttribute('aria-valuetext', `Selected time ${t.toFixed(3)}; first displacement ${one(t).toFixed(2)}, second ${two(t).toFixed(2)}, sum ${(one(t) + two(t)).toFixed(2)}`);
+      }
+      slider.addEventListener('input', draw); draw();
+    })();
+  </script>
+  <script>
+    // Every .aw draws an amber wave, a blue wave and their sum in white, A sin(ωt + ϕπ) each.
+    //   data-w1, data-w2  "A,ω,ϕ/π" for each wave
+    //   data-max          the largest height the board needs to show
+    //   data-bare         no grid lines or numbers: a plain picture
+    //   data-single       only the first wave
+    //   data-dials        dials to offer: A1 p1 A2 p2 w2
+    //   data-slider       p2: a slider that takes the second wave's phase from 0 to 2π
+    //   data-radii        animate: each wave as a rotating radius, joined head to tail
+    //   data-ring         also draw the circle the radius sweeps out
+    //   data-read         amp: the summed wave's amplitude; len: the length of the resultant
+    (function () {
+      const NS = "http://www.w3.org/2000/svg";
+      const TMAX = 4 * Math.PI, H = 220, MID = 110;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const fmtP = v => ((((v % 2) + 2) % 2).toFixed(2).replace(/\.?0+$/, "") || "0") + "π";
+      const num = (v, cls) => `<span class="n ${cls}">${(Math.abs(v) < 0.005 ? 0 : v).toFixed(2)}</span>`;
+      const wave = (c, t) => c.A * Math.sin(c.w * t + c.p * Math.PI);
+      const NAME = { A1: ["A", "one"], p1: ["ϕ", "one"], A2: ["A", "two"], p2: ["ϕ", "two"], w2: ["ω", "two"] };
+
+      document.querySelectorAll(".aw").forEach(box => {
+        const parse = v => { const [A, w, p] = v.split(",").map(Number); return { A, w, p }; };
+        const single = !!box.dataset.single;
+        const one = parse(box.dataset.w1), two = single ? { A: 0, w: one.w, p: 0 } : parse(box.dataset.w2);
+        const MAX = +box.dataset.max || 2, radii = !!box.dataset.radii, bare = !!box.dataset.bare, ring = !!box.dataset.ring;
+        const SC = 92 / MAX, L = radii ? 205 : 40, R = 630, VX = 96, VS = SC;
+        const dials = (box.dataset.dials || "").split(" ").filter(Boolean);
+        const STEP = { A: 0.1, p: 1 / 12, w: 0.5 }, LO = { A: 0, w: 0.5 }, HI = { A: 2, w: 4 };
+
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", `0 0 640 ${H}`); svg.setAttribute("role", "img");
+        box.appendChild(svg);
+        if (box.dataset.slider === "w2") {
+          const w0 = two.w, r = document.createElement("input"); r.type = "range"; r.min = 50; r.max = 400; r.step = 5; r.value = w0 * 100; r.autocomplete = "off";
+          r.setAttribute("aria-label", "Frequency of the blue wave, from 0.5 to 4");
+          r.addEventListener("input", () => { two.w = r.value / 100; draw(); });
+          window.addEventListener("pageshow", () => { r.value = w0 * 100; two.w = w0; draw(); });
+          box.appendChild(r);
+        }
+        if (box.dataset.slider === "p2") {
+          const r = document.createElement("input"); r.type = "range"; r.min = 0; r.max = 2000; r.value = two.p * 1000; r.autocomplete = "off";
+          const p0 = two.p; window.addEventListener("pageshow", () => { r.value = p0 * 1000; two.p = p0; draw(); });
+          r.setAttribute("aria-label", "Phase of the blue wave, from 0 to 2π");
+          r.addEventListener("input", () => { two.p = r.value / 1000; draw(); });
+          box.appendChild(r);
+        }
+        const read = document.createElement("div"); read.className = "read"; read.setAttribute("aria-live", "polite");
+        if (box.dataset.read) box.appendChild(read);
+        if (dials.length) {
+          const ctl = document.createElement("div"); ctl.className = "ctl"; box.appendChild(ctl);
+          dials.forEach(k => {
+            const [sym, who] = NAME[k], obj = who === "one" ? one : two, key = k[0] === "p" ? "p" : k[0];
+            const d = document.createElement("div"); d.className = "dial-ctl " + who;
+            d.innerHTML = `<span class="name">${sym}<sub>${who === "one" ? 1 : 2}</sub></span><div class="row"><button class="round" data-d="-1" aria-label="Decrease">−</button><span class="val"></span><button class="round" data-d="1" aria-label="Increase">+</button></div>`;
+            d.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+              let v = obj[key] + +b.dataset.d * STEP[key];
+              if (key !== "p") v = Math.min(HI[key], Math.max(LO[key], v));
+              obj[key] = +(Math.round(v / STEP[key]) * STEP[key]).toFixed(4); draw();
+            }));
+            d.update = () => {
+              d.querySelector(".val").textContent = key === "p" ? fmtP(obj.p) : obj[key].toFixed(1);
+              const [dn, up] = d.querySelectorAll("button");
+              if (key !== "p") { dn.disabled = obj[key] - STEP[key] < LO[key] - 1e-9; up.disabled = obj[key] + STEP[key] > HI[key] + 1e-9; }
+            };
+            ctl.appendChild(d);
+          });
+        }
+        const tx = t => L + t / TMAX * (R - L);
+        function el(tag, attrs) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); svg.appendChild(e); return e; }
+        function path(f, upto) { let d = ""; for (let i = 0; i <= 420; i++) { const t = i / 420 * TMAX; if (t > upto + 1e-9) break; d += (i ? "L" : "M") + tx(t).toFixed(1) + " " + (MID - f(t) * SC).toFixed(1) + " "; } return d; }
+        let tau = TMAX, last = 0;
+
+        function draw() {
+          const slider = box.querySelector('input[type="range"]');
+          if (slider) {
+            const position = 100 * (Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min));
+            slider.style.setProperty("--position", `${position}%`);
+          }
+          svg.innerHTML = "";
+          if (!bare) {
+            for (let g = 1; g <= Math.floor(MAX); g++) [g, -g].forEach(v => el("line", { class: "grid", x1: L, x2: R, y1: MID - v * SC, y2: MID - v * SC }));
+            if (!box.dataset.nonum) for (let g = 1; g <= Math.floor(MAX); g++) { const t = el("text", { x: L - 6, y: MID - g * SC + 4, "text-anchor": "end" }); t.textContent = g; }
+          }
+          el("line", { class: bare ? "axis mid" : "axis", x1: L, x2: R, y1: MID, y2: MID });
+          const f1 = t => wave(one, t), f2 = t => wave(two, t), fs = t => f1(t) + f2(t);
+          const upto = radii ? tau : TMAX;
+          if (radii) {   // faint full curves behind the traces
+            el("path", { class: "w1 faded", d: path(f1, TMAX) });
+            if (!single) { el("path", { class: "w2 faded", d: path(f2, TMAX) }); el("path", { class: "ws faded", d: path(fs, TMAX) }); }
+          }
+          el("path", { class: "w1", d: path(f1, upto) });
+          if (!single) { el("path", { class: "w2", d: path(f2, upto) }); el("path", { class: "ws", d: path(fs, upto) }); }
+          if (radii) {
+            const a1 = one.w * tau + one.p * Math.PI, a2 = two.w * tau + two.p * Math.PI;
+            const x1 = VX + one.A * VS * Math.cos(a1), y1 = MID - one.A * VS * Math.sin(a1);
+            const x2 = x1 + two.A * VS * Math.cos(a2), y2 = y1 - two.A * VS * Math.sin(a2);
+            el("line", { class: "axis", x1: VX - (one.A + two.A) * VS - 6, x2: L - 12, y1: MID, y2: MID });
+            if (ring) el("circle", { class: "ring", cx: VX, cy: MID, r: one.A * VS });
+            if (!single) el("line", { class: "as", x1: VX, y1: MID, x2: x2, y2: y2 });
+            el("line", { class: "a1", x1: VX, y1: MID, x2: x1, y2: y1 });
+            if (!single) el("line", { class: "a2", x1: x1, y1: y1, x2: x2, y2: y2 });
+            const tipCol = single ? "var(--one)" : "var(--sum)";
+            el("circle", { cx: x2, cy: y2, r: 3.5, fill: tipCol });
+            const sx = tx(tau), sy = MID - (single ? f1(tau) : fs(tau)) * SC;
+            el("line", { class: "link", x1: x2, y1: y2, x2: sx, y2: sy });
+            el("circle", { cx: sx, cy: sy, r: 3.5, fill: tipCol });
+          }
+          const same = Math.abs(one.w - two.w) < 1e-9;
+          const re = one.A * Math.cos(one.p * Math.PI) + two.A * Math.cos(two.p * Math.PI), im = one.A * Math.sin(one.p * Math.PI) + two.A * Math.sin(two.p * Math.PI);
+          const s = Math.hypot(re, im);
+          if (box.dataset.read === "amp") {
+            const ph = box.dataset.slider ? `Phase difference ${fmtP(two.p - one.p)}. ` : "";
+            read.innerHTML = !same ? "Different frequencies: the sum is <strong>not</strong> a single wave."
+              : s < 0.005 ? ph + "The waves cancel: the sum is <strong>flat</strong>."
+              : ph + `Summed wave: amplitude ${num(s, "ns")}.`;
+          } else if (box.dataset.read === "len") {
+            read.innerHTML = s < 0.005 ? "The vectors cancel: the resultant has length <span class='n ns'>0</span>."
+              : `Resultant length ${num(s, "ns")} &nbsp;(lengths ${num(one.A, "n1")} and ${num(two.A, "n2")})`;
+          }
+          box.querySelectorAll(".dial-ctl").forEach(d => d.update());
+          svg.setAttribute("aria-label", single ? "A point going round a circle and the wave its height draws" : "An amber wave, a blue wave and their sum in white");
+        }
+        if (radii && !reduce) {
+          let running = false;
+          const step = now => { if (!running) return; const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; tau += dt * 1.4; if (tau > TMAX) tau = 0; draw(); requestAnimationFrame(step); };
+          new IntersectionObserver(es => es.forEach(e => {
+            if (e.isIntersecting && !running) { running = true; last = 0; requestAnimationFrame(step); }
+            else if (!e.isIntersecting) running = false;
+          })).observe(box);
+          tau = 0;
+        }
+        draw();
+      });
+
+      // The phase slider controls the circle’s starting angle and the waveform’s initial phase together.
+      document.querySelectorAll(".pc").forEach(box => {
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 640 240"); svg.setAttribute("role", "img"); box.appendChild(svg);
+        const r = document.createElement("input"); r.type = "range"; r.min = 0; r.max = 2000; r.value = 0; r.autocomplete = "off";
+        r.setAttribute("aria-label", "Phase, from 0 to 2π radians"); box.appendChild(r);
+        const CX = 108, CY = 120, RR = 64, WL = 274, WR = 626;
+        const phasePath = phase => Array.from({ length: 481 }, (_, i) => {
+          const t = i / 480;
+          return `${i ? "L" : "M"}${(WL + (WR - WL) * t).toFixed(3)} ${(CY - RR * Math.sin(4 * Math.PI * t + phase)).toFixed(3)}`;
+        }).join(" ");
+        function el(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; svg.appendChild(e); return e; }
+        function draw() {
+          const p = r.value / 1000, a = p * Math.PI;
+          r.style.setProperty("--position", `${r.value / 20}%`);
+          svg.innerHTML = "";
+          el("line", { class: "axis", x1: CX - RR - 30, x2: CX + RR + 30, y1: CY, y2: CY });
+          el("line", { class: "axis", x1: CX, x2: CX, y1: CY - RR - 30, y2: CY + RR + 30 });
+          el("circle", { class: "ring strong", cx: CX, cy: CY, r: RR });
+          // the angle swept so far
+          if (p > 0.0005) {
+            const ra = 34, end = [CX + ra * Math.cos(a), CY - ra * Math.sin(a)], big = a > Math.PI ? 1 : 0;
+            const d = p >= 1.9995 ? `M${CX + ra} ${CY} A${ra} ${ra} 0 1 0 ${CX - ra} ${CY} A${ra} ${ra} 0 1 0 ${CX + ra} ${CY}`
+              : `M${CX} ${CY} L${CX + ra} ${CY} A${ra} ${ra} 0 ${big} 0 ${end[0].toFixed(1)} ${end[1].toFixed(1)} Z`;
+            el("path", { class: "sweep", d });
+          }
+          [["0 / 2π", 0], ["π/2", 0.5], ["π", 1], ["3π/2", 1.5]].forEach(([t, q]) => {
+            const qa = q * Math.PI, lx = CX + (RR + 20) * Math.cos(qa), ly = CY - (RR + 20) * Math.sin(qa);
+            el("circle", { class: "tick", cx: CX + RR * Math.cos(qa), cy: CY - RR * Math.sin(qa), r: 2.5 });
+            el("text", { class: "rad", x: lx + (q === 0 ? 8 : q === 1 ? -8 : 0), y: ly + 5, "text-anchor": q === 0 ? "start" : q === 1 ? "end" : "middle" }, t);
+          });
+          const px = CX + RR * Math.cos(a), py = CY - RR * Math.sin(a);
+          el("line", { class: "a1", x1: CX, y1: CY, x2: px, y2: py });
+          el("circle", { cx: px, cy: py, r: 6, fill: "var(--one)" });
+          el("line", { class: "axis", x1: WL, x2: WR, y1: CY, y2: CY });
+          el("line", { class: "axis", x1: WL, x2: WL, y1: CY - RR - 20, y2: CY + RR + 20 });
+          el("path", { class: "reference-wave", d: phasePath(0) });
+          el("path", { class: "phase-wave", d: phasePath(a) });
+          el("line", { class: "height-link", x1: px, x2: WL, y1: py, y2: py });
+          el("circle", { class: "wave-start", cx: WL, cy: py, r: 5, fill: "var(--one)" });
+          svg.setAttribute("aria-label", `Initial phase ${a.toFixed(2)} radians. The waveform shifts with the circle’s angle; its starting height is ${Math.sin(a).toFixed(2)}.`);
+        }
+        r.addEventListener("input", draw); draw();
+        // start at 0 every time the page is shown, even when the browser restores the last slider position
+        window.addEventListener("pageshow", () => { r.value = 0; draw(); });
+      });
+    })();
+  </script>
+</body>
+</html>
