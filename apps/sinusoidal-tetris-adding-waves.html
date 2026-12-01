@@ -64,15 +64,26 @@
     .aw[data-slider] { margin-bottom: 2.8rem; }
     .aw .axis.mid { stroke: rgba(238, 242, 252, 0.42); stroke-width: 1.3; }
     .pc { margin: 1.6rem 0 4rem; }
-    .pc svg { display: block; width: 100%; max-width: 420px; margin: 0 auto; overflow: visible; }
+    .pc svg { display: block; width: 100%; margin: 0 auto; overflow: visible; }
     .pc .axis { stroke: var(--faint); stroke-width: 1.2; }
     .pc .ring.strong { fill: none; stroke: var(--dim); stroke-width: 1.4; }
     .pc .sweep { fill: var(--one); fill-opacity: 0.16; stroke: var(--one); stroke-opacity: 0.6; stroke-width: 1.2; }
     .pc .tick { fill: var(--dim); }
     .pc .a1 { stroke: var(--one); stroke-width: 2.2; }
+    .pc .phase-wave { fill: none; stroke: var(--one); stroke-width: 2; }
+    .pc .reference-wave { fill: none; stroke: var(--one); stroke-width: 1.4; stroke-opacity: .18; }
+    .pc .height-link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    @media (max-width: 36rem) { .pc text.rad { font-size: 21px; } }
+
     .pc text.rad { font-family: "Spectral", Georgia, serif; font-size: 18px; fill: var(--ink); }
     .pc text.rad.dim { font-size: 14px; fill: var(--dim); }
-    .pc input[type="range"] { display: block; width: min(420px, 100%); margin: 0.8rem auto 0; accent-color: #b9a8d4; }
+    :is(.pc, .aw) input[type="range"] { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: .8rem auto 0; padding: 0; background: transparent; cursor: pointer; }
+    :is(.pc, .aw) input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--one) 0%, var(--one) var(--position, 0%), #fff var(--position, 0%), #fff 100%); }
+    :is(.pc, .aw) input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--one); }
+    :is(.pc, .aw) input[type="range"]::-moz-range-track { height: 2px; border-radius: 1px; background: #fff; }
+    :is(.pc, .aw) input[type="range"]::-moz-range-progress { height: 2px; background: var(--one); }
+    :is(.pc, .aw) input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--one); }
+    :is(.pc, .aw) input[type="range"]:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
     .pc .read { text-align: center; font-size: clamp(1.02rem, 2.2vw, 1.12rem); margin-top: 0.7rem; }
     .pc .read .n { font-family: "IBM Plex Mono", monospace; font-size: 0.92em; color: var(--dim); }
     .pc .read .n1 { color: var(--one); font-size: 1.05em; }
@@ -86,7 +97,6 @@
     .aw .read { text-align: center; font-size: clamp(1.02rem, 2.2vw, 1.12rem); line-height: 1.6; color: var(--body); margin-top: 0.7rem; min-height: 1.8rem; }
     .aw .read .n { font-family: "IBM Plex Mono", monospace; font-size: 0.92em; }
     .aw .read .n1 { color: var(--one); } .aw .read .n2 { color: var(--two); } .aw .read .ns { color: var(--sum); }
-    .aw input[type="range"] { display: block; width: calc(590 / 640 * 100%); margin: 0.4rem 0 0 calc(40 / 640 * 100%); accent-color: #b9a8d4; }
     .ctl { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem 1.4rem; margin-top: 1.3rem; }
     .dial-ctl { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
     .dial-ctl .row { display: flex; align-items: center; gap: 0.7rem; }
@@ -111,7 +121,7 @@
 
     <h2>How Phase Affects the Sum</h2>
     <p>Adding two waves means adding their heights at every point in time.</p>
-    <p>If two sinusoidal waves have the same frequency and are <strong>in phase</strong> (they have the same phase), their amplitudes add together.</p>
+    <p>If two sinusoidal waves have the same frequency and are <strong>in phase</strong>, their amplitudes add together.</p>
     <div class="aw" data-w1="1,2,0" data-w2="0.6,2,0" data-max="2" data-bare="1"></div>
     <p>If they have the same frequency and amplitude but are <strong>half a cycle out of phase</strong>, every crest of one wave coincides with a trough of the other.</p>
     <p>Their heights cancel at every point, producing a flat line.</p>
@@ -240,6 +250,11 @@
         let tau = TMAX, last = 0;
 
         function draw() {
+          const slider = box.querySelector('input[type="range"]');
+          if (slider) {
+            const position = 100 * (Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min));
+            slider.style.setProperty("--position", `${position}%`);
+          }
           svg.innerHTML = "";
           if (!bare) {
             for (let g = 1; g <= Math.floor(MAX); g++) [g, -g].forEach(v => el("line", { class: "grid", x1: L, x2: R, y1: MID - v * SC, y2: MID - v * SC }));
@@ -296,16 +311,21 @@
         draw();
       });
 
-      // The phase circle: a point on a circle, its angle from the start shaded, with the angle read in radians.
+      // The phase slider controls the circle’s starting angle and the waveform’s initial phase together.
       document.querySelectorAll(".pc").forEach(box => {
         const svg = document.createElementNS(NS, "svg");
-        svg.setAttribute("viewBox", "-20 0 400 270"); svg.setAttribute("role", "img"); box.appendChild(svg);
+        svg.setAttribute("viewBox", "0 0 640 240"); svg.setAttribute("role", "img"); box.appendChild(svg);
         const r = document.createElement("input"); r.type = "range"; r.min = 0; r.max = 2000; r.value = 0; r.autocomplete = "off";
         r.setAttribute("aria-label", "Phase, from 0 to 2π radians"); box.appendChild(r);
-        const CX = 180, CY = 135, RR = 92;
+        const CX = 108, CY = 120, RR = 64, WL = 274, WR = 626;
+        const phasePath = phase => Array.from({ length: 481 }, (_, i) => {
+          const t = i / 480;
+          return `${i ? "L" : "M"}${(WL + (WR - WL) * t).toFixed(3)} ${(CY - RR * Math.sin(4 * Math.PI * t + phase)).toFixed(3)}`;
+        }).join(" ");
         function el(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; svg.appendChild(e); return e; }
         function draw() {
           const p = r.value / 1000, a = p * Math.PI;
+          r.style.setProperty("--position", `${r.value / 20}%`);
           svg.innerHTML = "";
           el("line", { class: "axis", x1: CX - RR - 30, x2: CX + RR + 30, y1: CY, y2: CY });
           el("line", { class: "axis", x1: CX, x2: CX, y1: CY - RR - 30, y2: CY + RR + 30 });
@@ -325,7 +345,13 @@
           const px = CX + RR * Math.cos(a), py = CY - RR * Math.sin(a);
           el("line", { class: "a1", x1: CX, y1: CY, x2: px, y2: py });
           el("circle", { cx: px, cy: py, r: 6, fill: "var(--one)" });
-          svg.setAttribute("aria-label", `A point on a circle at an angle of ${(a).toFixed(2)} radians`);
+          el("line", { class: "axis", x1: WL, x2: WR, y1: CY, y2: CY });
+          el("line", { class: "axis", x1: WL, x2: WL, y1: CY - RR - 20, y2: CY + RR + 20 });
+          el("path", { class: "reference-wave", d: phasePath(0) });
+          el("path", { class: "phase-wave", d: phasePath(a) });
+          el("line", { class: "height-link", x1: px, x2: WL, y1: py, y2: py });
+          el("circle", { class: "wave-start", cx: WL, cy: py, r: 5, fill: "var(--one)" });
+          svg.setAttribute("aria-label", `Initial phase ${a.toFixed(2)} radians. The waveform shifts with the circle’s angle; its starting height is ${Math.sin(a).toFixed(2)}.`);
         }
         r.addEventListener("input", draw); draw();
         // start at 0 every time the page is shown, even when the browser restores the last slider position
