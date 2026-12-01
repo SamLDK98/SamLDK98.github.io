@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase Difference | Sinusoidal Waves | Sam Kirwan</title>
+  <meta name="description" content="Compare two sinusoidal waves: phase difference, in-phase and opposite-phase motion, and alignment at different frequencies." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:    #0e0e11;
+      --ink:   #f4f6ff;
+      --body:  rgba(243, 246, 255, 0.88);
+      --dim:   rgba(238, 242, 252, 0.5);
+      --faint: rgba(238, 242, 252, 0.15);
+      --hair:  rgba(238, 242, 252, 0.08);
+      --wave:  #e8a33d;
+      --measure: 40rem;
+    }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--body); font-family: "Spectral", Georgia, serif; -webkit-font-smoothing: antialiased; }
+    .sheet { width: min(var(--measure), calc(100% - 2.4rem)); margin: 0 auto; padding: clamp(2.4rem, 7vh, 4.5rem) 0 4rem; }
+    .crumb { font-family: "IBM Plex Mono", monospace; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); text-decoration: none; }
+    .crumb::before { content: "← "; }
+    .crumb:hover { color: var(--ink); }
+    h1 { margin: 1.2rem 0 1.8rem; font-weight: 400; font-size: clamp(2.3rem, 7.4vw, 3.9rem); line-height: 1.05; color: var(--ink); }
+    .page-heading { margin-bottom: 2.8rem; }
+    .page-heading h1 { font-size: clamp(1.7rem, 7.2vw, 3.65rem); line-height: 1.12; margin-bottom: 1.4rem; }
+    .page-heading h1 span { display: block; }
+    .page-heading .motion-hint { font-size: clamp(1.1rem, 2.4vw, 1.22rem); line-height: 1.6; color: var(--body); }
+    h2 { margin: 3rem 0 1rem; font-weight: 400; font-size: clamp(1.45rem, 3.6vw, 1.9rem); color: var(--ink); }
+    p, li { font-size: clamp(1.1rem, 2.4vw, 1.22rem); line-height: 1.7; }
+    p + p, .math + p, p + .math, .wv + p, ul + p { margin-top: 0.9rem; }
+    ul { margin: 0.9rem 0 0 1.3rem; }
+    li + li { margin-top: 0.3rem; }
+    strong { color: var(--ink); font-weight: 500; }
+    .math { margin: 1.1rem 0; color: var(--ink); }
+    .c-wave { color: var(--wave); }
+    a { color: #b9a8d4; }
+    .next { margin-top: 2.6rem; font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; }
+    .next a { color: var(--wave); text-decoration: none; border-bottom: 1px solid rgba(232, 163, 61, 0.4); }
+    .next a:hover { border-bottom-color: var(--wave); }
+    /* the way on to the next page: a single arrow, bottom right */
+    /* out in the right-hand margin, partway in from the edge, glowing softly */
+    .sheet p.next-down { display: flex; justify-content: flex-end; margin-top: 6rem; margin-right: calc((100% - 100vw) / 4); }
+    .next-down a {
+      display: inline-block; color: var(--wave); text-decoration: none; font-size: 2.6rem; line-height: 1;
+      text-shadow: 0 0 10px rgba(232, 163, 61, 0.55), 0 0 26px rgba(232, 163, 61, 0.3);
+      transition: transform 0.25s ease, text-shadow 0.25s ease;
+    }
+    .next-down a:hover, .next-down a:focus-visible {
+      transform: translateX(4px); outline: none;
+      text-shadow: 0 0 12px rgba(232, 163, 61, 0.8), 0 0 34px rgba(232, 163, 61, 0.45);
+    }
+
+    /* the parameters of the circle, each linked to the property of the wave it sets */
+    figure.map { margin: 1.6rem 0 1.2rem; }
+    figure.map svg { display: block; width: 100%; overflow: visible; }
+    figure.map .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.55; stroke-width: 1.3; }
+    figure.map .arc, figure.map .arm { fill: none; stroke: var(--wave); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    figure.map .axis { stroke: var(--faint); stroke-width: 1; }
+    figure.map .pt { fill: var(--wave); }
+    figure.map .lab { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: var(--ink); }
+    figure.map .lab .sym { font-style: italic; fill: var(--wave); }
+    figure.map .link { fill: none; stroke: var(--dim); stroke-width: 1.2; }
+    figure.map .wave1 { fill: none; stroke: var(--wave); stroke-width: 1.6; }
+    figure.map .wave2 { fill: none; stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 4 4; }
+    ul.after-colon { margin-top: 1.5rem; }
+    hr { border: 0; border-top: 1px solid var(--faint); margin: 3.6rem 0 2.4rem; }
+    .math.big { font-size: 1.3em; margin: 1.6rem 0 1.8rem; }
+    /* each term of the function, with what it means */
+    ul.terms { list-style: none; margin: 1.4rem 0 1.4rem; }
+    ul.terms li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: baseline; }
+    ul.terms li + li { margin-top: 0.9rem; }
+    ul.terms .t { color: var(--ink); text-align: right; }
+    @media (max-width: 560px) { ul.terms li { grid-template-columns: 1fr; gap: 0.2rem; } ul.terms .t { text-align: left; } }
+    .nw { white-space: nowrap; }
+    .pair-ctl { display: flex; justify-content: center; gap: 0.5rem; margin-top: 2.4rem; flex-wrap: wrap; }
+    .pair-ctl button { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.06em; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--faint); background: none; color: var(--dim); cursor: pointer; }
+    .pair-ctl button[aria-pressed="true"] { color: var(--ink); border-color: var(--dim); }
+    .pair-key { display: flex; justify-content: center; gap: 1.6rem; margin-top: 0.6rem; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; color: var(--dim); }
+    .pair-key .b { color: var(--wave); } .pair-key .s { color: #7aa7ff; }
+    .wv .ring2 { fill: none; stroke: #7aa7ff; stroke-opacity: 0.55; stroke-width: 1.3; }
+    .wv .arm2 { stroke: #7aa7ff; stroke-width: 1.8; }
+    .wv .trace2 { fill: none; stroke: #7aa7ff; stroke-width: 2.2; }
+    .wv .wave2 { fill: none; stroke: #7aa7ff; stroke-width: 1.4; stroke-opacity: 0.3; }
+    .wv .dot2 { fill: #7aa7ff; }
+
+    /* the circle-and-wave widgets */
+    .wv { margin: 1.8rem 0 1.4rem; }
+    .pair-widget { margin-bottom: 3.2rem; }
+    .wv svg { display: block; width: 100%; overflow: visible; }
+    .wv text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: var(--dim); }
+    .wv .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .wv .grid { stroke: var(--hair); stroke-width: 1; }
+    .wv .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.5; stroke-width: 1.3; }
+    .wv .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .wv .wave { fill: none; stroke: var(--wave); stroke-width: 1.4; stroke-opacity: 0.3; }
+    .wv .trace { fill: none; stroke: var(--wave); stroke-width: 2.2; }
+    .wv .ghost { fill: none; stroke: var(--dim); stroke-width: 1.3; stroke-dasharray: 5 5; }
+    .wv .link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .wv .dot { fill: var(--wave); }
+    .wv .start { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+    .ctl { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.2rem 3rem; margin-top: 1.4rem; }
+    .dial-ctl { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .dial-ctl .name { font-family: "Spectral", Georgia, serif; font-style: italic; font-size: 2.4rem; line-height: 1; color: var(--wave); }
+    .dial-ctl .row { display: flex; align-items: center; gap: 0.7rem; }
+    .dial-ctl .val { font-family: "IBM Plex Mono", monospace; font-size: 1.05rem; color: var(--ink); min-width: 3.6rem; text-align: center; }
+    .round {
+      font: inherit; font-size: 1rem; line-height: 1; width: 2rem; height: 2rem; border-radius: 50%;
+      background: none; border: 1px solid var(--faint); color: var(--ink); cursor: pointer;
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .round:hover:not(:disabled) { border-color: var(--dim); }
+    .round:disabled { opacity: 0.25; cursor: default; }
+    .round:focus-visible { outline: 1px solid var(--dim); outline-offset: 3px; }
+    /* the point on the circle, at a constant or varying speed */
+    .spin { margin: 1.8rem 0 1.4rem; }
+    .spin svg { display: block; width: 100%; overflow: visible; }
+    .spin .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .spin .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.5; stroke-width: 1.3; }
+    .spin .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .spin .wave { fill: none; stroke: var(--wave); stroke-width: 1.4; stroke-opacity: 0.25; }
+    .spin .trace { fill: none; stroke: var(--wave); stroke-width: 2.2; }
+    .spin .link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .spin .dot { fill: var(--wave); }
+    .spin-ctl { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.6rem; flex-wrap: wrap; }
+    .spin-ctl button { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.06em; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--faint); background: none; color: var(--dim); cursor: pointer; }
+    .spin-ctl button[aria-pressed="true"] { color: var(--ink); border-color: var(--dim); }
+    /* some periodic waves that are not sinusoidal */
+    h2.periodicity-heading { margin-top: clamp(3rem, 7vh, 5rem); }
+    figure.periodic { margin: 1.8rem 0 1.4rem; }
+    figure.periodic svg { display: block; width: 100%; overflow: visible; }
+    figure.periodic .axis { stroke: var(--faint); stroke-width: 1; }
+    figure.periodic .w { fill: none; stroke: var(--wave); stroke-width: 1.6; stroke-linejoin: round; }
+    figure.periodic text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: var(--dim); }
+    /* compact circle animations with a single readout to the right */
+    .spin + p { margin-top: 3.2rem; }
+    .rotation-demo { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; column-gap: 1.2rem; margin: 1.5rem auto 2rem; max-width: 23rem; }
+    .rotation-demo > svg { display: block; width: 100%; }
+    .rotation-demo .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.35; stroke-width: 1.3; }
+    .rotation-demo .baseline { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 4; }
+    .rotation-demo .sweep { fill: none; stroke: var(--wave); stroke-width: 1.5; }
+    .rotation-demo .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .rotation-demo .dot { fill: var(--wave); }
+    .rotation-demo output { display: block; font-family: "IBM Plex Mono", monospace; font-size: clamp(1.35rem, 4vw, 1.8rem); line-height: 1.4; color: #fff; white-space: nowrap; }
+    .angular-widget output { font-size: clamp(1.1rem, 3vw, 1.35rem); }
+    .rotation-demo .demo-note { display: block; margin-top: 0.4rem; font-family: "IBM Plex Mono", monospace; font-size: 0.62rem; line-height: 1.6; color: var(--dim); }
+    .rotation-demo > div { position: relative; text-align: center; }
+    .rotation-demo > div .demo-note { position: absolute; top: 100%; left: 0; right: 0; }
+    .angle-widget output [hidden] { display: none; }
+    .frequency-widget .demo-note, .angular-widget .demo-note { margin-top: 0.9rem; }
+    .frequency-widget > div .demo-note { position: static; font-family: inherit; font-size: 0.92rem; color: rgba(244, 246, 255, 0.78); }
+    .frequency-widget output [hidden], .angular-widget output [hidden], .radian-widget output [hidden] { display: none; }
+    /* one radian: a radius laid along the circle, then counted round it */
+    .radian-widget { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; column-gap: 1.8rem; margin: 1.8rem auto 2rem; max-width: 32rem; text-align: center; }
+    .radian-widget > svg { display: block; width: 100%; overflow: visible; }
+    .radian-widget .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.35; stroke-width: 1.3; }
+    .radian-widget .baseline { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 4; }
+    .radian-widget .r-line { fill: none; stroke: var(--wave); stroke-width: 2; stroke-linecap: round; }
+    .radian-widget .seg { fill: none; stroke: var(--wave); stroke-width: 3; stroke-linecap: butt; }
+    .radian-widget .seg.alt { stroke-opacity: 0.5; }
+    .radian-widget .tail { fill: none; stroke: #fff; stroke-width: 3; }
+    .radian-widget .sweep { fill: none; stroke: var(--wave); stroke-width: 1.4; }
+    .radian-widget .dot { fill: var(--wave); }
+    .radian-widget text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: #fff; }
+    .radian-widget text.r { font-family: "Spectral", Georgia, serif; font-style: italic; font-size: 15px; fill: var(--wave); }
+    .radian-widget output { display: block; margin-top: 0.4rem; font-family: inherit; font-size: clamp(1rem, 2.2vw, 1.1rem); line-height: 1.7; color: #fff; min-height: 1.4em; }
+    .radian-widget .spin-ctl { margin-top: 1.8rem; gap: 0.1rem; }
+    .radian-widget .spin-ctl button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; }
+    .radian-widget .spin-ctl button::before { content: ""; width: 0.8rem; height: 0.8rem; border: 1.5px solid var(--dim); border-radius: 50%; background: transparent; }
+    .radian-widget .spin-ctl button[aria-pressed="true"]::before { border-color: var(--wave); background: var(--wave); }
+    .radian-widget .spin-ctl button:hover::before { border-color: var(--ink); }
+    .radian-widget .spin-ctl button:focus-visible { outline: none; }
+    .radian-widget .spin-ctl button:focus-visible::before { outline: 1px solid var(--ink); outline-offset: 4px; }
+    /* change rotation rate while keeping the same two-second graph */
+    .rate-widget { margin: 2rem 0 3rem; }
+    .rate-widget > svg { display: block; width: 100%; }
+    .rate-widget .axis { stroke: var(--faint); stroke-width: 1.2; }
+    .rate-widget .grid { stroke: var(--hair); stroke-width: 1; }
+    .rate-widget .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.5; stroke-width: 1.3; }
+    .rate-widget .arm { stroke: var(--wave); stroke-width: 1.8; }
+    .rate-widget .wave { fill: none; stroke: var(--wave); stroke-width: 1.8; stroke-opacity: 0.22; }
+    .rate-widget .trace { fill: none; stroke: var(--wave); stroke-width: 2; }
+    .rate-widget .link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .rate-widget .dot { fill: var(--wave); }
+    .rate-widget svg text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: var(--dim); }
+    .rate-widget .rate-controls { text-align: center; margin-top: 1rem; }
+    .rate-widget output { display: block; color: #fff; font-size: 1.5rem; min-height: 3.4rem; }
+    .rate-widget output [hidden] { display: none; }
+    .rate-widget input { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: 0.7rem auto 0; padding: 0; background: transparent; cursor: pointer; }
+    .rate-widget input::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--wave) 0%, var(--wave) var(--rate-position, 0%), #fff var(--rate-position, 0%), #fff 100%); }
+    .rate-widget input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--wave); }
+    .rate-widget input::-moz-range-track { height: 2px; border-radius: 1px; background: #fff; }
+    .rate-widget input::-moz-range-progress { height: 2px; background: var(--wave); }
+    .rate-widget input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--wave); }
+    .rate-widget .spin-ctl { margin-top: 1.2rem; }
+    .rate-widget button:focus-visible, .rate-widget input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .circle-toggle { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+    .circle-toggle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .height-change { margin: 2rem 0 1.8rem; }
+    .height-change > svg { display: block; width: 100%; overflow: visible; }
+    .height-change .whole-wave { fill: none; stroke: var(--wave); stroke-width: 2; }
+    .height-change .axis { stroke: var(--faint); stroke-width: 1; }
+    .height-change .time-window { fill: #fff; fill-opacity: 0.05; }
+    .height-change .step-guide { stroke: var(--ink); stroke-opacity: 0.3; stroke-width: 1; }
+    .height-change .height-step { stroke: #62b5e5; stroke-width: 3; }
+    .height-change .sample { fill: #fff; }
+    .height-change .time-bracket { fill: none; stroke: var(--dim); stroke-width: 1; }
+    .height-change text { font-family: "Spectral", Georgia, serif; fill: #fff; font-size: 21px; }
+    .height-change .change-label { fill: #62b5e5; }
+    .height-change .interval-label { font-size: 18px; }
+    .height-change figcaption { margin-top: 0.7rem; color: var(--body); font-size: 1rem; line-height: 1.6; }
+    .wave-interval-widget .height-bracket { fill: none; stroke: #62b5e5; stroke-width: 2; }
+    .wave-interval-widget .sample { fill: var(--wave); }
+    .wave-interval-widget .change-label { fill: #62b5e5; }
+    .height-speed-widget { margin: 2.4rem 0 2rem; }
+    .height-speed-widget > svg { display: block; width: 100%; }
+    .height-speed-widget .ring { fill: none; stroke: var(--wave); stroke-opacity: 0.5; stroke-width: 1.4; }
+    .height-speed-widget .centre { stroke: var(--faint); stroke-width: 1; }
+    .height-speed-widget .radius { stroke: var(--wave); stroke-opacity: 0.4; stroke-width: 1.3; }
+    .height-speed-widget .height-bar { stroke: var(--wave); stroke-width: 2; }
+    .height-speed-widget .point { fill: var(--wave); }
+    .height-speed-widget .rotation-slider { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: 0 auto 1.4rem; padding: 0; background: transparent; cursor: pointer; }
+    .height-speed-widget .rotation-slider::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--wave) 0%, var(--wave) var(--rotation-position, 0%), #fff var(--rotation-position, 0%), #fff 100%); }
+    .height-speed-widget .rotation-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--wave); }
+    .height-speed-widget .rotation-slider::-moz-range-track { height: 2px; border-radius: 1px; background: #fff; }
+    .height-speed-widget .rotation-slider::-moz-range-progress { height: 2px; background: var(--wave); }
+    .height-speed-widget .rotation-slider::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--wave); }
+    .height-speed-widget .rotation-slider:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .height-speed-widget text { font-family: "Spectral", Georgia, serif; font-size: 18px; fill: var(--ink); }
+    .height-interval-widget .height-guide { stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 3 4; }
+    .height-interval-widget .interval-arc { fill: none; stroke: var(--wave); stroke-width: 3; }
+    .height-interval-widget .next-point { fill: var(--wave); }
+    .height-interval-widget .change-bracket { fill: none; stroke: #62b5e5; stroke-width: 1.5; }
+    .height-interval-widget .change-label { fill: #62b5e5; }
+    .cycle-example { margin: 1.8rem 0; }
+    .cycle-example > svg { display: block; width: 100%; overflow: visible; }
+    .cycle-example .axis { stroke: var(--faint); stroke-width: 1; }
+    .cycle-example .wave { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .cycle-example .cycle-bracket { fill: none; stroke: var(--ink); stroke-width: 1; }
+    .cycle-example .marker { fill: var(--ink); }
+    .cycle-example text { font-family: "Spectral", Georgia, serif; fill: var(--ink); }
+    .cycle-example .plot-title { font-size: 17px; }
+    .cycle-example .annotation { font-size: 15px; }
+    .cycle-example .stage { fill: none; stroke: var(--wave); stroke-opacity: 0.65; stroke-width: 1.3; }
+    .cycle-example .stage-label { font-size: 23px; }
+    .cycle-example .sequence-arrow { fill: none; stroke: var(--dim); stroke-width: 1.2; }
+    .cycle-example figcaption { margin-top: 0.7rem; font-size: 1rem; line-height: 1.6; color: var(--body); }
+    .sheet h3 { margin: 2.3rem 0 0.9rem; font-weight: 400; font-size: 1.35rem; line-height: 1.3; color: var(--ink); }
+    .cycle-window-widget { margin: 2rem 0; }
+    .cycle-window-widget > svg { display: block; width: 100%; }
+    .cycle-window-widget .axis { stroke: var(--faint); stroke-width: 1; }
+    .cycle-window-widget .background-wave { fill: none; stroke: var(--wave); stroke-opacity: 0.3; stroke-width: 1.7; }
+    .cycle-window-widget .selected-wave { fill: none; stroke: var(--wave); stroke-width: 2.2; }
+    .cycle-window-widget .cycle-shade { fill: var(--wave); fill-opacity: 0.07; }
+    .cycle-window-widget .next-cycle-shade { fill: var(--wave); fill-opacity: 0.04; }
+    .cycle-window-widget .window-start, .cycle-window-widget .window-end, .cycle-window-widget .next-window-end { stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1; }
+    .cycle-window-widget .window-bracket, .cycle-window-widget .next-window-bracket { fill: none; stroke: var(--ink); stroke-width: 1; }
+    .cycle-window-widget .start-point, .cycle-window-widget .end-point, .cycle-window-widget .next-end-point { fill: #fff; }
+    .cycle-window-widget text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: #fff; }
+    .cycle-window-widget .window-hit { fill: transparent; cursor: grab; touch-action: none; }
+    .cycle-window-widget .window-hit:active { cursor: grabbing; }
+    .cycle-window-widget input { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: 0 auto 1.3rem; padding: 0; background: transparent; cursor: pointer; }
+    .cycle-window-widget input::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--wave) 0%, var(--wave) var(--cycle-position, 0%), #fff var(--cycle-position, 0%), #fff 100%); }
+    .cycle-window-widget input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--wave); }
+    .cycle-window-widget input::-moz-range-track { height: 2px; border-radius: 1px; background: #fff; }
+    .cycle-window-widget input::-moz-range-progress { height: 2px; background: var(--wave); }
+    .cycle-window-widget input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--wave); }
+    .cycle-window-widget input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .cycle-window-widget .window-caption { color: #fff; text-align: center; font-size: 1rem; line-height: 1.6; }
+    .half-wave-example { margin: 2rem 0; }
+    .half-wave-example svg { display: block; width: 100%; }
+    .half-wave-example .centre-line { stroke: var(--faint); stroke-width: 1; }
+    .half-wave-example .wave { fill: none; stroke: var(--wave); stroke-width: 2; }
+    .half-wave-example .second-half { fill: none; stroke: #62b5e5; stroke-width: 2; }
+    .half-wave-example .reflected-half { fill: none; stroke: #62b5e5; stroke-width: 2; stroke-dasharray: 5 5; }
+    .half-wave-example figcaption { margin-top: 0.7rem; font-size: 1rem; line-height: 1.6; color: var(--body); }
+    .half-wave-example text { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: var(--ink); }
+    .bare-oscillation, :is(.reference-oscillation, .fixed-reference-oscillation) { margin: 1.5rem auto 2rem; max-width: 26rem; }
+    .bare-oscillation > svg, :is(.reference-oscillation, .fixed-reference-oscillation) > svg { display: block; width: min(20rem, 100%); margin: 0 auto; }
+    .bare-oscillation .oscillating-point, :is(.reference-oscillation, .fixed-reference-oscillation) .oscillating-point { fill: var(--wave); }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .full-journey { stroke: var(--wave); stroke-opacity: 0.25; stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .displacement-line { stroke: var(--wave); stroke-width: 2.5; stroke-linecap: round; }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .reference-point { fill: #fff; }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .endpoint-label { font-family: "Spectral", Georgia, serif; font-size: 18px; fill: var(--ink); }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .displacement-label { font-family: "Spectral", Georgia, serif; font-size: 14px; fill: var(--ink); }
+    :is(.reference-oscillation, .fixed-reference-oscillation) .displacement-value { font-family: "Spectral", Georgia, serif; font-size: 23px; font-variant-numeric: tabular-nums; fill: var(--ink); }
+    :is(.reference-oscillation, .fixed-reference-oscillation) input { display: block; width: min(20rem, 80%); margin: 0.8rem auto 0; accent-color: var(--wave); cursor: pointer; }
+    :is(.reference-oscillation, .fixed-reference-oscillation) input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .sinusoidal-displacement { margin: 2rem 0; }
+    .sinusoidal-displacement svg { display: block; width: 100%; }
+    .sinusoidal-displacement .axis { stroke: var(--dim); stroke-width: 1; }
+    .sinusoidal-displacement .centre { stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 3 4; }
+    .sinusoidal-displacement .wave { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .sinusoidal-displacement .journey { stroke: var(--wave); stroke-opacity: 0.25; stroke-width: 1.5; stroke-dasharray: 2 5; }
+    .sinusoidal-displacement .displacement { stroke: var(--wave); stroke-width: 2.5; }
+    .sinusoidal-displacement .graph-point, .sinusoidal-displacement .value-point { fill: var(--wave); }
+    .sinusoidal-displacement .reference { fill: #fff; }
+    .sinusoidal-displacement text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: var(--ink); }
+    .sinusoidal-displacement .readout { font-size: 14px; }
+    .sinusoidal-displacement .displacement-value { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .sinusoidal-displacement .motion-hit { fill: transparent; cursor: pointer; }
+    .sinusoidal-displacement .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .rhythmic-graph { margin: 2rem 0; }
+    .rhythmic-graph svg { display: block; width: 100%; }
+    .rhythmic-graph .axis { stroke: var(--dim); stroke-width: 1; }
+    .rhythmic-graph .wave { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .rhythmic-graph .moving-point { fill: var(--wave); }
+    .rhythmic-graph text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: var(--ink); }
+    .rhythmic-graph .motion-hit { fill: transparent; cursor: pointer; }
+    .rhythmic-graph .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .complex-oscillation { margin: 2rem 0; }
+    .complex-oscillation svg { display: block; width: 100%; }
+    .complex-oscillation .signal { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .complex-oscillation .moving-point, .complex-oscillation .value-point { fill: var(--wave); }
+    .complex-oscillation .axis, .complex-oscillation .ticks { fill: none; stroke: var(--dim); stroke-width: 1; }
+    .complex-oscillation text { font-family: "Spectral", Georgia, serif; font-size: 15px; fill: var(--ink); }
+    .complex-oscillation .motion-hit { fill: transparent; cursor: pointer; }
+    .complex-oscillation .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .drifting-oscillation { margin: 1.5rem auto 2rem; }
+    .drifting-oscillation svg { display: block; width: 100%; }
+    .drifting-oscillation .number-axis, .drifting-oscillation .scale-tick line { stroke: var(--dim); stroke-width: 1; }
+    .drifting-oscillation text { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+    .drifting-oscillation .moving-point { fill: var(--wave); }
+    .drifting-oscillation .trend-graph { margin-top: 1.5rem; }
+    .drifting-oscillation .trend-wave { fill: none; stroke: var(--wave); stroke-width: 1.8; }
+    .drifting-oscillation .graph-point { fill: var(--wave); }
+    .drifting-oscillation .graph-hit { fill: transparent; cursor: pointer; }
+    .drifting-oscillation .graph-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .drifting-oscillation .current-value { fill: var(--wave); font-size: 16px; }
+    .drifting-oscillation .motion-hit { fill: transparent; cursor: pointer; }
+    .drifting-oscillation .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .changing-path { margin: 2rem 0; }
+    .changing-path svg { display: block; width: 100%; }
+    .changing-path .trail { fill: none; stroke: #fff; stroke-opacity: 0.55; stroke-width: 1.7; stroke-dasharray: 2 5; stroke-linecap: round; }
+    .changing-path .extent { fill: none; stroke: #fff; stroke-width: 8; }
+    .changing-path .moving-point { fill: var(--wave); }
+    .changing-path .motion-hit { fill: transparent; cursor: pointer; }
+    .changing-path .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .path-comparison { margin: 2rem 0; }
+    .path-comparison > svg { display: block; width: 100%; }
+    .path-comparison path { fill: none; stroke: var(--wave); stroke-opacity: 0.4; stroke-width: 1.7; stroke-dasharray: 2 5; stroke-linecap: round; }
+    .path-comparison .reset-point, .path-comparison .return-point { fill: var(--wave); }
+    .path-comparison text, .bare-oscillation text { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: #fff; }
+    .path-comparison .motion-hit { fill: transparent; cursor: pointer; }
+    .path-comparison .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+    .bare-oscillation { max-width: 40rem; }
+    .bare-oscillation > svg { width: 100%; }
+    .bare-oscillation .number-axis, .bare-oscillation .number-ticks { fill: none; stroke: var(--dim); stroke-width: 1; }
+    /* Radio choices for the first two demonstrations. */
+    .drift-modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 0.6rem; }
+    .spin > .spin-ctl, .pair-widget > .pair-ctl { gap: 0.5rem 2rem; }
+    .spin > .spin-ctl label, .pair-widget > .pair-ctl label, .drift-modes label { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 44px; padding: 0.25rem 0; font-family: inherit; font-size: clamp(1rem, 2.4vw, 1.15rem); line-height: 1.35; color: var(--dim); cursor: pointer; }
+    .spin > .spin-ctl input, .pair-widget > .pair-ctl input, .drift-modes input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; flex-shrink: 0; width: 1rem; height: 1rem; margin: 0; border: 1.5px solid var(--dim); border-radius: 50%; background: transparent; cursor: pointer; }
+    .spin > .spin-ctl input:checked, .pair-widget > .pair-ctl input:checked, .drift-modes input:checked { border-color: var(--wave); background: var(--wave); }
+    .spin > .spin-ctl input:checked + span, .pair-widget > .pair-ctl input:checked + span, .drift-modes input:checked + span { color: #fff; }
+    .spin > .spin-ctl input:focus-visible, .pair-widget > .pair-ctl input:focus-visible, .drift-modes input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .page-motion-toggle { position: fixed; top: 50%; right: max(4.5rem, calc((100vw - var(--measure)) / 4)); transform: translate(50%, -50%); z-index: 100; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+    .page-motion-toggle::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: #d94955; }
+    .page-motion-toggle:hover::before { background: #ef5b67; }
+    .page-motion-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    @media (max-width: 56rem) {
+      .page-motion-toggle { display: none; }
+    }
+  
+    .phase-comparison { margin: 2rem 0 3rem; }
+    .phase-comparison svg { display: block; width: 100%; overflow: visible; }
+    .phase-comparison .axis { stroke: var(--faint); stroke-width: 1; }
+    .phase-comparison .ring { fill: none; stroke: var(--dim); stroke-width: 1; }
+    .phase-comparison .orange { stroke: var(--wave); }
+    .phase-comparison .blue { stroke: #7aa7ff; }
+    .phase-comparison .curve { fill: none; stroke-width: 1.8; }
+    .phase-comparison .arm { stroke-width: 2.5; }
+    .phase-comparison .arm.blue { stroke-width: 1.8; stroke-dasharray: 4 3; }
+    .phase-comparison .guide { stroke-width: 1; stroke-opacity: .45; stroke-dasharray: 2 4; }
+    .phase-comparison .cursor { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+    .phase-comparison .circle-hit { fill: transparent; cursor: pointer; }
+    .phase-comparison .circle-hit:focus-visible { outline: none; stroke: var(--ink); }
+    .phase-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem 2rem; margin: .7rem 0 1rem; font-size: 1rem; }
+    .phase-legend .orange-label { color: var(--wave); }
+    .phase-legend .blue-label { color: #7aa7ff; }
+    .phase-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; margin: 1rem 0; }
+    .phase-modes label { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; }
+    .phase-modes input { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; border: 1.5px solid var(--dim); border-radius: 50%; }
+    .phase-modes input:checked { background: var(--wave); border-color: var(--wave); }
+    .phase-modes input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .phase-offset-label { display: block; text-align: center; margin-top: 1rem; font-size: 1rem; }
+    .phase-offset { appearance: none; -webkit-appearance: none; display: block; width: min(16rem, 80%); height: 44px; margin: .4rem auto; padding: 0; background: transparent; cursor: pointer; }
+    .phase-offset::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--wave) var(--position, 25%), #fff var(--position, 25%)); }
+    .phase-offset::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: none; border-radius: 50%; background: var(--wave); }
+    .phase-offset::-moz-range-track { height: 2px; background: #fff; }
+    .phase-offset::-moz-range-progress { height: 2px; background: var(--wave); }
+    .phase-offset::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: var(--wave); }
+    .phase-offset:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .phase-live { text-align: center; font-size: 1.1rem; }
+    .phase-restart { display: block; margin: .6rem auto 0; min-height: 44px; padding: .2rem .8rem; font: inherit; font-size: 1rem; color: var(--dim); border: none; background: transparent; cursor: pointer; }
+    .phase-restart:hover { color: var(--ink); }
+    .phase-restart:focus-visible { outline: 1px solid var(--ink); }
+    .phase-footer { margin: 3rem 0; font-size: 1rem; }
+
+    .phase-intro-circle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; max-width: 34rem; margin: 1.7rem auto 3.5rem; }
+    .phase-intro-circle svg { display: block; width: 100%; }
+    .phase-intro-circle > .phase-offset { grid-column: 1 / -1; }
+    .phase-intro-circle .intro-axis { stroke: var(--faint); stroke-width: 1; }
+    .phase-intro-circle .intro-ring { fill: none; stroke: var(--dim); stroke-width: 1.3; }
+    .phase-intro-circle .intro-radius { stroke: var(--wave); stroke-width: 2.3; }
+    .phase-intro-circle .intro-arc { fill: none; stroke: var(--wave); stroke-width: 1.3; stroke-opacity: .7; }
+    .phase-intro-circle .intro-tip { fill: var(--wave); }
+    .phase-intro-circle svg text { fill: var(--ink); font: 18px "Spectral", Georgia, serif; }
+    .phase-intro-circle label { display: flex; align-items: baseline; justify-content: center; gap: .35em; font-size: clamp(1.4rem, 4.5vw, 2.1rem); line-height: 1.3; color: var(--ink); }
+    .phase-intro-circle label i { font-weight: 400; }
+    .phase-intro-circle output { white-space: nowrap; }
+
+    .fixed-phase-circle { margin: 1.7rem 0 3rem; }
+    .fixed-phase-circle svg { display: block; width: min(20rem, 100%); margin: 0 auto; }
+    .fixed-phase-circle .fixed-ring { fill: none; stroke: var(--dim); stroke-width: 1.3; }
+    .fixed-phase-circle .fixed-arm { stroke-width: 2.3; }
+    .fixed-phase-circle .fixed-sector { fill: #ce8fff; fill-opacity: .1; }
+    .fixed-phase-circle .fixed-arc { fill: none; stroke: #ce8fff; stroke-width: 2; }
+    .fixed-phase-circle .fixed-angle { fill: #ce8fff; font: 20px "Spectral", Georgia, serif; }
+    .fixed-phase-circle .fixed-hit { fill: transparent; cursor: pointer; }
+    .fixed-phase-circle .fixed-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
+
+    .fixed-phase-examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.7rem 0 3rem; }
+    .fixed-phase-examples .fixed-phase-circle { margin: 0; min-width: 0; }
+    .fixed-caption { text-align: center; font-size: .95rem; line-height: 1.4; color: var(--dim); }
+    .fixed-phase-circle [data-fixed-arm="orange"] { stroke-width: 3.5; }
+    .fixed-phase-circle [data-fixed-arm="blue"] { stroke-width: 1.8; }
+    @media (max-width: 36rem) { .fixed-phase-examples { grid-template-columns: 1fr; gap: 1.8rem; } }
+    .phase-difference-sketch { margin: 1.4rem auto 2rem; width: min(20rem, 90%); }
+    .phase-difference-sketch svg { display: block; width: 100%; }
+    .unequal-phase-sketch { margin: 1.5rem auto 2rem; max-width: 32rem; }
+    .unequal-phase-sketch svg { display: block; width: 100%; }
+
+    .changing-phase-circle { margin: 1.7rem 0 2.2rem; }
+    .changing-phase-circle svg { display: block; width: min(20rem, 100%); margin: 0 auto; }
+    .changing-phase-circle .changing-ring { fill: none; stroke: var(--dim); stroke-width: 1.3; }
+    .changing-phase-circle .changing-arm { stroke-width: 2.3; }
+    .changing-phase-circle [data-changing-arm="orange"] { stroke-width: 3.5; }
+    .changing-phase-circle [data-changing-arm="blue"] { stroke-width: 1.8; }
+    .changing-phase-circle .changing-sector { fill: #ce8fff; fill-opacity: .1; }
+    .changing-phase-circle .changing-arc { fill: none; stroke: #ce8fff; stroke-width: 2; }
+    .changing-phase-circle .changing-hit { fill: transparent; cursor: pointer; }
+    .changing-phase-circle .changing-hit:focus-visible { outline: none; stroke: var(--ink); }
+    .changing-phase-circle .changing-readout { text-align: center; color: #ce8fff; font-size: 1.35rem; }
+  </style>
+</head>
+<body>
+  <button class="page-motion-toggle" type="button" aria-label="Pause all animations" aria-pressed="false"></button>
+  <div class="sheet">
+    <header class="page-heading"><h1>Phase Difference</h1></header>
+    <p>One cycle corresponds to one full rotation of the radius. <strong>Phase</strong> \(\phi\) just refers to where we are within that cycle, expressed as an angle.</p>
+    <div class="phase-intro-circle">
+      <svg viewBox="35 5 270 270" role="img" aria-label="A radius at phase zero, pointing to the right.">
+        <line class="intro-axis" x1="48" x2="292" y1="140" y2="140"/>
+        <line class="intro-axis" x1="170" x2="170" y1="18" y2="262"/>
+        <circle class="intro-ring" cx="170" cy="140" r="90"/>
+        <path class="intro-arc"/>
+        <line class="intro-radius" x1="170" y1="140" x2="260" y2="140"/>
+        <circle class="intro-tip" cx="260" cy="140" r="4.5"/>
+      </svg>
+      <label for="intro-phase-angle"><span>\(\phi\)</span> = <output class="intro-phase-value" for="intro-phase-angle">0 rad</output></label>
+      <input class="phase-offset" id="intro-phase-angle" type="range" min="0" max="360" step="1" value="0" aria-label="Phase angle" aria-valuetext="0 radians">
+    </div>
+    <p><strong>Phase difference</strong> compares where two waves are within their cycles at the same moment. In our circle model, it is the difference between the angles of their rotating radii.</p>
+    <figure class="phase-difference-sketch">
+      <svg viewBox="0 0 240 220" role="img" aria-label="Two radii on one circle. The purple angle between them is the phase difference.">
+        <circle cx="120" cy="110" r="76" fill="none" stroke="var(--dim)" stroke-width="1"/>
+        <line x1="120" y1="110" x2="191.417" y2="84.007" stroke="var(--wave)" stroke-width="2"/>
+        <line x1="120" y1="110" x2="100.330" y2="36.589" stroke="#7aa7ff" stroke-width="2"/>
+        <circle cx="191.417" cy="84.007" r="3.5" fill="var(--wave)"/>
+        <circle cx="100.330" cy="36.589" r="3.5" fill="#7aa7ff"/>
+        <path d="M148.191 99.739 A30 30 0 0 0 112.235 81.022" fill="none" stroke="#ce8fff" stroke-width="2"/>
+        <text x="140.286" y="66.497" text-anchor="middle" dominant-baseline="middle" fill="#ce8fff" style="font: italic 19px 'Spectral', Georgia, serif">Δϕ</text>
+      </svg>
+    </figure>
+    <p>When radii have no phase difference, they are said to be <strong>in phase</strong> or <strong>in step</strong>. When they point in different directions, they are said to be <strong>out of phase</strong> or <strong>out of step</strong>.</p>
+    <p>Notice that the radii need not be the same length. Frequency determines how quickly phase changes; amplitude does not affect phase.</p>
+    <figure class="unequal-phase-sketch">
+      <svg viewBox="0 0 500 240" role="img" aria-label="Left, in phase: two radii of different lengths point in the same direction. Right, out of phase: two radii of different lengths point in different directions. Length does not determine phase difference.">
+        <g transform="translate(120 100)">
+          <circle r="74" fill="none" stroke="var(--faint)" stroke-width="1"/>
+          <circle r="46" fill="none" stroke="var(--faint)" stroke-width="1"/>
+          <line x1="0" y1="0" x2="60.617" y2="-42.445" stroke="var(--wave)" stroke-width="3.5"/>
+          <line x1="0" y1="0" x2="37.681" y2="-26.384" stroke="#7aa7ff" stroke-width="2"/>
+          <circle cx="60.617" cy="-42.445" r="3" fill="var(--wave)"/>
+          <circle cx="37.681" cy="-26.384" r="3" fill="#7aa7ff"/>
+        </g>
+        <g transform="translate(380 100)">
+          <circle r="74" fill="none" stroke="var(--faint)" stroke-width="1"/>
+          <circle r="46" fill="none" stroke="var(--faint)" stroke-width="1"/>
+          <line x1="0" y1="0" x2="69.537" y2="-25.309" stroke="var(--wave)" stroke-width="2.3"/>
+          <line x1="0" y1="0" x2="-11.906" y2="-44.433" stroke="#7aa7ff" stroke-width="2"/>
+          <circle cx="69.537" cy="-25.309" r="3" fill="var(--wave)"/>
+          <circle cx="-11.906" cy="-44.433" r="3" fill="#7aa7ff"/>
+          <path d="M22.553 -8.208 A24 24 0 0 0 -6.212 -23.182" fill="none" stroke="#ce8fff" stroke-width="1.7"/>
+        </g>
+        <text x="120" y="210" text-anchor="middle" fill="var(--ink)" style="font: 18px 'Spectral', Georgia, serif">In phase</text>
+        <text x="380" y="210" text-anchor="middle" fill="var(--ink)" style="font: 18px 'Spectral', Georgia, serif">Out of phase</text>
+      </svg>
+    </figure>
+    <p>For waves of the same frequency, the phase difference remains constant as the radii rotate at the same rate.</p>
+    <div class="fixed-phase-examples">
+      <div class="fixed-phase-circle" data-separation="90">
+      <svg viewBox="0 0 300 280" role="group" aria-label="Two radii rotating at the same rate with a constant phase difference of 90 degrees, marked in purple.">
+        <circle class="fixed-ring" cx="150" cy="140" r="90"/>
+        <path class="fixed-sector"/>
+        <line class="fixed-arm" data-fixed-arm="orange" stroke="var(--wave)" x1="150" y1="140"/>
+        <line class="fixed-arm" data-fixed-arm="blue" stroke="#7aa7ff" x1="150" y1="140"/>
+        <path class="fixed-arc"/>
+        <text class="fixed-angle" text-anchor="middle" dominant-baseline="middle">π/2</text>
+        <circle data-fixed-tip="orange" r="4.5" fill="var(--wave)"/>
+        <circle data-fixed-tip="blue" r="4.5" fill="#7aa7ff"/>
+        <circle class="fixed-hit" cx="150" cy="140" r="105" role="button" tabindex="0" aria-label="Pause animation"/>
+      </svg>
+      <p class="fixed-caption">A quarter-cycle out of phase</p>
+    </div>
+      <div class="fixed-phase-circle" data-separation="180">
+      <svg viewBox="0 0 300 280" role="group" aria-label="Two radii rotating at the same rate with a constant phase difference of 180 degrees, marked in purple.">
+        <circle class="fixed-ring" cx="150" cy="140" r="90"/>
+        <path class="fixed-sector"/>
+        <line class="fixed-arm" data-fixed-arm="orange" stroke="var(--wave)" x1="150" y1="140"/>
+        <line class="fixed-arm" data-fixed-arm="blue" stroke="#7aa7ff" x1="150" y1="140"/>
+        <path class="fixed-arc"/>
+        <text class="fixed-angle" text-anchor="middle" dominant-baseline="middle">π</text>
+        <circle data-fixed-tip="orange" r="4.5" fill="var(--wave)"/>
+        <circle data-fixed-tip="blue" r="4.5" fill="#7aa7ff"/>
+        <circle class="fixed-hit" cx="150" cy="140" r="105" role="button" tabindex="0" aria-label="Pause animation"/>
+      </svg>
+      <p class="fixed-caption">Half a cycle out of phase</p>
+    </div>
+      <div class="fixed-phase-circle" data-separation="0">
+      <svg viewBox="0 0 300 280" role="group" aria-label="Two radii rotating at the same rate with a constant phase difference of 0 degrees, marked in purple.">
+        <circle class="fixed-ring" cx="150" cy="140" r="90"/>
+        <path class="fixed-sector"/>
+        <line class="fixed-arm" data-fixed-arm="orange" stroke="var(--wave)" x1="150" y1="140"/>
+        <line class="fixed-arm" data-fixed-arm="blue" stroke="#7aa7ff" x1="150" y1="140"/>
+        <path class="fixed-arc"/>
+        <text class="fixed-angle" text-anchor="middle" dominant-baseline="middle">0</text>
+        <circle data-fixed-tip="orange" r="4.5" fill="var(--wave)"/>
+        <circle data-fixed-tip="blue" r="4.5" fill="#7aa7ff"/>
+        <circle class="fixed-hit" cx="150" cy="140" r="105" role="button" tabindex="0" aria-label="Pause animation"/>
+      </svg>
+      <p class="fixed-caption">In phase (radii overlap)</p>
+    </div>
+    </div>
+    <p>If radii have different rates of rotation, the phase difference itself is continually changing.</p>
+    <div class="changing-phase-circle">
+      <svg viewBox="0 0 300 280" role="group" aria-label="A 2 hertz radius and a 3 hertz radius rotate at different rates. The changing angle between them is marked in purple.">
+        <circle class="changing-ring" cx="150" cy="140" r="90"/>
+        <path class="changing-sector"/>
+        <line class="changing-arm" data-changing-arm="orange" x1="150" y1="140" stroke="var(--wave)"/>
+        <line class="changing-arm" data-changing-arm="blue" x1="150" y1="140" stroke="#7aa7ff"/>
+        <path class="changing-arc"/>
+        <circle data-changing-tip="orange" r="5" fill="var(--wave)"/>
+        <circle data-changing-tip="blue" r="3.5" fill="#7aa7ff"/>
+        <circle class="changing-hit" cx="150" cy="140" r="105" role="button" tabindex="0" aria-label="Pause animation"/>
+      </svg>
+      <div class="phase-legend"><span class="orange-label">Orange: 2 Hz</span><span class="blue-label">Blue: 3 Hz</span></div>
+      <p class="changing-readout">Δϕ = <output>0 rad</output></p>
+    </div>
+    <p>The faster radius gains on the slower one. Each time it gains a full turn, the radii line up again.</p>
+    <p>At 3 Hz and 2 Hz, the faster radius gains one turn per second. They therefore come back into phase every second. This is their <strong>difference frequency</strong>: 3 − 2 = 1 Hz.</p>
+    <p>The same changing phase difference appears in the waveforms. The moving dots show both waves at the same moment.</p>
+    <div class="phase-comparison">
+      <svg viewBox="0 0 640 220" role="group" aria-label="Two rotating radii and their sinusoidal waves, with a shared time cursor.">
+        <line class="axis" x1="20" x2="168" y1="100" y2="100"/>
+        <line class="axis" x1="94" x2="94" y1="26" y2="174"/>
+        <circle class="ring" cx="94" cy="100" r="60"/>
+        <line class="axis" x1="208" x2="622" y1="100" y2="100"/>
+        <line class="axis" x1="208" x2="208" y1="20" y2="180"/>
+        <path class="curve orange" data-wave="orange"/>
+        <path class="curve blue" data-wave="blue"/>
+        <line class="cursor" x1="208" x2="208" y1="20" y2="180"/>
+        <line class="guide orange" data-guide="orange"/>
+        <line class="guide blue" data-guide="blue"/>
+        <line class="arm orange" data-arm="orange" x1="94" y1="100"/>
+        <line class="arm blue" data-arm="blue" x1="94" y1="100"/>
+        <circle data-tip="orange" r="5" fill="var(--wave)"/>
+        <circle data-tip="blue" r="3.5" fill="#7aa7ff"/>
+        <circle data-wave-tip="orange" r="5" fill="var(--wave)"/>
+        <circle data-wave-tip="blue" r="3.5" fill="#7aa7ff"/>
+        <circle class="circle-hit" cx="94" cy="100" r="74" role="button" tabindex="0" aria-label="Pause animation"/>
+      </svg>
+      <div class="phase-legend"><span class="orange-label">Orange: 2 Hz</span><span class="blue-label">Blue: <span class="blue-frequency">3</span> Hz</span></div>
+      <div class="phase-modes" role="radiogroup" aria-label="Frequency comparison">
+        <label><input type="radio" name="phase-frequency" value="same">Same frequency</label>
+        <label><input type="radio" name="phase-frequency" value="different" checked>Different frequencies</label>
+      </div>
+      <label class="phase-offset-label" for="phase-offset">Initial phase difference: <output class="initial-difference" for="phase-offset">0 rad</output></label>
+      <input class="phase-offset" id="phase-offset" type="range" min="0" max="360" step="1" value="0" aria-valuetext="0 pi radians">
+      <p class="phase-live">Current phase difference: <output class="current-difference">0 rad</output></p>
+      <button class="phase-restart" type="button">Restart</button>
+    </div>
+    <h2>Equal Height Does Not Mean Equal Phase</h2>
+    <p>Two waves can pass through the same height at different stages of their cycles. For example, both can be on the centre line while one is rising and the other is falling. Their graphs meet, but they are in opposite phase.</p>
+    <p>Being in phase means sharing the same stage of the cycle. The waves can have different amplitudes, so their graphs need not overlap even when they are in phase.</p>
+    <h2>Phase Difference in the Equation</h2>
+    <p>Writing each wave’s angle as \(2\pi ft+\phi\), the difference is:</p>
+    <div class="math">\[\Delta\theta(t)=2\pi(f_2-f_1)t+(\phi_2-\phi_1)\]</div>
+    <p>When the frequencies are equal, the time-dependent term is zero and the phase difference stays fixed. When the frequencies differ, the phase difference changes with time.</p>
+    <p>Angles separated by \(2\pi\) describe the same stage of a cycle. The widgets show the phase difference wrapped into one complete turn.</p>
+    <p class="phase-footer"><a href="math-sinusoidal-waves.html">← Sinusoidal Waves</a></p>
+  </div>
+  <script>
+    (() => {
+      const box = document.querySelector('.phase-comparison');
+      const svg = box.querySelector('svg'), slider = box.querySelector('.phase-offset');
+      const hit = box.querySelector('.circle-hit'), globalButton = document.querySelector('.page-motion-toggle');
+      const TAU = 2 * Math.PI, WINDOW = 1, SPEED = .15;
+      let time = 0, blueFrequency = 3, initial = 0;
+      let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let globalPaused = false, visible = false, frame = null, last = null;
+      const set = (el, attrs) => { for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); };
+      const format = angle => {
+        let n = ((angle / Math.PI) % 2 + 2) % 2;
+        if (n < .005 || 2 - n < .005) n = 0;
+        return n === 0 ? '0 rad' : n === 1 ? 'π rad' : `${Number(n.toFixed(2))}π rad`;
+      };
+      function rebuild() {
+        initial = Number(slider.value) * Math.PI / 180;
+        slider.style.setProperty('--position', `${Number(slider.value) / 3.6}%`);
+        box.querySelector('.initial-difference').textContent = Number(slider.value) === 360 ? '2π rad' : format(initial);
+        slider.setAttribute('aria-valuetext', `${(initial / Math.PI).toFixed(2)} pi radians`);
+        box.querySelector('.blue-frequency').textContent = String(blueFrequency);
+        for (const [name, freq, offset] of [['orange', 2, 0], ['blue', blueFrequency, initial]]) {
+          const points = Array.from({length: 601}, (_, i) => {
+            const t = WINDOW * i / 600;
+            return `${i ? 'L' : 'M'}${(208 + 414 * t / WINDOW).toFixed(3)} ${(100 - 60 * Math.sin(TAU * freq * t + offset)).toFixed(3)}`;
+          });
+          box.querySelector(`[data-wave="${name}"]`).setAttribute('d', points.join(' '));
+        }
+        draw();
+      }
+      function draw() {
+        const x = 208 + 414 * time / WINDOW;
+        set(box.querySelector('.cursor'), {x1: x, x2: x});
+        for (const [name, freq, offset] of [['orange', 2, 0], ['blue', blueFrequency, initial]]) {
+          const angle = TAU * freq * time + offset, px = 94 + 60 * Math.cos(angle), py = 100 - 60 * Math.sin(angle);
+          set(box.querySelector(`[data-arm="${name}"]`), {x2: px, y2: py});
+          set(box.querySelector(`[data-tip="${name}"]`), {cx: px, cy: py});
+          set(box.querySelector(`[data-wave-tip="${name}"]`), {cx: x, cy: py});
+          set(box.querySelector(`[data-guide="${name}"]`), {x1: px, x2: x, y1: py, y2: py});
+        }
+        box.querySelector('.current-difference').textContent = format(TAU * (blueFrequency - 2) * time + initial);
+      }
+      function tick(now) {
+        if (last !== null) time = (time + Math.min(.1, (now - last) / 1000) * SPEED) % WINDOW;
+        last = now; draw(); frame = requestAnimationFrame(tick);
+      }
+      function playback() {
+        const stopped = paused || globalPaused;
+        hit.setAttribute('aria-label', stopped ? 'Resume animation' : 'Pause animation');
+        if (visible && !stopped && frame === null) { last = null; frame = requestAnimationFrame(tick); }
+        else if ((!visible || stopped) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = null; }
+      }
+      function toggle() { paused = !paused; playback(); }
+      hit.addEventListener('click', toggle);
+      hit.addEventListener('keydown', event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); toggle(); } });
+      slider.addEventListener('input', rebuild);
+      box.querySelectorAll('input[name="phase-frequency"]').forEach(radio => radio.addEventListener('change', () => {
+        if (!radio.checked) return;
+        blueFrequency = radio.value === 'different' ? 3 : 2; time = 0; last = null; rebuild();
+      }));
+      box.querySelector('.phase-restart').addEventListener('click', () => { time = 0; last = null; draw(); });
+      globalButton.addEventListener('click', () => {
+        globalPaused = !globalPaused;
+        globalButton.setAttribute('aria-pressed', String(globalPaused));
+        globalButton.setAttribute('aria-label', globalPaused ? 'Resume all animations' : 'Pause all animations');
+        playback();
+      });
+      new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); playback(); }).observe(box);
+      rebuild(); playback();
+    })();
+  </script>
+  <script>
+    (() => {
+      const box = document.querySelector('.phase-intro-circle'), slider = box.querySelector('input');
+      const svg = box.querySelector('svg'), radius = box.querySelector('.intro-radius'), tip = box.querySelector('.intro-tip');
+      const arc = box.querySelector('.intro-arc'), output = box.querySelector('.intro-phase-value');
+      function draw() {
+        const degrees = Number(slider.value), angle = degrees * Math.PI / 180;
+        const x = 170 + 90 * Math.cos(angle), y = 140 - 90 * Math.sin(angle);
+        radius.setAttribute('x2', x); radius.setAttribute('y2', y);
+        tip.setAttribute('cx', x); tip.setAttribute('cy', y);
+        const qx = 170 + 27 * Math.cos(angle), qy = 140 - 27 * Math.sin(angle);
+        const path = degrees === 0 ? '' : degrees === 360 ? 'M197 140 A27 27 0 1 0 143 140 A27 27 0 1 0 197 140' : `M197 140 A27 27 0 ${degrees > 180 ? 1 : 0} 0 ${qx} ${qy}`;
+        arc.setAttribute('d', path);
+        const special = {0: '0 rad', 90: 'π/2 rad', 180: 'π rad', 270: '3π/2 rad', 360: '2π rad'};
+        output.textContent = special[degrees] || `${Number((degrees / 180).toFixed(2))}π rad`;
+        slider.style.setProperty('--position', `${degrees / 3.6}%`);
+        slider.setAttribute('aria-valuetext', `${(degrees / 180).toFixed(2)} pi radians`);
+        svg.setAttribute('aria-label', `A radius at phase ${degrees} degrees, or ${(degrees / 180).toFixed(2)} pi radians.`);
+      }
+      slider.addEventListener('input', draw);
+      draw();
+    })();
+  </script>
+  <script>
+    (() => {
+      document.querySelectorAll('.fixed-phase-circle').forEach(box => {
+      const q = selector => box.querySelector(selector), hit = q('.fixed-hit');
+      const globalButton = document.querySelector('.page-motion-toggle');
+      const separation = Number(box.dataset.separation) * Math.PI / 180;
+      let angle = 0, paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let visible = false, last = null, frame = null;
+      const point = (a, radius) => [150 + radius * Math.cos(a), 140 - radius * Math.sin(a)];
+      const set = (el, attrs) => { for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value); };
+      function draw() {
+        for (const [name, a] of [['orange', angle], ['blue', angle + separation]]) {
+          const [x, y] = point(a, 90);
+          set(q(`[data-fixed-arm="${name}"]`), { x2: x, y2: y });
+          set(q(`[data-fixed-tip="${name}"]`), { cx: x, cy: y, r: name === 'orange' ? 5 : 3.5 });
+        }
+        const [x0, y0] = point(angle, 32), [x1, y1] = point(angle + separation, 32);
+        const arc = `M${x0} ${y0} A32 32 0 0 0 ${x1} ${y1}`;
+        q('.fixed-arc').setAttribute('d', separation === 0 ? '' : arc);
+        q('.fixed-sector').setAttribute('d', separation === 0 ? '' : `M150 140 L${x0} ${y0} A32 32 0 0 0 ${x1} ${y1} Z`);
+        const [tx, ty] = point(angle + (separation === 0 ? Math.PI / 6 : separation / 2), 53);
+        set(q('.fixed-angle'), { x: tx, y: ty });
+      }
+      function tick(now) {
+        if (last !== null) angle = (angle + Math.min(.1, (now - last) / 1000) * Math.PI / 4) % (2 * Math.PI);
+        last = now; draw(); frame = requestAnimationFrame(tick);
+      }
+      function playback() {
+        const stopped = paused || globalButton.getAttribute('aria-pressed') === 'true';
+        hit.setAttribute('aria-label', stopped ? 'Resume animation' : 'Pause animation');
+        if (visible && !stopped && frame === null) { last = null; frame = requestAnimationFrame(tick); }
+        else if ((!visible || stopped) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = null; }
+      }
+      function toggle() { paused = !paused; playback(); }
+      hit.addEventListener('click', toggle);
+      hit.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+      globalButton.addEventListener('click', playback);
+      new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); playback(); }).observe(box);
+      draw(); playback();
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const box = document.querySelector('.changing-phase-circle'), q = selector => box.querySelector(selector);
+      const hit = q('.changing-hit'), output = q('output'), globalButton = document.querySelector('.page-motion-toggle');
+      const TAU = 2 * Math.PI, SPEED = .15;
+      let time = 0, paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let visible = false, frame = null, last = null;
+      const pt = (angle, radius) => [150 + radius * Math.cos(angle), 140 - radius * Math.sin(angle)];
+      const set = (el, attrs) => { for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value); };
+      function draw() {
+        const a = TAU * 2 * time, b = TAU * 3 * time, gap = TAU * time;
+        for (const [name, angle] of [['orange', a], ['blue', b]]) {
+          const [x, y] = pt(angle, 90);
+          set(q(`[data-changing-arm="${name}"]`), {x2: x, y2: y});
+          set(q(`[data-changing-tip="${name}"]`), {cx: x, cy: y});
+        }
+        const [x0, y0] = pt(a, 32), [x1, y1] = pt(b, 32);
+        const command = `A32 32 0 ${gap > Math.PI ? 1 : 0} 0 ${x1} ${y1}`;
+        q('.changing-arc').setAttribute('d', time < 1e-6 ? '' : `M${x0} ${y0} ${command}`);
+        q('.changing-sector').setAttribute('d', time < 1e-6 ? '' : `M150 140 L${x0} ${y0} ${command} Z`);
+        let value = Number((2 * time).toFixed(2));
+        output.textContent = value === 0 ? '0 rad' : value === 1 ? 'π rad' : `${value}π rad`;
+      }
+      function tick(now) {
+        if (last !== null) time = (time + Math.min(.1, (now - last) / 1000) * SPEED) % 1;
+        last = now; draw(); frame = requestAnimationFrame(tick);
+      }
+      function playback() {
+        const stopped = paused || globalButton.getAttribute('aria-pressed') === 'true';
+        hit.setAttribute('aria-label', stopped ? 'Resume animation' : 'Pause animation');
+        if (visible && !stopped && frame === null) { last = null; frame = requestAnimationFrame(tick); }
+        else if ((!visible || stopped) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = null; }
+      }
+      function toggle() { paused = !paused; playback(); }
+      hit.addEventListener('click', toggle);
+      hit.addEventListener('keydown', event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); toggle(); } });
+      globalButton.addEventListener('click', playback);
+      new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); playback(); }).observe(box);
+      draw(); playback();
+    })();
+  </script>
+</body>
+</html>
