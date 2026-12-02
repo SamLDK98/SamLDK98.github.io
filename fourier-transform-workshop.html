@@ -10,12 +10,12 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Spectral:ital,wght@0,300;0,400;0,500;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="eeg.css" />
   <style>
-    .turning-points > summary { display: flex; align-items: center; gap: .8rem; margin: .4rem 0 1.2rem; padding: .25rem 0; list-style: none; cursor: pointer; }
-    .turning-points > summary::-webkit-details-marker { display: none; }
-    .turning-points > summary::after { content: ""; width: .4rem; height: .4rem; flex-shrink: 0; border-right: 1px solid var(--dim); border-bottom: 1px solid var(--dim); transform: rotate(-45deg); }
-    .turning-points[open] > summary::after { transform: rotate(45deg); }
-    main > section > .turning-points > summary > h2 { margin: 0; }
-    .turning-points > summary:focus-visible { outline: 1px solid var(--dim); outline-offset: 5px; }
+    .lesson-section > summary { display: flex; align-items: center; gap: .8rem; margin: .4rem 0 1.2rem; padding: .25rem 0; list-style: none; cursor: pointer; }
+    .lesson-section > summary::-webkit-details-marker { display: none; }
+    .lesson-section > summary::after { content: ""; width: .4rem; height: .4rem; flex-shrink: 0; border-right: 1px solid var(--dim); border-bottom: 1px solid var(--dim); transform: rotate(-45deg); }
+    .lesson-section[open] > summary::after { transform: rotate(45deg); }
+    main > section > .lesson-section > summary > h2 { margin: 0; }
+    .lesson-section > summary:focus-visible { outline: 1px solid var(--dim); outline-offset: 5px; }
     .workshop-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem 1.5rem; font-size: 1rem; }
     .workshop-legend .slow-label { color: #e8a33d; }
     .workshop-legend .fast-label { color: #7aa7ff; }
@@ -151,7 +151,6 @@
     .overlap-case-test svg { display: block; width: min(20rem, 100%); margin: 0 auto; }
     .overlap-case-test svg text { font: 19px "Spectral", Georgia, serif; fill: var(--ink); }
     .height-steepness-section { margin: 2.5rem 0; }
-    .height-steepness-section h3 { color: var(--ink); font-size: 1.35rem; font-weight: 400; margin-bottom: 1rem; }
     .height-steepness-widget { margin: 1.6rem 0; }
     .height-steepness-widget svg { display: block; width: 100%; }
     .height-steepness-widget .steepness-axis { stroke: var(--ink); stroke-opacity: .35; }
@@ -168,14 +167,6 @@
     .signed-case-choices .case-positive { color: #7fcf9a; font-size: 1.35em; line-height: 1; }
     .signed-case-choices .case-negative { color: #ff5a5f; font-size: 1.35em; line-height: 1; }
     .sequence-comparison .sequence-example svg .sequence-contribution { font-size: 18px; }
-    .monotone-shape-widget { margin: 1.5rem 0 2rem; }
-    .monotone-shape-widget svg { display: block; width: 100%; }
-    .monotone-section-hit { cursor: ns-resize; touch-action: none; }
-    .monotone-section-hit:focus-visible { stroke: rgba(57, 213, 245, .13); outline: none; }
-    .monotone-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1.2rem; color: var(--dim); font-size: .95rem; }
-    .monotone-reset { padding: .25rem .7rem; min-height: 36px; border: 1px solid var(--faint); border-radius: .3rem; background: transparent; color: var(--body); font: inherit; cursor: pointer; }
-    .monotone-reset:hover { border-color: var(--dim); }
-    .monotone-reset:focus-visible { outline: 1px solid var(--dim); outline-offset: 4px; }
     .steepness-mode-options { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: .8rem; }
     .steepness-mode-options button { padding: .35rem .65rem; border: 1px solid var(--faint); border-radius: .3rem; background: transparent; color: var(--dim); font: inherit; font-size: 1rem; cursor: pointer; }
     .steepness-mode-options button[aria-pressed="true"] { color: var(--ink); border-color: var(--dim); }
@@ -186,15 +177,42 @@
     .worked-readouts th { color: var(--dim); font-size: .95rem; font-weight: 400; }
     .worked-readouts th:first-child { text-align: left; width: 22%; }
     main { padding-bottom: 3rem; }
-  </style>
+    .height-steepness-section svg text { fill: var(--body); font: 17px "Spectral", Georgia, serif; }
+    main > section[class] { margin: 0; }
+    main > section > .lesson-section { margin-bottom: 1.2rem; }
+    .sum-prediction-widget { margin: 1.5rem 0 2.5rem; }
+    .prediction-instruction { font-size: 1rem; color: var(--dim); }
+    .prediction-key { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.2rem; font-size: .95rem; margin: 1rem 0 .3rem; }
+    .prediction-key span:first-child, .prediction-slow-value { color: #e8a33d; }
+    .prediction-key span:last-child { color: var(--ink); }
+    .sum-prediction-widget svg { display: block; width: 100%; }
+    .sum-prediction-widget svg text { font: 14px "Spectral", Georgia, serif; }
+    .sum-prediction-widget svg .prediction-fast-heading { font-size: 16px; fill: var(--dim); }
+    .prediction-equation { margin: .3rem 0 .8rem; text-align: center; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+    .prediction-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+    .prediction-actions button { min-height: 40px; padding: .35rem .85rem; border: 1px solid var(--faint); border-radius: .4rem; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; cursor: pointer; }
+    .prediction-actions .prediction-reset { color: var(--dim); border-color: transparent; }
+    .prediction-actions button:hover { border-color: var(--dim); }
+    .prediction-actions button:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    .height-reference-comparison { margin: 2rem 0 2.5rem; }
+    .height-reference-comparison figure { margin: 1.5rem 0 2rem; }
+    .height-reference-comparison svg { display: block; width: 100%; }
+    .height-reference-comparison svg text { font: 15px "Spectral", Georgia, serif; }
+    .height-reference-comparison svg .reference-label { fill: var(--dim); font-size: 16px; }
+    .height-reference-comparison .reference-axis { stroke: var(--ink); stroke-opacity: .4; stroke-width: 1; }
+    .curve-zoom-widget { margin: 1.5rem 0 2rem; }
+    .curve-zoom-widget svg { overflow: hidden; }
+    .curve-zoom-control { display: block; text-align: center; color: var(--dim); font-size: 1rem; }
+</style>
   <script src="motion-shortcut.js"></script>
 </head>
 <body>
   <div class="sheet">
     <header><h1>Wave Addition and Reversals</h1></header>
     <main>
+
       <section>
-        <details class="turning-points">
+        <details class="turning-points lesson-section">
           <summary><h2>Oscillations: Turning Points</h2></summary>
         <p>A sinusoidal oscillation repeats between fixed maximum and minimum values.</p>
     <div class="sinusoidal-displacement">
@@ -289,8 +307,10 @@
         <p>Adding two sinusoids can produce a composite wave with faster oscillations superimposed on a slower oscillation, just as is shown above.</p>
         </details>
       </section>
-      <section class="adding-sinusoids-explanation">
-        <h2>Adding Sinusoids</h2>
+            <section class="adding-displacements">
+
+        <details class="lesson-section">
+          <summary><h2>Adding Displacements</h2></summary>
     <p><strong>Displacement</strong> refers to the distance of a point above or below the centre line.</p>
     <figure class="displacement-sketch">
       <svg viewBox="0 0 640 200" role="img" aria-label="Four points measured from a centre line: positive displacements of plus 2 and plus 1 shown in green above the line; negative displacements of minus 1 and minus 2 shown in red below it.">
@@ -321,32 +341,32 @@
         </g>
         <g class="sine-test-sample" data-t="0.08333333333333333" data-first="2" data-second="1">
           <line x1="73.3333" x2="73.3333" y1="160" y2="120" stroke="#3b9660" stroke-width="3" stroke-linecap="round"/>
-          <line class="sine-test-added" x1="73.3333" x2="73.3333" y1="160" y2="140" stroke="#b3f0c5" stroke-width="3" stroke-linecap="round"/>
           <circle cx="73.3333" cy="120" r="4" fill="#3b9660"/>
+          <line class="sine-test-added" x1="73.3333" x2="73.3333" y1="160" y2="140" stroke="#b3f0c5" stroke-width="3" stroke-linecap="round"/>
           <circle class="sine-test-end" cx="73.3333" cy="140" r="4" fill="var(--ink)"/>
           <text x="59.3333" y="126" fill="#3b9660" text-anchor="end">+2</text>
           <text class="sine-test-value" x="87.3333" y="146" fill="var(--ink)"/>
         </g>
         <g class="sine-test-sample" data-t="0.25" data-first="4" data-second="2">
           <line x1="172.0000" x2="172.0000" y1="160" y2="80" stroke="#3b9660" stroke-width="3" stroke-linecap="round"/>
-          <line class="sine-test-added" x1="172.0000" x2="172.0000" y1="160" y2="120" stroke="#b3f0c5" stroke-width="3" stroke-linecap="round"/>
           <circle cx="172.0000" cy="80" r="4" fill="#3b9660"/>
+          <line class="sine-test-added" x1="172.0000" x2="172.0000" y1="160" y2="120" stroke="#b3f0c5" stroke-width="3" stroke-linecap="round"/>
           <circle class="sine-test-end" cx="172.0000" cy="120" r="4" fill="var(--ink)"/>
           <text x="158.0000" y="86" fill="#3b9660" text-anchor="end">+4</text>
           <text class="sine-test-value" x="186.0000" y="126" fill="var(--ink)"/>
         </g>
         <g class="sine-test-sample" data-t="0.5833333333333334" data-first="-2" data-second="-1">
           <line x1="369.3333" x2="369.3333" y1="160" y2="200" stroke="#b83d42" stroke-width="3" stroke-linecap="round"/>
-          <line class="sine-test-added" x1="369.3333" x2="369.3333" y1="160" y2="180" stroke="#ff9da0" stroke-width="3" stroke-linecap="round"/>
           <circle cx="369.3333" cy="200" r="4" fill="#b83d42"/>
+          <line class="sine-test-added" x1="369.3333" x2="369.3333" y1="160" y2="180" stroke="#ff9da0" stroke-width="3" stroke-linecap="round"/>
           <circle class="sine-test-end" cx="369.3333" cy="180" r="4" fill="var(--ink)"/>
           <text x="355.3333" y="206" fill="#b83d42" text-anchor="end">−2</text>
           <text class="sine-test-value" x="383.3333" y="186" fill="var(--ink)"/>
         </g>
         <g class="sine-test-sample" data-t="0.75" data-first="-4" data-second="-2">
           <line x1="468.0000" x2="468.0000" y1="160" y2="240" stroke="#b83d42" stroke-width="3" stroke-linecap="round"/>
-          <line class="sine-test-added" x1="468.0000" x2="468.0000" y1="160" y2="200" stroke="#ff9da0" stroke-width="3" stroke-linecap="round"/>
           <circle cx="468.0000" cy="240" r="4" fill="#b83d42"/>
+          <line class="sine-test-added" x1="468.0000" x2="468.0000" y1="160" y2="200" stroke="#ff9da0" stroke-width="3" stroke-linecap="round"/>
           <circle class="sine-test-end" cx="468.0000" cy="200" r="4" fill="var(--ink)"/>
           <text x="454.0000" y="246" fill="#b83d42" text-anchor="end">−4</text>
           <text class="sine-test-value" x="482.0000" y="206" fill="var(--ink)"/>
@@ -375,10 +395,15 @@
       </svg>
       <input class="workshop-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Move the second displacement end-to-end with the first"/>
     </div>
-    <div class="addition-over-time">
+        </details>
+      </section>
+      <section class="addition-over-time">
+        <details class="lesson-section">
+          <summary><h2>Addition Over Time</h2></summary>
+
       <p>Now consider what happens over time.</p>
       <p>When we add two waves of different frequencies, there will be a slower and a faster wave.</p>
-      <p>Here, the slow wave has a greater amplitude and all positive displacements throughout the interval (excluding the zeros at the centre line).</p>
+      <p>Here, the slow wave has a greater amplitude and only positive displacements throughout the interval (excluding the zeros at the centre line).</p>
       <p>The fast wave oscillates between positive and negative displacements four times during the same interval.</p>
       <p>When positive displacements are added to the slow wave, it gets pulled up a little.</p>
       <p>When negative displacements are added to the slow wave, it gets pulled down a little.</p>
@@ -413,9 +438,252 @@
         </svg>
         <label><input class="workshop-slider ripple-progress" type="range" min="0" max="1000" step="1" value="0" aria-label="Add the faster wave’s contribution progressively from left to right"/></label>
       </div>
-      <p>You might think that if we reduced the amplitude of the fast wave down to something tiny, it would still result in tiny oscillations in the summed wave. After all, we are just adding a bit and then subtracting a bit successively to the slow wave, so the summed height surely increases a bit and then decreases a bit, right?</p>
-      <p>No.</p>
-      <section class="sequence-comparison">
+        </details>
+      </section>
+      <section class="changes-without-reversals">
+        <details class="lesson-section">
+          <summary><h2>Changes Without Reversals</h2></summary>
+      <p>You might think that if we reduced the amplitude of the fast wave down to something tiny, it would still result in tiny oscillations in the summed wave’s height. After all, if the summed wave is created by moving one point up and the next point down, how could the next point <strong>not</strong> be lower than the prior point?</p>
+      <figure class="horizontal-pull-comparison">
+        <svg viewBox="0 0 640 220" role="img" aria-labelledby="horizontal-pull-title horizontal-pull-description">
+          <title id="horizontal-pull-title">Pulling a horizontal line up and down</title>
+          <desc id="horizontal-pull-description">Left: a straight orange horizontal line with a green upward arrow followed by a red downward arrow. Right: the reshaped orange line rises above the original height, then falls below it. The new peak and trough are circled. A faint dotted line marks the original horizontal height.</desc>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M28 110 H288" stroke="#e8a33d" stroke-width="2.5"/>
+            <path d="M120 110 V67 M113 75 L120 67 L127 75" stroke="#7fcf9a" stroke-width="2.5"/>
+            <path d="M200 110 V153 M193 145 L200 153 L207 145" stroke="#ff5a5f" stroke-width="2.5"/>
+            <path d="M352 110 H612" stroke="var(--dim)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 5"/>
+            <path d="M352 110 C394 110 416 67 444 67 C474 67 492 153 524 153 C550 153 572 110 612 110" stroke="#e8a33d" stroke-width="2.5"/>
+            <circle cx="444" cy="67" r="17" stroke="var(--ink)" stroke-width="1.5"/>
+            <circle cx="524" cy="153" r="17" stroke="var(--ink)" stroke-width="1.5"/>
+          </g>
+        </svg>
+      </figure>
+      <p>That intuition would be right for a horizontal line. Every point starts at the same height. If we add a tiny amount at one point, then subtract any amount from the original height at the next point, the second point must be lower than the first. The only difference between the two is whatever has been added or subtracted.</p>
+      <p>However, for a curved line sloping upwards, no matter how close the two points are, the second point must be higher than the first.</p>
+      <figure class="ten-unit-height-gap">
+        <svg viewBox="0 0 640 240" role="img" aria-labelledby="ten-unit-gap-title ten-unit-gap-description">
+          <title id="ten-unit-gap-title">A height difference of 10</title>
+          <desc id="ten-unit-gap-description">An orange diagonal line rises from a point at its left end to a higher point at its right end. Blue horizontal guides lead to a vertical bracket beside the line, labelled 10 to show the difference in height.</desc>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M160 180 L440 60" stroke="#e8a33d" stroke-width="2.5"/>
+            <path d="M172 180 H500 M452 60 H500" stroke="#7aa7ff" stroke-width="1" stroke-opacity=".65" stroke-dasharray="3 5"/>
+            <path d="M493 60 H507 M500 60 V180 M493 180 H507" stroke="#7aa7ff" stroke-width="2"/>
+          </g>
+          <g fill="#e8a33d"><circle cx="160" cy="180" r="5"/><circle cx="440" cy="60" r="5"/></g>
+          <text x="518" y="127" fill="#7aa7ff" style="font: 22px 'Spectral', Georgia, serif">10</text>
+        </svg>
+      </figure>
+      <p>We could increase the first point by 4 and decrease the second by 4 and still we would not dip below the height of the previous point.</p>
+      <figure class="adjusted-point-height-gap">
+        <svg viewBox="0 0 640 240" role="img" aria-labelledby="adjusted-gap-title adjusted-gap-description">
+          <title id="adjusted-gap-title">Adding 4 and subtracting 4 leaves a gap of 2</title>
+          <desc id="adjusted-gap-description">Faint outlines mark the original endpoints, whose height difference was 10. A green upward arrow labelled plus 4 raises the first point. A red downward arrow labelled minus 4 lowers the second. The adjusted orange line still rises from the first point to the second. A blue bracket marks their remaining height difference of 2.</desc>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M160 180 L440 60" stroke="#e8a33d" stroke-width="1.5" stroke-opacity=".25" stroke-dasharray="3 5"/>
+            <g stroke="#e8a33d" stroke-width="1.5" stroke-opacity=".4">
+              <circle cx="160" cy="180" r="5"/><circle cx="440" cy="60" r="5"/>
+            </g>
+            <path d="M160 174 V132 M154 140 L160 132 L166 140" stroke="#7fcf9a" stroke-width="2"/>
+            <path d="M440 66 V108 M434 100 L440 108 L446 100" stroke="#ff5a5f" stroke-width="2"/>
+            <path d="M160 132 L440 108" stroke="#e8a33d" stroke-width="2.5"/>
+            <path d="M172 132 H500 M452 108 H500" stroke="#7aa7ff" stroke-width="1" stroke-opacity=".65" stroke-dasharray="3 5"/>
+            <path d="M493 108 H507 M500 108 V132 M493 132 H507" stroke="#7aa7ff" stroke-width="2"/>
+          </g>
+          <g fill="#e8a33d"><circle cx="160" cy="132" r="5"/><circle cx="440" cy="108" r="5"/></g>
+          <g style="font: 22px 'Spectral', Georgia, serif">
+            <text x="140" y="161" text-anchor="end" fill="#7fcf9a">+4</text>
+            <text x="420" y="91" text-anchor="end" fill="#ff5a5f">−4</text>
+            <text x="518" y="127" fill="#7aa7ff">2</text>
+          </g>
+        </svg>
+      </figure>
+      <p>Well surely we could zoom into the curve so much that there are two points that are so close together that the height difference between them would be too small to allow for this.</p>
+      <figure class="curve-zoom-widget">
+        <svg viewBox="0 0 640 300" role="img" aria-labelledby="curve-zoom-title curve-zoom-description">
+          <title id="curve-zoom-title">Zoom into two points on a rising curve</title>
+          <desc id="curve-zoom-description">Move the zoom slider to enlarge two nearby points on an orange rising curve. At full zoom, two large square point markers sit directly beside each other, with the second slightly higher than the first. A bracket marks the height difference between their lower edges.</desc>
+          <path class="curve-zoom-line" fill="none" stroke="#e8a33d" stroke-width="2.5" stroke-linecap="round"/>
+          <g class="curve-zoom-gap" fill="none" stroke="#7aa7ff" stroke-opacity=".65" stroke-width="1.2">
+            <path class="curve-zoom-guides" stroke-dasharray="3 5"/>
+            <path class="curve-zoom-bracket"/>
+          </g>
+          <g fill="#e8a33d"><rect class="curve-zoom-first"/><rect class="curve-zoom-second"/></g>
+        </svg>
+        <label class="curve-zoom-control" for="curve-zoom-slider">Slide to zoom in</label>
+        <input id="curve-zoom-slider" class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" aria-label="Zoom into two nearby points on the rising curve"/>
+      </figure>
+      <p>Because this part of the line slopes upwards, no matter how far we zoom in, there must always be a height difference between any two distinct points, with the later point higher than the earlier one. The gap gets smaller as the points get closer, but it remains positive.</p>
+      <p>This difference in height, divided by the horizontal distance between the two points, is the slope between them.</p>
+      <p>No matter what that height difference is, there will always be two smaller values that could be used to push the first up and the second down without bringing the second below the first. Their combined size just needs to be less than the height difference.</p>
+      <p>So it is not the fact that the line is pulled up and then pulled down that causes the second point to dip below the height of the first point. The magnitude of the subtraction of the second point needs to be above a certain threshold.</p>
+      <p>For the second point to drop below the first, the original height difference must be overcome. This can happen by adding more to the first point than to the second, by adding to the first and subtracting from the second, or by subtracting more from the second than from the first. In each case, the combined effect must be large enough to close the original gap and reverse their order.</p>
+      <p>A turning point occurs where the summed curve changes from rising to falling, or from falling to rising.</p>
+      <div class="height-reference-comparison">
+        <p>For the height to reverse from rising to falling, a later value must be lower than an earlier value. In the earlier sum, the height falls from the circled peak to the circled trough.</p>
+        <figure>
+          <svg viewBox="0 0 640 310" role="img" aria-label="The earlier slow-plus-fast sum. A neighbouring local peak and trough are circled in red. Horizontal guides and a downward arrow show that the later trough has a lower height on the fixed vertical axis.">
+            <line x1="40" x2="40" y1="40" y2="260" class="reference-axis"/><line x1="40" x2="616" y1="260" y2="260" class="reference-axis"/>
+            <text x="40" y="24" class="reference-label">Height</text><text x="616" y="288" class="reference-label" text-anchor="end">Time</text>
+            <path d="M72.000 260.000 L72.528 258.671 L73.056 257.343 L73.584 256.016 L74.112 254.691 L74.640 253.368 L75.168 252.047 L75.696 250.731 L76.224 249.418 L76.752 248.110 L77.280 246.807 L77.808 245.509 L78.336 244.218 L78.864 242.934 L79.392 241.657 L79.920 240.388 L80.448 239.128 L80.976 237.876 L81.504 236.634 L82.032 235.402 L82.560 234.180 L83.088 232.970 L83.616 231.771 L84.144 230.584 L84.672 229.409 L85.200 228.248 L85.728 227.100 L86.256 225.966 L86.784 224.846 L87.312 223.741 L87.840 222.652 L88.368 221.578 L88.896 220.520 L89.424 219.479 L89.952 218.454 L90.480 217.447 L91.008 216.458 L91.536 215.487 L92.064 214.534 L92.592 213.599 L93.120 212.684 L93.648 211.788 L94.176 210.912 L94.704 210.056 L95.232 209.220 L95.760 208.405 L96.288 207.610 L96.816 206.836 L97.344 206.084 L97.872 205.353 L98.400 204.643 L98.928 203.956 L99.456 203.290 L99.984 202.647 L100.512 202.026 L101.040 201.427 L101.568 200.851 L102.096 200.298 L102.624 199.767 L103.152 199.259 L103.680 198.775 L104.208 198.313 L104.736 197.874 L105.264 197.458 L105.792 197.065 L106.320 196.695 L106.848 196.348 L107.376 196.024 L107.904 195.722 L108.432 195.444 L108.960 195.188 L109.488 194.955 L110.016 194.745 L110.544 194.557 L111.072 194.391 L111.600 194.247 L112.128 194.125 L112.656 194.025 L113.184 193.946 L113.712 193.889 L114.240 193.853 L114.768 193.838 L115.296 193.843 L115.824 193.869 L116.352 193.915 L116.880 193.981 L117.408 194.067 L117.936 194.171 L118.464 194.295 L118.992 194.437 L119.520 194.598 L120.048 194.776 L120.576 194.972 L121.104 195.185 L121.632 195.415 L122.160 195.661 L122.688 195.923 L123.216 196.201 L123.744 196.493 L124.272 196.801 L124.800 197.122 L125.328 197.458 L125.856 197.807 L126.384 198.168 L126.912 198.542 L127.440 198.928 L127.968 199.325 L128.496 199.733 L129.024 200.152 L129.552 200.580 L130.080 201.018 L130.608 201.464 L131.136 201.919 L131.664 202.382 L132.192 202.852 L132.720 203.328 L133.248 203.811 L133.776 204.299 L134.304 204.792 L134.832 205.290 L135.360 205.791 L135.888 206.296 L136.416 206.804 L136.944 207.314 L137.472 207.825 L138.000 208.338 L138.528 208.851 L139.056 209.364 L139.584 209.876 L140.112 210.388 L140.640 210.897 L141.168 211.404 L141.696 211.908 L142.224 212.409 L142.752 212.906 L143.280 213.398 L143.808 213.886 L144.336 214.367 L144.864 214.842 L145.392 215.311 L145.920 215.772 L146.448 216.226 L146.976 216.671 L147.504 217.107 L148.032 217.534 L148.560 217.951 L149.088 218.358 L149.616 218.754 L150.144 219.138 L150.672 219.511 L151.200 219.872 L151.728 220.219 L152.256 220.554 L152.784 220.874 L153.312 221.181 L153.840 221.473 L154.368 221.750 L154.896 222.012 L155.424 222.258 L155.952 222.488 L156.480 222.702 L157.008 222.898 L157.536 223.078 L158.064 223.239 L158.592 223.383 L159.120 223.509 L159.648 223.616 L160.176 223.704 L160.704 223.773 L161.232 223.823 L161.760 223.853 L162.288 223.863 L162.816 223.853 L163.344 223.823 L163.872 223.772 L164.400 223.701 L164.928 223.608 L165.456 223.495 L165.984 223.360 L166.512 223.203 L167.040 223.026 L167.568 222.826 L168.096 222.605 L168.624 222.362 L169.152 222.098 L169.680 221.811 L170.208 221.502 L170.736 221.172 L171.264 220.819 L171.792 220.444 L172.320 220.048 L172.848 219.629 L173.376 219.189 L173.904 218.726 L174.432 218.242 L174.960 217.737 L175.488 217.209 L176.016 216.661 L176.544 216.091 L177.072 215.499 L177.600 214.887 L178.128 214.254 L178.656 213.600 L179.184 212.926 L179.712 212.232 L180.240 211.517 L180.768 210.783 L181.296 210.029 L181.824 209.256 L182.352 208.464 L182.880 207.653 L183.408 206.824 L183.936 205.977 L184.464 205.112 L184.992 204.230 L185.520 203.331 L186.048 202.415 L186.576 201.482 L187.104 200.534 L187.632 199.570 L188.160 198.591 L188.688 197.598 L189.216 196.590 L189.744 195.568 L190.272 194.533 L190.800 193.485 L191.328 192.424 L191.856 191.351 L192.384 190.267 L192.912 189.172 L193.440 188.066 L193.968 186.950 L194.496 185.825 L195.024 184.690 L195.552 183.547 L196.080 182.396 L196.608 181.237 L197.136 180.072 L197.664 178.900 L198.192 177.722 L198.720 176.539 L199.248 175.351 L199.776 174.159 L200.304 172.964 L200.832 171.765 L201.360 170.564 L201.888 169.361 L202.416 168.156 L202.944 166.951 L203.472 165.746 L204.000 164.541 L204.528 163.336 L205.056 162.134 L205.584 160.933 L206.112 159.736 L206.640 158.541 L207.168 157.350 L207.696 156.164 L208.224 154.982 L208.752 153.806 L209.280 152.636 L209.808 151.473 L210.336 150.317 L210.864 149.169 L211.392 148.029 L211.920 146.897 L212.448 145.775 L212.976 144.663 L213.504 143.562 L214.032 142.471 L214.560 141.392 L215.088 140.325 L215.616 139.270 L216.144 138.228 L216.672 137.199 L217.200 136.185 L217.728 135.185 L218.256 134.199 L218.784 133.229 L219.312 132.275 L219.840 131.337 L220.368 130.415 L220.896 129.511 L221.424 128.624 L221.952 127.755 L222.480 126.903 L223.008 126.071 L223.536 125.257 L224.064 124.463 L224.592 123.688 L225.120 122.933 L225.648 122.199 L226.176 121.485 L226.704 120.792 L227.232 120.119 L227.760 119.469 L228.288 118.840 L228.816 118.233 L229.344 117.648 L229.872 117.085 L230.400 116.545 L230.928 116.027 L231.456 115.533 L231.984 115.061 L232.512 114.613 L233.040 114.187 L233.568 113.786 L234.096 113.408 L234.624 113.053 L235.152 112.722 L235.680 112.415 L236.208 112.132 L236.736 111.872 L237.264 111.637 L237.792 111.425 L238.320 111.237 L238.848 111.073 L239.376 110.933 L239.904 110.816 L240.432 110.723 L240.960 110.653 L241.488 110.607 L242.016 110.585 L242.544 110.585 L243.072 110.609 L243.600 110.656 L244.128 110.725 L244.656 110.817 L245.184 110.931 L245.712 111.068 L246.240 111.226 L246.768 111.406 L247.296 111.608 L247.824 111.831 L248.352 112.074 L248.880 112.339 L249.408 112.624 L249.936 112.929 L250.464 113.253 L250.992 113.597 L251.520 113.960 L252.048 114.342 L252.576 114.742 L253.104 115.160 L253.632 115.595 L254.160 116.048 L254.688 116.517 L255.216 117.003 L255.744 117.505 L256.272 118.022 L256.800 118.554 L257.328 119.100 L257.856 119.661 L258.384 120.236 L258.912 120.823 L259.440 121.423 L259.968 122.035 L260.496 122.659 L261.024 123.294 L261.552 123.940 L262.080 124.596 L262.608 125.261 L263.136 125.936 L263.664 126.619 L264.192 127.309 L264.720 128.008 L265.248 128.713 L265.776 129.424 L266.304 130.142 L266.832 130.864 L267.360 131.591 L267.888 132.322 L268.416 133.057 L268.944 133.795 L269.472 134.534 L270.000 135.276 L270.528 136.019 L271.056 136.763 L271.584 137.507 L272.112 138.250 L272.640 138.992 L273.168 139.733 L273.696 140.471 L274.224 141.207 L274.752 141.939 L275.280 142.668 L275.808 143.392 L276.336 144.111 L276.864 144.825 L277.392 145.533 L277.920 146.234 L278.448 146.928 L278.976 147.614 L279.504 148.292 L280.032 148.961 L280.560 149.622 L281.088 150.272 L281.616 150.913 L282.144 151.542 L282.672 152.161 L283.200 152.768 L283.728 153.362 L284.256 153.945 L284.784 154.514 L285.312 155.070 L285.840 155.612 L286.368 156.139 L286.896 156.652 L287.424 157.150 L287.952 157.632 L288.480 158.099 L289.008 158.549 L289.536 158.983 L290.064 159.399 L290.592 159.799 L291.120 160.181 L291.648 160.544 L292.176 160.890 L292.704 161.217 L293.232 161.526 L293.760 161.815 L294.288 162.085 L294.816 162.336 L295.344 162.567 L295.872 162.777 L296.400 162.968 L296.928 163.138 L297.456 163.288 L297.984 163.418 L298.512 163.526 L299.040 163.614 L299.568 163.680 L300.096 163.725 L300.624 163.750 L301.152 163.752 L301.680 163.734 L302.208 163.694 L302.736 163.633 L303.264 163.550 L303.792 163.446 L304.320 163.320 L304.848 163.173 L305.376 163.005 L305.904 162.815 L306.432 162.605 L306.960 162.373 L307.488 162.120 L308.016 161.846 L308.544 161.551 L309.072 161.236 L309.600 160.900 L310.128 160.544 L310.656 160.168 L311.184 159.772 L311.712 159.356 L312.240 158.921 L312.768 158.466 L313.296 157.992 L313.824 157.500 L314.352 156.989 L314.880 156.460 L315.408 155.913 L315.936 155.349 L316.464 154.767 L316.992 154.169 L317.520 153.554 L318.048 152.922 L318.576 152.275 L319.104 151.613 L319.632 150.935 L320.160 150.243 L320.688 149.536 L321.216 148.816 L321.744 148.082 L322.272 147.336 L322.800 146.576 L323.328 145.805 L323.856 145.022 L324.384 144.229 L324.912 143.424 L325.440 142.610 L325.968 141.785 L326.496 140.952 L327.024 140.110 L327.552 139.260 L328.080 138.402 L328.608 137.538 L329.136 136.667 L329.664 135.789 L330.192 134.907 L330.720 134.019 L331.248 133.128 L331.776 132.232 L332.304 131.333 L332.832 130.432 L333.360 129.529 L333.888 128.624 L334.416 127.718 L334.944 126.811 L335.472 125.905 L336.000 125.000 L336.528 124.096 L337.056 123.194 L337.584 122.294 L338.112 121.398 L338.640 120.505 L339.168 119.616 L339.696 118.732 L340.224 117.853 L340.752 116.980 L341.280 116.114 L341.808 115.254 L342.336 114.402 L342.864 113.559 L343.392 112.723 L343.920 111.897 L344.448 111.081 L344.976 110.275 L345.504 109.480 L346.032 108.696 L346.560 107.923 L347.088 107.163 L347.616 106.416 L348.144 105.682 L348.672 104.962 L349.200 104.256 L349.728 103.565 L350.256 102.888 L350.784 102.228 L351.312 101.583 L351.840 100.955 L352.368 100.344 L352.896 99.750 L353.424 99.174 L353.952 98.616 L354.480 98.077 L355.008 97.556 L355.536 97.055 L356.064 96.573 L356.592 96.111 L357.120 95.669 L357.648 95.247 L358.176 94.847 L358.704 94.467 L359.232 94.109 L359.760 93.773 L360.288 93.459 L360.816 93.166 L361.344 92.896 L361.872 92.649 L362.400 92.424 L362.928 92.222 L363.456 92.044 L363.984 91.888 L364.512 91.756 L365.040 91.648 L365.568 91.563 L366.096 91.502 L366.624 91.465 L367.152 91.452 L367.680 91.462 L368.208 91.497 L368.736 91.556 L369.264 91.638 L369.792 91.745 L370.320 91.876 L370.848 92.031 L371.376 92.210 L371.904 92.412 L372.432 92.639 L372.960 92.889 L373.488 93.163 L374.016 93.460 L374.544 93.781 L375.072 94.125 L375.600 94.492 L376.128 94.882 L376.656 95.295 L377.184 95.730 L377.712 96.188 L378.240 96.667 L378.768 97.169 L379.296 97.692 L379.824 98.237 L380.352 98.803 L380.880 99.389 L381.408 99.996 L381.936 100.623 L382.464 101.270 L382.992 101.936 L383.520 102.622 L384.048 103.326 L384.576 104.049 L385.104 104.790 L385.632 105.548 L386.160 106.324 L386.688 107.117 L387.216 107.926 L387.744 108.751 L388.272 109.591 L388.800 110.447 L389.328 111.317 L389.856 112.202 L390.384 113.100 L390.912 114.011 L391.440 114.935 L391.968 115.872 L392.496 116.820 L393.024 117.779 L393.552 118.749 L394.080 119.729 L394.608 120.718 L395.136 121.717 L395.664 122.724 L396.192 123.739 L396.720 124.762 L397.248 125.792 L397.776 126.828 L398.304 127.870 L398.832 128.917 L399.360 129.968 L399.888 131.024 L400.416 132.083 L400.944 133.145 L401.472 134.210 L402.000 135.276 L402.528 136.344 L403.056 137.412 L403.584 138.480 L404.112 139.548 L404.640 140.615 L405.168 141.680 L405.696 142.743 L406.224 143.803 L406.752 144.860 L407.280 145.913 L407.808 146.962 L408.336 148.006 L408.864 149.044 L409.392 150.076 L409.920 151.101 L410.448 152.119 L410.976 153.129 L411.504 154.132 L412.032 155.125 L412.560 156.109 L413.088 157.084 L413.616 158.048 L414.144 159.002 L414.672 159.944 L415.200 160.874 L415.728 161.793 L416.256 162.698 L416.784 163.591 L417.312 164.470 L417.840 165.335 L418.368 166.186 L418.896 167.022 L419.424 167.843 L419.952 168.648 L420.480 169.437 L421.008 170.210 L421.536 170.966 L422.064 171.705 L422.592 172.427 L423.120 173.131 L423.648 173.816 L424.176 174.484 L424.704 175.133 L425.232 175.763 L425.760 176.374 L426.288 176.965 L426.816 177.537 L427.344 178.088 L427.872 178.620 L428.400 179.132 L428.928 179.623 L429.456 180.093 L429.984 180.542 L430.512 180.971 L431.040 181.378 L431.568 181.764 L432.096 182.129 L432.624 182.473 L433.152 182.795 L433.680 183.095 L434.208 183.374 L434.736 183.631 L435.264 183.867 L435.792 184.081 L436.320 184.273 L436.848 184.444 L437.376 184.593 L437.904 184.721 L438.432 184.827 L438.960 184.912 L439.488 184.976 L440.016 185.018 L440.544 185.040 L441.072 185.041 L441.600 185.021 L442.128 184.980 L442.656 184.919 L443.184 184.838 L443.712 184.737 L444.240 184.616 L444.768 184.476 L445.296 184.316 L445.824 184.138 L446.352 183.941 L446.880 183.725 L447.408 183.491 L447.936 183.239 L448.464 182.970 L448.992 182.684 L449.520 182.380 L450.048 182.061 L450.576 181.725 L451.104 181.373 L451.632 181.006 L452.160 180.624 L452.688 180.228 L453.216 179.817 L453.744 179.393 L454.272 178.956 L454.800 178.505 L455.328 178.043 L455.856 177.568 L456.384 177.082 L456.912 176.585 L457.440 176.078 L457.968 175.561 L458.496 175.034 L459.024 174.498 L459.552 173.954 L460.080 173.402 L460.608 172.843 L461.136 172.277 L461.664 171.704 L462.192 171.126 L462.720 170.542 L463.248 169.954 L463.776 169.361 L464.304 168.765 L464.832 168.166 L465.360 167.565 L465.888 166.962 L466.416 166.357 L466.944 165.751 L467.472 165.146 L468.000 164.541 L468.528 163.936 L469.056 163.333 L469.584 162.733 L470.112 162.135 L470.640 161.540 L471.168 160.949 L471.696 160.362 L472.224 159.780 L472.752 159.204 L473.280 158.633 L473.808 158.069 L474.336 157.513 L474.864 156.964 L475.392 156.423 L475.920 155.891 L476.448 155.368 L476.976 154.855 L477.504 154.352 L478.032 153.860 L478.560 153.380 L479.088 152.911 L479.616 152.455 L480.144 152.011 L480.672 151.581 L481.200 151.164 L481.728 150.762 L482.256 150.374 L482.784 150.002 L483.312 149.645 L483.840 149.304 L484.368 148.980 L484.896 148.672 L485.424 148.381 L485.952 148.109 L486.480 147.854 L487.008 147.617 L487.536 147.399 L488.064 147.201 L488.592 147.021 L489.120 146.862 L489.648 146.722 L490.176 146.603 L490.704 146.504 L491.232 146.426 L491.760 146.369 L492.288 146.334 L492.816 146.320 L493.344 146.328 L493.872 146.359 L494.400 146.411 L494.928 146.486 L495.456 146.583 L495.984 146.703 L496.512 146.846 L497.040 147.012 L497.568 147.201 L498.096 147.413 L498.624 147.649 L499.152 147.908 L499.680 148.190 L500.208 148.495 L500.736 148.825 L501.264 149.177 L501.792 149.553 L502.320 149.953 L502.848 150.376 L503.376 150.822 L503.904 151.292 L504.432 151.785 L504.960 152.301 L505.488 152.840 L506.016 153.402 L506.544 153.987 L507.072 154.595 L507.600 155.225 L508.128 155.877 L508.656 156.551 L509.184 157.248 L509.712 157.966 L510.240 158.706 L510.768 159.467 L511.296 160.248 L511.824 161.051 L512.352 161.874 L512.880 162.717 L513.408 163.580 L513.936 164.463 L514.464 165.365 L514.992 166.286 L515.520 167.225 L516.048 168.182 L516.576 169.157 L517.104 170.150 L517.632 171.160 L518.160 172.186 L518.688 173.228 L519.216 174.286 L519.744 175.360 L520.272 176.448 L520.800 177.551 L521.328 178.668 L521.856 179.798 L522.384 180.941 L522.912 182.097 L523.440 183.265 L523.968 184.444 L524.496 185.635 L525.024 186.836 L525.552 188.047 L526.080 189.267 L526.608 190.497 L527.136 191.734 L527.664 192.980 L528.192 194.233 L528.720 195.493 L529.248 196.759 L529.776 198.030 L530.304 199.307 L530.832 200.588 L531.360 201.873 L531.888 203.162 L532.416 204.453 L532.944 205.746 L533.472 207.041 L534.000 208.338 L534.528 209.635 L535.056 210.931 L535.584 212.227 L536.112 213.522 L536.640 214.815 L537.168 216.106 L537.696 217.394 L538.224 218.678 L538.752 219.958 L539.280 221.234 L539.808 222.504 L540.336 223.769 L540.864 225.027 L541.392 226.279 L541.920 227.523 L542.448 228.759 L542.976 229.987 L543.504 231.206 L544.032 232.415 L544.560 233.614 L545.088 234.803 L545.616 235.981 L546.144 237.147 L546.672 238.301 L547.200 239.443 L547.728 240.572 L548.256 241.687 L548.784 242.789 L549.312 243.876 L549.840 244.948 L550.368 246.006 L550.896 247.047 L551.424 248.073 L551.952 249.082 L552.480 250.075 L553.008 251.050 L553.536 252.008 L554.064 252.948 L554.592 253.870 L555.120 254.773 L555.648 255.657 L556.176 256.523 L556.704 257.368 L557.232 258.195 L557.760 259.001 L558.288 259.787 L558.816 260.552 L559.344 261.297 L559.872 262.020 L560.400 262.723 L560.928 263.404 L561.456 264.064 L561.984 264.702 L562.512 265.319 L563.040 265.913 L563.568 266.485 L564.096 267.036 L564.624 267.564 L565.152 268.069 L565.680 268.553 L566.208 269.014 L566.736 269.452 L567.264 269.868 L567.792 270.261 L568.320 270.632 L568.848 270.981 L569.376 271.307 L569.904 271.611 L570.432 271.893 L570.960 272.152 L571.488 272.389 L572.016 272.604 L572.544 272.798 L573.072 272.969 L573.600 273.119 L574.128 273.248 L574.656 273.355 L575.184 273.442 L575.712 273.507 L576.240 273.552 L576.768 273.577 L577.296 273.581 L577.824 273.565 L578.352 273.530 L578.880 273.476 L579.408 273.402 L579.936 273.310 L580.464 273.199 L580.992 273.071 L581.520 272.924 L582.048 272.761 L582.576 272.580 L583.104 272.382 L583.632 272.169 L584.160 271.939 L584.688 271.694 L585.216 271.434 L585.744 271.160 L586.272 270.871 L586.800 270.568 L587.328 270.253 L587.856 269.924 L588.384 269.583 L588.912 269.230 L589.440 268.866 L589.968 268.491 L590.496 268.106 L591.024 267.711 L591.552 267.306 L592.080 266.893 L592.608 266.471 L593.136 266.042 L593.664 265.605 L594.192 265.162 L594.720 264.712 L595.248 264.257 L595.776 263.797 L596.304 263.332 L596.832 262.864 L597.360 262.392 L597.888 261.917 L598.416 261.439 L598.944 260.961 L599.472 260.481 L600.000 260.000" fill="none" stroke="var(--ink)" stroke-width="2"/>
+            <line x1="40" x2="138.591" y1="193.837" y2="193.837" stroke="#ff5a5f" stroke-opacity=".5" stroke-dasharray="3 5"/>
+            <circle cx="114.890" cy="193.837" r="8" fill="none" stroke="#ff5a5f" stroke-width="2"/>
+            <text x="30" y="198.837" text-anchor="end" fill="#ff5a5f">1.47</text>
+            <line x1="40" x2="162.292" y1="223.863" y2="223.863" stroke="#ff5a5f" stroke-opacity=".5" stroke-dasharray="3 5"/>
+            <circle cx="162.292" cy="223.863" r="8" fill="none" stroke="#ff5a5f" stroke-width="2"/>
+            <text x="30" y="228.863" text-anchor="end" fill="#ff5a5f">0.80</text>
+            <path d="M138.591 193.837 L138.591 223.863 M134.591 217.863 L138.591 223.863 L142.591 217.863" fill="none" stroke="#ff5a5f" stroke-width="2"/>
+          </svg>
+        </figure>
+        <p>Compare this uneven rising line. Every successive point is higher than the previous one. Its steepness changes, but its height never reverses direction.</p>
+        <figure>
+          <svg viewBox="0 0 640 310" role="img" aria-label="An uneven line through five strictly increasing heights. With the same fixed vertical axis, all four sections rise; none falls.">
+            <line x1="40" x2="40" y1="40" y2="260" class="reference-axis"/><line x1="40" x2="616" y1="260" y2="260" class="reference-axis"/>
+            <text x="40" y="24" class="reference-label">Height</text><text x="616" y="288" class="reference-label" text-anchor="end">Time</text>
+            <polyline points="72,260.000 204,187.800 336,180.200 468,111.800 600,70.000" fill="none" stroke="var(--ink)" stroke-width="2"/>
+            <circle cx="72" cy="260.000" r="4" fill="var(--ink)"/>
+            <circle cx="204" cy="187.800" r="4" fill="var(--ink)"/>
+            <circle cx="336" cy="180.200" r="4" fill="var(--ink)"/>
+            <circle cx="468" cy="111.800" r="4" fill="var(--ink)"/>
+            <circle cx="600" cy="70.000" r="4" fill="var(--ink)"/>
+          </svg>
+        </figure>
+        <p>Now draw a rising reference through the same interval. The line’s original height still keeps rising, but its displacement relative to this reference varies back and forth. The lower graph shows that difference.</p>
+        <figure>
+          <svg viewBox="0 0 640 480" role="img" aria-label="The same rising line with a dashed orange rising reference. Vertical differences between them are positive, negative, then positive. A separate enlarged graph below shows these differences oscillating around zero while the original height keeps increasing.">
+            <line x1="40" x2="40" y1="40" y2="260" class="reference-axis"/><line x1="40" x2="616" y1="260" y2="260" class="reference-axis"/>
+            <text x="40" y="24" class="reference-label">Height</text><text x="616" y="288" class="reference-label" text-anchor="end">Time</text>
+            <line x1="72" x2="600" y1="260" y2="70" stroke="#e8a33d" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <line x1="204" x2="204" y1="212.500" y2="187.800" stroke="#7fcf9a" stroke-width="3"/>
+            <circle cx="204" cy="212.500" r="3" fill="#e8a33d"/>
+            <line x1="336" x2="336" y1="165.000" y2="180.200" stroke="#ff5a5f" stroke-width="3"/>
+            <circle cx="336" cy="165.000" r="3" fill="#e8a33d"/>
+            <line x1="468" x2="468" y1="117.500" y2="111.800" stroke="#7fcf9a" stroke-width="3"/>
+            <circle cx="468" cy="117.500" r="3" fill="#e8a33d"/>
+            <polyline points="72,260.000 204,187.800 336,180.200 468,111.800 600,70.000" fill="none" stroke="var(--ink)" stroke-width="2"/>
+            <circle cx="72" cy="260.000" r="4" fill="var(--ink)"/>
+            <circle cx="204" cy="187.800" r="4" fill="var(--ink)"/>
+            <circle cx="336" cy="180.200" r="4" fill="var(--ink)"/>
+            <circle cx="468" cy="111.800" r="4" fill="var(--ink)"/>
+            <circle cx="600" cy="70.000" r="4" fill="var(--ink)"/>
+            <text x="40" y="331" class="reference-label">Difference from the rising reference · enlarged</text>
+            <line x1="40" x2="40" y1="348" y2="454" class="reference-axis"/><line x1="40" x2="616" y1="400" y2="400" class="reference-axis"/><text x="30" y="405" text-anchor="end" fill="var(--dim)">0</text>
+            <line x1="72.000" x2="204.000" y1="400.000" y2="361.000" stroke="#7fcf9a" stroke-width="2"/>
+            <line x1="204.000" x2="285.714" y1="361.000" y2="400.000" stroke="#7fcf9a" stroke-width="2"/>
+            <line x1="285.714" x2="336.000" y1="400.000" y2="424.000" stroke="#ff5a5f" stroke-width="2"/>
+            <line x1="336.000" x2="432.000" y1="424.000" y2="400.000" stroke="#ff5a5f" stroke-width="2"/>
+            <line x1="432.000" x2="468.000" y1="400.000" y2="391.000" stroke="#7fcf9a" stroke-width="2"/>
+            <line x1="468.000" x2="600.000" y1="391.000" y2="400.000" stroke="#7fcf9a" stroke-width="2"/>
+            <circle cx="72" cy="400.000" r="4" fill="var(--ink)"/><text x="72" y="424.000" text-anchor="middle" fill="var(--ink)">0</text>
+            <circle cx="204" cy="361.000" r="4" fill="#7fcf9a"/><text x="204" y="347.000" text-anchor="middle" fill="#7fcf9a">+0.13</text>
+            <circle cx="336" cy="424.000" r="4" fill="#ff5a5f"/><text x="336" y="448.000" text-anchor="middle" fill="#ff5a5f">−0.08</text>
+            <circle cx="468" cy="391.000" r="4" fill="#7fcf9a"/><text x="468" y="377.000" text-anchor="middle" fill="#7fcf9a">+0.03</text>
+            <circle cx="600" cy="400.000" r="4" fill="var(--ink)"/><text x="600" y="424.000" text-anchor="middle" fill="var(--ink)">0</text>
+          </svg>
+        </figure>
+        <p>These are different quantities: the original height, and the difference between that height and the rising reference.</p>
+        <p>This reference changes over time. Subtracting it can reveal oscillations that are not reversals in the original height. Choosing a different fixed zero cannot do that. Tilting your head changes which direction looks “up”; the original height is still measured along the graph’s vertical axis.</p>
+      </div>
+
+      <div class="sum-prediction-widget">
+        <p class="prediction-instruction">Consider the two contributions, then reveal their sum.</p>
+        <div class="prediction-key"><span>Slow contribution · dotted orange</span><span>Sum · white</span></div>
+        <svg viewBox="0 0 640 435" role="group" aria-label="A point-by-point sum of a rising slow wave and a small fast wave. The dotted orange line is the slow contribution, the lower plot shows the fast contribution on an enlarged vertical scale, and the white sum is revealed step by step.">
+          <line x1="24" x2="616" y1="220" y2="220" stroke="var(--ink)" stroke-opacity=".3"/>
+          <path d="M40.000 220.000 L40.700 219.717 L41.400 219.435 L42.100 219.152 L42.800 218.869 L43.500 218.586 L44.200 218.304 L44.900 218.021 L45.600 217.738 L46.300 217.455 L47.000 217.173 L47.700 216.890 L48.400 216.607 L49.100 216.325 L49.800 216.042 L50.500 215.759 L51.200 215.477 L51.900 215.194 L52.600 214.911 L53.300 214.629 L54.000 214.346 L54.700 214.063 L55.400 213.781 L56.100 213.498 L56.800 213.216 L57.500 212.933 L58.200 212.651 L58.900 212.368 L59.600 212.086 L60.300 211.803 L61.000 211.521 L61.700 211.238 L62.400 210.956 L63.100 210.674 L63.800 210.391 L64.500 210.109 L65.200 209.827 L65.900 209.544 L66.600 209.262 L67.300 208.980 L68.000 208.698 L68.700 208.416 L69.400 208.133 L70.100 207.851 L70.800 207.569 L71.500 207.287 L72.200 207.005 L72.900 206.723 L73.600 206.441 L74.300 206.159 L75.000 205.877 L75.700 205.596 L76.400 205.314 L77.100 205.032 L77.800 204.750 L78.500 204.468 L79.200 204.187 L79.900 203.905 L80.600 203.624 L81.300 203.342 L82.000 203.061 L82.700 202.779 L83.400 202.498 L84.100 202.216 L84.800 201.935 L85.500 201.654 L86.200 201.372 L86.900 201.091 L87.600 200.810 L88.300 200.529 L89.000 200.248 L89.700 199.967 L90.400 199.686 L91.100 199.405 L91.800 199.124 L92.500 198.843 L93.200 198.563 L93.900 198.282 L94.600 198.001 L95.300 197.721 L96.000 197.440 L96.700 197.160 L97.400 196.879 L98.100 196.599 L98.800 196.318 L99.500 196.038 L100.200 195.758 L100.900 195.478 L101.600 195.198 L102.300 194.918 L103.000 194.638 L103.700 194.358 L104.400 194.078 L105.100 193.798 L105.800 193.519 L106.500 193.239 L107.200 192.959 L107.900 192.680 L108.600 192.400 L109.300 192.121 L110.000 191.842 L110.700 191.563 L111.400 191.283 L112.100 191.004 L112.800 190.725 L113.500 190.446 L114.200 190.167 L114.900 189.889 L115.600 189.610 L116.300 189.331 L117.000 189.053 L117.700 188.774 L118.400 188.496 L119.100 188.218 L119.800 187.939 L120.500 187.661 L121.200 187.383 L121.900 187.105 L122.600 186.827 L123.300 186.549 L124.000 186.271 L124.700 185.994 L125.400 185.716 L126.100 185.439 L126.800 185.161 L127.500 184.884 L128.200 184.606 L128.900 184.329 L129.600 184.052 L130.300 183.775 L131.000 183.498 L131.700 183.221 L132.400 182.945 L133.100 182.668 L133.800 182.392 L134.500 182.115 L135.200 181.839 L135.900 181.562 L136.600 181.286 L137.300 181.010 L138.000 180.734 L138.700 180.458 L139.400 180.183 L140.100 179.907 L140.800 179.631 L141.500 179.356 L142.200 179.080 L142.900 178.805 L143.600 178.530 L144.300 178.255 L145.000 177.980 L145.700 177.705 L146.400 177.430 L147.100 177.156 L147.800 176.881 L148.500 176.606 L149.200 176.332 L149.900 176.058 L150.600 175.784 L151.300 175.510 L152.000 175.236 L152.700 174.962 L153.400 174.688 L154.100 174.415 L154.800 174.141 L155.500 173.868 L156.200 173.595 L156.900 173.322 L157.600 173.049 L158.300 172.776 L159.000 172.503 L159.700 172.230 L160.400 171.958 L161.100 171.685 L161.800 171.413 L162.500 171.141 L163.200 170.869 L163.900 170.597 L164.600 170.325 L165.300 170.053 L166.000 169.782 L166.700 169.510 L167.400 169.239 L168.100 168.968 L168.800 168.697 L169.500 168.426 L170.200 168.155 L170.900 167.884 L171.600 167.613 L172.300 167.343 L173.000 167.073 L173.700 166.803 L174.400 166.533 L175.100 166.263 L175.800 165.993 L176.500 165.723 L177.200 165.454 L177.900 165.184 L178.600 164.915 L179.300 164.646 L180.000 164.377 L180.700 164.108 L181.400 163.839 L182.100 163.571 L182.800 163.302 L183.500 163.034 L184.200 162.766 L184.900 162.498 L185.600 162.230 L186.300 161.962 L187.000 161.695 L187.700 161.427 L188.400 161.160 L189.100 160.893 L189.800 160.626 L190.500 160.359 L191.200 160.092 L191.900 159.826 L192.600 159.560 L193.300 159.293 L194.000 159.027 L194.700 158.761 L195.400 158.495 L196.100 158.230 L196.800 157.964 L197.500 157.699 L198.200 157.434 L198.900 157.169 L199.600 156.904 L200.300 156.639 L201.000 156.375 L201.700 156.110 L202.400 155.846 L203.100 155.582 L203.800 155.318 L204.500 155.054 L205.200 154.790 L205.900 154.527 L206.600 154.264 L207.300 154.001 L208.000 153.738 L208.700 153.475 L209.400 153.212 L210.100 152.950 L210.800 152.687 L211.500 152.425 L212.200 152.163 L212.900 151.901 L213.600 151.640 L214.300 151.378 L215.000 151.117 L215.700 150.856 L216.400 150.595 L217.100 150.334 L217.800 150.073 L218.500 149.813 L219.200 149.553 L219.900 149.293 L220.600 149.033 L221.300 148.773 L222.000 148.513 L222.700 148.254 L223.400 147.995 L224.100 147.736 L224.800 147.477 L225.500 147.218 L226.200 146.960 L226.900 146.701 L227.600 146.443 L228.300 146.185 L229.000 145.927 L229.700 145.670 L230.400 145.412 L231.100 145.155 L231.800 144.898 L232.500 144.641 L233.200 144.385 L233.900 144.128 L234.600 143.872 L235.300 143.616 L236.000 143.360 L236.700 143.104 L237.400 142.848 L238.100 142.593 L238.800 142.338 L239.500 142.083 L240.200 141.828 L240.900 141.574 L241.600 141.319 L242.300 141.065 L243.000 140.811 L243.700 140.557 L244.400 140.304 L245.100 140.050 L245.800 139.797 L246.500 139.544 L247.200 139.291 L247.900 139.038 L248.600 138.786 L249.300 138.534 L250.000 138.282 L250.700 138.030 L251.400 137.778 L252.100 137.527 L252.800 137.276 L253.500 137.025 L254.200 136.774 L254.900 136.523 L255.600 136.273 L256.300 136.023 L257.000 135.773 L257.700 135.523 L258.400 135.273 L259.100 135.024 L259.800 134.775 L260.500 134.526 L261.200 134.277 L261.900 134.029 L262.600 133.780 L263.300 133.532 L264.000 133.284 L264.700 133.037 L265.400 132.789 L266.100 132.542 L266.800 132.295 L267.500 132.048 L268.200 131.802 L268.900 131.555 L269.600 131.309 L270.300 131.063 L271.000 130.817 L271.700 130.572 L272.400 130.327 L273.100 130.082 L273.800 129.837 L274.500 129.592 L275.200 129.348 L275.900 129.104 L276.600 128.860 L277.300 128.616 L278.000 128.373 L278.700 128.129 L279.400 127.886 L280.100 127.643 L280.800 127.401 L281.500 127.159 L282.200 126.916 L282.900 126.675 L283.600 126.433 L284.300 126.191 L285.000 125.950 L285.700 125.709 L286.400 125.469 L287.100 125.228 L287.800 124.988 L288.500 124.748 L289.200 124.508 L289.900 124.268 L290.600 124.029 L291.300 123.790 L292.000 123.551 L292.700 123.313 L293.400 123.074 L294.100 122.836 L294.800 122.598 L295.500 122.361 L296.200 122.123 L296.900 121.886 L297.600 121.649 L298.300 121.412 L299.000 121.176 L299.700 120.940 L300.400 120.704 L301.100 120.468 L301.800 120.233 L302.500 119.997 L303.200 119.762 L303.900 119.528 L304.600 119.293 L305.300 119.059 L306.000 118.825 L306.700 118.591 L307.400 118.358 L308.100 118.125 L308.800 117.892 L309.500 117.659 L310.200 117.426 L310.900 117.194 L311.600 116.962 L312.300 116.731 L313.000 116.499 L313.700 116.268 L314.400 116.037 L315.100 115.806 L315.800 115.576 L316.500 115.346 L317.200 115.116 L317.900 114.886 L318.600 114.657 L319.300 114.428 L320.000 114.199 L320.700 113.970 L321.400 113.742 L322.100 113.514 L322.800 113.286 L323.500 113.058 L324.200 112.831 L324.900 112.604 L325.600 112.377 L326.300 112.151 L327.000 111.924 L327.700 111.698 L328.400 111.473 L329.100 111.247 L329.800 111.022 L330.500 110.797 L331.200 110.573 L331.900 110.348 L332.600 110.124 L333.300 109.900 L334.000 109.677 L334.700 109.453 L335.400 109.230 L336.100 109.008 L336.800 108.785 L337.500 108.563 L338.200 108.341 L338.900 108.120 L339.600 107.898 L340.300 107.677 L341.000 107.456 L341.700 107.236 L342.400 107.016 L343.100 106.796 L343.800 106.576 L344.500 106.356 L345.200 106.137 L345.900 105.919 L346.600 105.700 L347.300 105.482 L348.000 105.264 L348.700 105.046 L349.400 104.829 L350.100 104.611 L350.800 104.395 L351.500 104.178 L352.200 103.962 L352.900 103.746 L353.600 103.530 L354.300 103.314 L355.000 103.099 L355.700 102.884 L356.400 102.670 L357.100 102.456 L357.800 102.242 L358.500 102.028 L359.200 101.815 L359.900 101.601 L360.600 101.389 L361.300 101.176 L362.000 100.964 L362.700 100.752 L363.400 100.540 L364.100 100.329 L364.800 100.118 L365.500 99.907 L366.200 99.697 L366.900 99.486 L367.600 99.277 L368.300 99.067 L369.000 98.858 L369.700 98.649 L370.400 98.440 L371.100 98.232 L371.800 98.024 L372.500 97.816 L373.200 97.608 L373.900 97.401 L374.600 97.194 L375.300 96.988 L376.000 96.782 L376.700 96.576 L377.400 96.370 L378.100 96.165 L378.800 95.960 L379.500 95.755 L380.200 95.550 L380.900 95.346 L381.600 95.142 L382.300 94.939 L383.000 94.736 L383.700 94.533 L384.400 94.330 L385.100 94.128 L385.800 93.926 L386.500 93.724 L387.200 93.523 L387.900 93.322 L388.600 93.121 L389.300 92.921 L390.000 92.721 L390.700 92.521 L391.400 92.322 L392.100 92.122 L392.800 91.924 L393.500 91.725 L394.200 91.527 L394.900 91.329 L395.600 91.131 L396.300 90.934 L397.000 90.737 L397.700 90.541 L398.400 90.344 L399.100 90.148 L399.800 89.953 L400.500 89.757 L401.200 89.562 L401.900 89.368 L402.600 89.173 L403.300 88.979 L404.000 88.786 L404.700 88.592 L405.400 88.399 L406.100 88.206 L406.800 88.014 L407.500 87.822 L408.200 87.630 L408.900 87.439 L409.600 87.248 L410.300 87.057 L411.000 86.866 L411.700 86.676 L412.400 86.486 L413.100 86.297 L413.800 86.108 L414.500 85.919 L415.200 85.731 L415.900 85.542 L416.600 85.355 L417.300 85.167 L418.000 84.980 L418.700 84.793 L419.400 84.607 L420.100 84.421 L420.800 84.235 L421.500 84.049 L422.200 83.864 L422.900 83.679 L423.600 83.495 L424.300 83.311 L425.000 83.127 L425.700 82.943 L426.400 82.760 L427.100 82.578 L427.800 82.395 L428.500 82.213 L429.200 82.031 L429.900 81.850 L430.600 81.669 L431.300 81.488 L432.000 81.308 L432.700 81.128 L433.400 80.948 L434.100 80.768 L434.800 80.589 L435.500 80.411 L436.200 80.232 L436.900 80.054 L437.600 79.877 L438.300 79.699 L439.000 79.523 L439.700 79.346 L440.400 79.170 L441.100 78.994 L441.800 78.818 L442.500 78.643 L443.200 78.468 L443.900 78.294 L444.600 78.119 L445.300 77.946 L446.000 77.772 L446.700 77.599 L447.400 77.426 L448.100 77.254 L448.800 77.082 L449.500 76.910 L450.200 76.739 L450.900 76.568 L451.600 76.397 L452.300 76.227 L453.000 76.057 L453.700 75.887 L454.400 75.718 L455.100 75.549 L455.800 75.381 L456.500 75.212 L457.200 75.045 L457.900 74.877 L458.600 74.710 L459.300 74.543 L460.000 74.377 L460.700 74.211 L461.400 74.045 L462.100 73.880 L462.800 73.715 L463.500 73.550 L464.200 73.386 L464.900 73.222 L465.600 73.059 L466.300 72.896 L467.000 72.733 L467.700 72.571 L468.400 72.409 L469.100 72.247 L469.800 72.086 L470.500 71.925 L471.200 71.764 L471.900 71.604 L472.600 71.444 L473.300 71.285 L474.000 71.125 L474.700 70.967 L475.400 70.808 L476.100 70.650 L476.800 70.493 L477.500 70.335 L478.200 70.179 L478.900 70.022 L479.600 69.866 L480.300 69.710 L481.000 69.555 L481.700 69.400 L482.400 69.245 L483.100 69.091 L483.800 68.937 L484.500 68.783 L485.200 68.630 L485.900 68.477 L486.600 68.325 L487.300 68.173 L488.000 68.021 L488.700 67.870 L489.400 67.719 L490.100 67.568 L490.800 67.418 L491.500 67.268 L492.200 67.119 L492.900 66.970 L493.600 66.821 L494.300 66.673 L495.000 66.525 L495.700 66.377 L496.400 66.230 L497.100 66.083 L497.800 65.937 L498.500 65.791 L499.200 65.645 L499.900 65.500 L500.600 65.355 L501.300 65.211 L502.000 65.066 L502.700 64.923 L503.400 64.779 L504.100 64.636 L504.800 64.494 L505.500 64.352 L506.200 64.210 L506.900 64.068 L507.600 63.927 L508.300 63.787 L509.000 63.646 L509.700 63.506 L510.400 63.367 L511.100 63.228 L511.800 63.089 L512.500 62.951 L513.200 62.813 L513.900 62.675 L514.600 62.538 L515.300 62.401 L516.000 62.265 L516.700 62.129 L517.400 61.993 L518.100 61.858 L518.800 61.723 L519.500 61.589 L520.200 61.455 L520.900 61.321 L521.600 61.188 L522.300 61.055 L523.000 60.922 L523.700 60.790 L524.400 60.658 L525.100 60.527 L525.800 60.396 L526.500 60.266 L527.200 60.135 L527.900 60.006 L528.600 59.876 L529.300 59.747 L530.000 59.619 L530.700 59.491 L531.400 59.363 L532.100 59.236 L532.800 59.109 L533.500 58.982 L534.200 58.856 L534.900 58.730 L535.600 58.605 L536.300 58.480 L537.000 58.355 L537.700 58.231 L538.400 58.107 L539.100 57.984 L539.800 57.861 L540.500 57.738 L541.200 57.616 L541.900 57.494 L542.600 57.373 L543.300 57.252 L544.000 57.131 L544.700 57.011 L545.400 56.891 L546.100 56.772 L546.800 56.653 L547.500 56.534 L548.200 56.416 L548.900 56.298 L549.600 56.181 L550.300 56.064 L551.000 55.947 L551.700 55.831 L552.400 55.716 L553.100 55.600 L553.800 55.485 L554.500 55.371 L555.200 55.257 L555.900 55.143 L556.600 55.030 L557.300 54.917 L558.000 54.804 L558.700 54.692 L559.400 54.580 L560.100 54.469 L560.800 54.358 L561.500 54.248 L562.200 54.138 L562.900 54.028 L563.600 53.919 L564.300 53.810 L565.000 53.702 L565.700 53.594 L566.400 53.486 L567.100 53.379 L567.800 53.272 L568.500 53.166 L569.200 53.060 L569.900 52.954 L570.600 52.849 L571.300 52.745 L572.000 52.640 L572.700 52.536 L573.400 52.433 L574.100 52.330 L574.800 52.227 L575.500 52.125 L576.200 52.023 L576.900 51.922 L577.600 51.821 L578.300 51.720 L579.000 51.620 L579.700 51.520 L580.400 51.421 L581.100 51.322 L581.800 51.224 L582.500 51.126 L583.200 51.028 L583.900 50.931 L584.600 50.834 L585.300 50.737 L586.000 50.641 L586.700 50.546 L587.400 50.451 L588.100 50.356 L588.800 50.262 L589.500 50.168 L590.200 50.074 L590.900 49.981 L591.600 49.889 L592.300 49.796 L593.000 49.705 L593.700 49.613 L594.400 49.522 L595.100 49.432 L595.800 49.342 L596.500 49.252 L597.200 49.163 L597.900 49.074 L598.600 48.985 L599.300 48.897 L600.000 48.810" fill="none" stroke="#e8a33d" stroke-width="1.7" stroke-dasharray="3 5"/>
+          <path class="prediction-sum-curve" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+          <text x="24" y="282" class="prediction-fast-heading">Fast contribution · enlarged vertical scale</text>
+          <line x1="24" x2="616" y1="350" y2="350" stroke="var(--ink)" stroke-opacity=".3"/>
+          <path d="M40.000 350.000 L40.700 349.548 L41.400 349.095 L42.100 348.643 L42.800 348.191 L43.500 347.740 L44.200 347.288 L44.900 346.837 L45.600 346.387 L46.300 345.937 L47.000 345.488 L47.700 345.040 L48.400 344.592 L49.100 344.145 L49.800 343.699 L50.500 343.254 L51.200 342.810 L51.900 342.368 L52.600 341.926 L53.300 341.486 L54.000 341.047 L54.700 340.610 L55.400 340.174 L56.100 339.739 L56.800 339.307 L57.500 338.875 L58.200 338.446 L58.900 338.018 L59.600 337.593 L60.300 337.169 L61.000 336.748 L61.700 336.328 L62.400 335.911 L63.100 335.495 L63.800 335.082 L64.500 334.672 L65.200 334.264 L65.900 333.858 L66.600 333.455 L67.300 333.055 L68.000 332.657 L68.700 332.262 L69.400 331.870 L70.100 331.480 L70.800 331.094 L71.500 330.710 L72.200 330.330 L72.900 329.952 L73.600 329.578 L74.300 329.207 L75.000 328.840 L75.700 328.475 L76.400 328.115 L77.100 327.757 L77.800 327.403 L78.500 327.053 L79.200 326.706 L79.900 326.363 L80.600 326.024 L81.300 325.688 L82.000 325.356 L82.700 325.028 L83.400 324.705 L84.100 324.385 L84.800 324.069 L85.500 323.757 L86.200 323.450 L86.900 323.146 L87.600 322.847 L88.300 322.552 L89.000 322.262 L89.700 321.975 L90.400 321.694 L91.100 321.416 L91.800 321.144 L92.500 320.875 L93.200 320.612 L93.900 320.353 L94.600 320.099 L95.300 319.849 L96.000 319.604 L96.700 319.364 L97.400 319.129 L98.100 318.899 L98.800 318.673 L99.500 318.453 L100.200 318.238 L100.900 318.027 L101.600 317.822 L102.300 317.621 L103.000 317.426 L103.700 317.236 L104.400 317.051 L105.100 316.872 L105.800 316.697 L106.500 316.528 L107.200 316.364 L107.900 316.206 L108.600 316.052 L109.300 315.904 L110.000 315.762 L110.700 315.625 L111.400 315.493 L112.100 315.367 L112.800 315.246 L113.500 315.131 L114.200 315.021 L114.900 314.917 L115.600 314.818 L116.300 314.725 L117.000 314.638 L117.700 314.556 L118.400 314.479 L119.100 314.409 L119.800 314.343 L120.500 314.284 L121.200 314.230 L121.900 314.182 L122.600 314.139 L123.300 314.102 L124.000 314.071 L124.700 314.045 L125.400 314.026 L126.100 314.011 L126.800 314.003 L127.500 314.000 L128.200 314.003 L128.900 314.011 L129.600 314.026 L130.300 314.045 L131.000 314.071 L131.700 314.102 L132.400 314.139 L133.100 314.182 L133.800 314.230 L134.500 314.284 L135.200 314.343 L135.900 314.409 L136.600 314.479 L137.300 314.556 L138.000 314.638 L138.700 314.725 L139.400 314.818 L140.100 314.917 L140.800 315.021 L141.500 315.131 L142.200 315.246 L142.900 315.367 L143.600 315.493 L144.300 315.625 L145.000 315.762 L145.700 315.904 L146.400 316.052 L147.100 316.206 L147.800 316.364 L148.500 316.528 L149.200 316.697 L149.900 316.872 L150.600 317.051 L151.300 317.236 L152.000 317.426 L152.700 317.621 L153.400 317.822 L154.100 318.027 L154.800 318.238 L155.500 318.453 L156.200 318.673 L156.900 318.899 L157.600 319.129 L158.300 319.364 L159.000 319.604 L159.700 319.849 L160.400 320.099 L161.100 320.353 L161.800 320.612 L162.500 320.875 L163.200 321.144 L163.900 321.416 L164.600 321.694 L165.300 321.975 L166.000 322.262 L166.700 322.552 L167.400 322.847 L168.100 323.146 L168.800 323.450 L169.500 323.757 L170.200 324.069 L170.900 324.385 L171.600 324.705 L172.300 325.028 L173.000 325.356 L173.700 325.688 L174.400 326.024 L175.100 326.363 L175.800 326.706 L176.500 327.053 L177.200 327.403 L177.900 327.757 L178.600 328.115 L179.300 328.475 L180.000 328.840 L180.700 329.207 L181.400 329.578 L182.100 329.952 L182.800 330.330 L183.500 330.710 L184.200 331.094 L184.900 331.480 L185.600 331.870 L186.300 332.262 L187.000 332.657 L187.700 333.055 L188.400 333.455 L189.100 333.858 L189.800 334.264 L190.500 334.672 L191.200 335.082 L191.900 335.495 L192.600 335.911 L193.300 336.328 L194.000 336.748 L194.700 337.169 L195.400 337.593 L196.100 338.018 L196.800 338.446 L197.500 338.875 L198.200 339.307 L198.900 339.739 L199.600 340.174 L200.300 340.610 L201.000 341.047 L201.700 341.486 L202.400 341.926 L203.100 342.368 L203.800 342.810 L204.500 343.254 L205.200 343.699 L205.900 344.145 L206.600 344.592 L207.300 345.040 L208.000 345.488 L208.700 345.937 L209.400 346.387 L210.100 346.837 L210.800 347.288 L211.500 347.740 L212.200 348.191 L212.900 348.643 L213.600 349.095 L214.300 349.548 L215.000 350.000 L215.700 350.452 L216.400 350.905 L217.100 351.357 L217.800 351.809 L218.500 352.260 L219.200 352.712 L219.900 353.163 L220.600 353.613 L221.300 354.063 L222.000 354.512 L222.700 354.960 L223.400 355.408 L224.100 355.855 L224.800 356.301 L225.500 356.746 L226.200 357.190 L226.900 357.632 L227.600 358.074 L228.300 358.514 L229.000 358.953 L229.700 359.390 L230.400 359.826 L231.100 360.261 L231.800 360.693 L232.500 361.125 L233.200 361.554 L233.900 361.982 L234.600 362.407 L235.300 362.831 L236.000 363.252 L236.700 363.672 L237.400 364.089 L238.100 364.505 L238.800 364.918 L239.500 365.328 L240.200 365.736 L240.900 366.142 L241.600 366.545 L242.300 366.945 L243.000 367.343 L243.700 367.738 L244.400 368.130 L245.100 368.520 L245.800 368.906 L246.500 369.290 L247.200 369.670 L247.900 370.048 L248.600 370.422 L249.300 370.793 L250.000 371.160 L250.700 371.525 L251.400 371.885 L252.100 372.243 L252.800 372.597 L253.500 372.947 L254.200 373.294 L254.900 373.637 L255.600 373.976 L256.300 374.312 L257.000 374.644 L257.700 374.972 L258.400 375.295 L259.100 375.615 L259.800 375.931 L260.500 376.243 L261.200 376.550 L261.900 376.854 L262.600 377.153 L263.300 377.448 L264.000 377.738 L264.700 378.025 L265.400 378.306 L266.100 378.584 L266.800 378.856 L267.500 379.125 L268.200 379.388 L268.900 379.647 L269.600 379.901 L270.300 380.151 L271.000 380.396 L271.700 380.636 L272.400 380.871 L273.100 381.101 L273.800 381.327 L274.500 381.547 L275.200 381.762 L275.900 381.973 L276.600 382.178 L277.300 382.379 L278.000 382.574 L278.700 382.764 L279.400 382.949 L280.100 383.128 L280.800 383.303 L281.500 383.472 L282.200 383.636 L282.900 383.794 L283.600 383.948 L284.300 384.096 L285.000 384.238 L285.700 384.375 L286.400 384.507 L287.100 384.633 L287.800 384.754 L288.500 384.869 L289.200 384.979 L289.900 385.083 L290.600 385.182 L291.300 385.275 L292.000 385.362 L292.700 385.444 L293.400 385.521 L294.100 385.591 L294.800 385.657 L295.500 385.716 L296.200 385.770 L296.900 385.818 L297.600 385.861 L298.300 385.898 L299.000 385.929 L299.700 385.955 L300.400 385.974 L301.100 385.989 L301.800 385.997 L302.500 386.000 L303.200 385.997 L303.900 385.989 L304.600 385.974 L305.300 385.955 L306.000 385.929 L306.700 385.898 L307.400 385.861 L308.100 385.818 L308.800 385.770 L309.500 385.716 L310.200 385.657 L310.900 385.591 L311.600 385.521 L312.300 385.444 L313.000 385.362 L313.700 385.275 L314.400 385.182 L315.100 385.083 L315.800 384.979 L316.500 384.869 L317.200 384.754 L317.900 384.633 L318.600 384.507 L319.300 384.375 L320.000 384.238 L320.700 384.096 L321.400 383.948 L322.100 383.794 L322.800 383.636 L323.500 383.472 L324.200 383.303 L324.900 383.128 L325.600 382.949 L326.300 382.764 L327.000 382.574 L327.700 382.379 L328.400 382.178 L329.100 381.973 L329.800 381.762 L330.500 381.547 L331.200 381.327 L331.900 381.101 L332.600 380.871 L333.300 380.636 L334.000 380.396 L334.700 380.151 L335.400 379.901 L336.100 379.647 L336.800 379.388 L337.500 379.125 L338.200 378.856 L338.900 378.584 L339.600 378.306 L340.300 378.025 L341.000 377.738 L341.700 377.448 L342.400 377.153 L343.100 376.854 L343.800 376.550 L344.500 376.243 L345.200 375.931 L345.900 375.615 L346.600 375.295 L347.300 374.972 L348.000 374.644 L348.700 374.312 L349.400 373.976 L350.100 373.637 L350.800 373.294 L351.500 372.947 L352.200 372.597 L352.900 372.243 L353.600 371.885 L354.300 371.525 L355.000 371.160 L355.700 370.793 L356.400 370.422 L357.100 370.048 L357.800 369.670 L358.500 369.290 L359.200 368.906 L359.900 368.520 L360.600 368.130 L361.300 367.738 L362.000 367.343 L362.700 366.945 L363.400 366.545 L364.100 366.142 L364.800 365.736 L365.500 365.328 L366.200 364.918 L366.900 364.505 L367.600 364.089 L368.300 363.672 L369.000 363.252 L369.700 362.831 L370.400 362.407 L371.100 361.982 L371.800 361.554 L372.500 361.125 L373.200 360.693 L373.900 360.261 L374.600 359.826 L375.300 359.390 L376.000 358.953 L376.700 358.514 L377.400 358.074 L378.100 357.632 L378.800 357.190 L379.500 356.746 L380.200 356.301 L380.900 355.855 L381.600 355.408 L382.300 354.960 L383.000 354.512 L383.700 354.063 L384.400 353.613 L385.100 353.163 L385.800 352.712 L386.500 352.260 L387.200 351.809 L387.900 351.357 L388.600 350.905 L389.300 350.452 L390.000 350.000 L390.700 349.548 L391.400 349.095 L392.100 348.643 L392.800 348.191 L393.500 347.740 L394.200 347.288 L394.900 346.837 L395.600 346.387 L396.300 345.937 L397.000 345.488 L397.700 345.040 L398.400 344.592 L399.100 344.145 L399.800 343.699 L400.500 343.254 L401.200 342.810 L401.900 342.368 L402.600 341.926 L403.300 341.486 L404.000 341.047 L404.700 340.610 L405.400 340.174 L406.100 339.739 L406.800 339.307 L407.500 338.875 L408.200 338.446 L408.900 338.018 L409.600 337.593 L410.300 337.169 L411.000 336.748 L411.700 336.328 L412.400 335.911 L413.100 335.495 L413.800 335.082 L414.500 334.672 L415.200 334.264 L415.900 333.858 L416.600 333.455 L417.300 333.055 L418.000 332.657 L418.700 332.262 L419.400 331.870 L420.100 331.480 L420.800 331.094 L421.500 330.710 L422.200 330.330 L422.900 329.952 L423.600 329.578 L424.300 329.207 L425.000 328.840 L425.700 328.475 L426.400 328.115 L427.100 327.757 L427.800 327.403 L428.500 327.053 L429.200 326.706 L429.900 326.363 L430.600 326.024 L431.300 325.688 L432.000 325.356 L432.700 325.028 L433.400 324.705 L434.100 324.385 L434.800 324.069 L435.500 323.757 L436.200 323.450 L436.900 323.146 L437.600 322.847 L438.300 322.552 L439.000 322.262 L439.700 321.975 L440.400 321.694 L441.100 321.416 L441.800 321.144 L442.500 320.875 L443.200 320.612 L443.900 320.353 L444.600 320.099 L445.300 319.849 L446.000 319.604 L446.700 319.364 L447.400 319.129 L448.100 318.899 L448.800 318.673 L449.500 318.453 L450.200 318.238 L450.900 318.027 L451.600 317.822 L452.300 317.621 L453.000 317.426 L453.700 317.236 L454.400 317.051 L455.100 316.872 L455.800 316.697 L456.500 316.528 L457.200 316.364 L457.900 316.206 L458.600 316.052 L459.300 315.904 L460.000 315.762 L460.700 315.625 L461.400 315.493 L462.100 315.367 L462.800 315.246 L463.500 315.131 L464.200 315.021 L464.900 314.917 L465.600 314.818 L466.300 314.725 L467.000 314.638 L467.700 314.556 L468.400 314.479 L469.100 314.409 L469.800 314.343 L470.500 314.284 L471.200 314.230 L471.900 314.182 L472.600 314.139 L473.300 314.102 L474.000 314.071 L474.700 314.045 L475.400 314.026 L476.100 314.011 L476.800 314.003 L477.500 314.000 L478.200 314.003 L478.900 314.011 L479.600 314.026 L480.300 314.045 L481.000 314.071 L481.700 314.102 L482.400 314.139 L483.100 314.182 L483.800 314.230 L484.500 314.284 L485.200 314.343 L485.900 314.409 L486.600 314.479 L487.300 314.556 L488.000 314.638 L488.700 314.725 L489.400 314.818 L490.100 314.917 L490.800 315.021 L491.500 315.131 L492.200 315.246 L492.900 315.367 L493.600 315.493 L494.300 315.625 L495.000 315.762 L495.700 315.904 L496.400 316.052 L497.100 316.206 L497.800 316.364 L498.500 316.528 L499.200 316.697 L499.900 316.872 L500.600 317.051 L501.300 317.236 L502.000 317.426 L502.700 317.621 L503.400 317.822 L504.100 318.027 L504.800 318.238 L505.500 318.453 L506.200 318.673 L506.900 318.899 L507.600 319.129 L508.300 319.364 L509.000 319.604 L509.700 319.849 L510.400 320.099 L511.100 320.353 L511.800 320.612 L512.500 320.875 L513.200 321.144 L513.900 321.416 L514.600 321.694 L515.300 321.975 L516.000 322.262 L516.700 322.552 L517.400 322.847 L518.100 323.146 L518.800 323.450 L519.500 323.757 L520.200 324.069 L520.900 324.385 L521.600 324.705 L522.300 325.028 L523.000 325.356 L523.700 325.688 L524.400 326.024 L525.100 326.363 L525.800 326.706 L526.500 327.053 L527.200 327.403 L527.900 327.757 L528.600 328.115 L529.300 328.475 L530.000 328.840 L530.700 329.207 L531.400 329.578 L532.100 329.952 L532.800 330.330 L533.500 330.710 L534.200 331.094 L534.900 331.480 L535.600 331.870 L536.300 332.262 L537.000 332.657 L537.700 333.055 L538.400 333.455 L539.100 333.858 L539.800 334.264 L540.500 334.672 L541.200 335.082 L541.900 335.495 L542.600 335.911 L543.300 336.328 L544.000 336.748 L544.700 337.169 L545.400 337.593 L546.100 338.018 L546.800 338.446 L547.500 338.875 L548.200 339.307 L548.900 339.739 L549.600 340.174 L550.300 340.610 L551.000 341.047 L551.700 341.486 L552.400 341.926 L553.100 342.368 L553.800 342.810 L554.500 343.254 L555.200 343.699 L555.900 344.145 L556.600 344.592 L557.300 345.040 L558.000 345.488 L558.700 345.937 L559.400 346.387 L560.100 346.837 L560.800 347.288 L561.500 347.740 L562.200 348.191 L562.900 348.643 L563.600 349.095 L564.300 349.548 L565.000 350.000 L565.700 350.452 L566.400 350.905 L567.100 351.357 L567.800 351.809 L568.500 352.260 L569.200 352.712 L569.900 353.163 L570.600 353.613 L571.300 354.063 L572.000 354.512 L572.700 354.960 L573.400 355.408 L574.100 355.855 L574.800 356.301 L575.500 356.746 L576.200 357.190 L576.900 357.632 L577.600 358.074 L578.300 358.514 L579.000 358.953 L579.700 359.390 L580.400 359.826 L581.100 360.261 L581.800 360.693 L582.500 361.125 L583.200 361.554 L583.900 361.982 L584.600 362.407 L585.300 362.831 L586.000 363.252 L586.700 363.672 L587.400 364.089 L588.100 364.505 L588.800 364.918 L589.500 365.328 L590.200 365.736 L590.900 366.142 L591.600 366.545 L592.300 366.945 L593.000 367.343 L593.700 367.738 L594.400 368.130 L595.100 368.520 L595.800 368.906 L596.500 369.290 L597.200 369.670 L597.900 370.048 L598.600 370.422 L599.300 370.793 L600.000 371.160" fill="none" stroke="#7aa7ff" stroke-width="1.7"/>
+          <line class="prediction-slow-cursor" y1="30" y2="235" stroke="var(--dim)" stroke-dasharray="2 5" stroke-opacity=".5"/>
+          <line class="prediction-fast-cursor" y1="305" y2="410" stroke="var(--dim)" stroke-dasharray="2 5" stroke-opacity=".5"/>
+          <g class="prediction-slow-sample" data-prediction-index="0">
+            <circle cx="40.000" cy="220.000" r="3.5" fill="#e8a33d"/>
+            <text x="40.000" y="207.000" fill="#e8a33d" text-anchor="middle">0.00</text>
+          </g>
+          <g class="prediction-fast-sample" data-prediction-index="0">
+            <circle cx="40.000" cy="350.000" r="3.5" fill="#7fcf9a"/>
+            <text x="40.000" y="375.000" fill="#7fcf9a" text-anchor="middle">0.00</text>
+          </g>
+          <circle class="prediction-sum-dot" cx="40.000" cy="220.000" r="4" fill="var(--ink)" style="visibility: hidden"/>
+          <g class="prediction-slow-sample" data-prediction-index="1">
+            <circle cx="110.000" cy="191.842" r="3.5" fill="#e8a33d"/>
+            <text x="110.000" y="178.842" fill="#e8a33d" text-anchor="middle">+0.47</text>
+          </g>
+          <g class="prediction-fast-sample" data-prediction-index="1">
+            <circle cx="110.000" cy="315.762" r="3.5" fill="#7fcf9a"/>
+            <text x="110.000" y="302.762" fill="#7fcf9a" text-anchor="middle">+0.10</text>
+          </g>
+          <circle class="prediction-sum-dot" cx="110.000" cy="186.135" r="4" fill="var(--ink)" style="visibility: hidden"/>
+          <g class="prediction-slow-sample" data-prediction-index="2">
+            <circle cx="180.000" cy="164.377" r="3.5" fill="#e8a33d"/>
+            <text x="180.000" y="151.377" fill="#e8a33d" text-anchor="middle">+0.93</text>
+          </g>
+          <g class="prediction-fast-sample" data-prediction-index="2">
+            <circle cx="180.000" cy="328.840" r="3.5" fill="#7fcf9a"/>
+            <text x="180.000" y="315.840" fill="#7fcf9a" text-anchor="middle">+0.06</text>
+          </g>
+          <circle class="prediction-sum-dot" cx="180.000" cy="160.850" r="4" fill="var(--ink)" style="visibility: hidden"/>
+          <g class="prediction-slow-sample" data-prediction-index="3">
+            <circle cx="250.000" cy="138.282" r="3.5" fill="#e8a33d"/>
+            <text x="250.000" y="125.282" fill="#e8a33d" text-anchor="middle">+1.36</text>
+          </g>
+          <g class="prediction-fast-sample" data-prediction-index="3">
+            <circle cx="250.000" cy="371.160" r="3.5" fill="#ff5a5f"/>
+            <text x="250.000" y="396.160" fill="#ff5a5f" text-anchor="middle">−0.06</text>
+          </g>
+          <circle class="prediction-sum-dot" cx="250.000" cy="141.808" r="4" fill="var(--ink)" style="visibility: hidden"/>
+          <g class="prediction-slow-sample" data-prediction-index="4">
+            <circle cx="320.000" cy="114.199" r="3.5" fill="#e8a33d"/>
+            <text x="320.000" y="101.199" fill="#e8a33d" text-anchor="middle">+1.76</text>
+          </g>
+          <g class="prediction-fast-sample" data-prediction-index="4">
+            <circle cx="320.000" cy="384.238" r="3.5" fill="#ff5a5f"/>
+            <text x="320.000" y="409.238" fill="#ff5a5f" text-anchor="middle">−0.10</text>
+          </g>
+          <circle class="prediction-sum-dot" cx="320.000" cy="119.905" r="4" fill="var(--ink)" style="visibility: hidden"/>
+          <g class="prediction-slow-sample" data-prediction-index="5">
+            <circle cx="390.000" cy="92.721" r="3.5" fill="#e8a33d"/>
+            <text x="390.000" y="79.721" fill="#e8a33d" text-anchor="middle">+2.12</text>
+          </g>
+          <g class="prediction-fast-sample" data-prediction-index="5">
+            <circle cx="390.000" cy="350.000" r="3.5" fill="#ff5a5f"/>
+            <text x="390.000" y="375.000" fill="#ff5a5f" text-anchor="middle">0.00</text>
+          </g>
+          <circle class="prediction-sum-dot" cx="390.000" cy="92.721" r="4" fill="var(--ink)" style="visibility: hidden"/>
+          <g class="prediction-slow-sample" data-prediction-index="6">
+            <circle cx="460.000" cy="74.377" r="3.5" fill="#e8a33d"/>
+            <text x="460.000" y="61.377" fill="#e8a33d" text-anchor="middle">+2.43</text>
+          </g>
+          <g class="prediction-fast-sample" data-prediction-index="6">
+            <circle cx="460.000" cy="315.762" r="3.5" fill="#7fcf9a"/>
+            <text x="460.000" y="302.762" fill="#7fcf9a" text-anchor="middle">+0.10</text>
+          </g>
+          <circle class="prediction-sum-dot" cx="460.000" cy="68.671" r="4" fill="var(--ink)" style="visibility: hidden"/>
+          <g class="prediction-slow-sample" data-prediction-index="7">
+            <circle cx="530.000" cy="59.619" r="3.5" fill="#e8a33d"/>
+            <text x="530.000" y="46.619" fill="#e8a33d" text-anchor="middle">+2.67</text>
+          </g>
+          <g class="prediction-fast-sample" data-prediction-index="7">
+            <circle cx="530.000" cy="328.840" r="3.5" fill="#7fcf9a"/>
+            <text x="530.000" y="315.840" fill="#7fcf9a" text-anchor="middle">+0.06</text>
+          </g>
+          <circle class="prediction-sum-dot" cx="530.000" cy="56.092" r="4" fill="var(--ink)" style="visibility: hidden"/>
+          <g class="prediction-slow-sample" data-prediction-index="8">
+            <circle cx="600.000" cy="48.810" r="3.5" fill="#e8a33d"/>
+            <text x="600.000" y="35.810" fill="#e8a33d" text-anchor="middle">+2.85</text>
+          </g>
+          <g class="prediction-fast-sample" data-prediction-index="8">
+            <circle cx="600.000" cy="371.160" r="3.5" fill="#ff5a5f"/>
+            <text x="600.000" y="396.160" fill="#ff5a5f" text-anchor="middle">−0.06</text>
+          </g>
+          <circle class="prediction-sum-dot" cx="600.000" cy="52.337" r="4" fill="var(--ink)" style="visibility: hidden"/>
+        </svg>
+        <p class="prediction-equation" aria-live="polite"><span class="prediction-slow-value"></span> + <span class="prediction-fast-value"></span> = <span class="prediction-total-value">?</span></p>
+        <div class="prediction-actions"><button type="button" class="prediction-next">Reveal sum</button><button type="button" class="prediction-reset">Reset</button></div>
+      </div>
+
+      <div class="sequence-comparison">
         <p>Consider the sequences:</p>
         <p>Here, each successive value is greater than the previous. The line rises.</p>
         <figure class="sequence-example">
@@ -483,28 +751,14 @@
             <circle cx="550" cy="50" r="4" fill="var(--ink)"/><text x="550" y="78" fill="var(--ink)">60</text>
           </svg>
         </figure>
-        <p>The fast wave still ‘pushes’ the slow wave up and ‘pulls’ it down, but it never pulls it down below the previous value.</p>
-        <div class="monotone-shape-widget">
-          <svg viewBox="0 0 640 300" role="group" aria-label="A rising line with fixed endpoints and three intermediate points. Drag any of its four sections up or down, or select a section and use the arrow keys. Every section is constrained to keep rising.">
-            <path class="monotone-visible-section" data-monotone-line="0" fill="none" stroke="var(--ink)" stroke-width="2"/>
-            <path class="monotone-visible-section" data-monotone-line="1" fill="none" stroke="var(--ink)" stroke-width="2"/>
-            <path class="monotone-visible-section" data-monotone-line="2" fill="none" stroke="var(--ink)" stroke-width="2"/>
-            <path class="monotone-visible-section" data-monotone-line="3" fill="none" stroke="var(--ink)" stroke-width="2"/>
-            <circle class="monotone-point" data-monotone-point="0" r="5" fill="var(--ink)"/>
-            <circle class="monotone-point" data-monotone-point="1" r="5" fill="var(--ink)"/>
-            <circle class="monotone-point" data-monotone-point="2" r="5" fill="var(--ink)"/>
-            <circle class="monotone-point" data-monotone-point="3" r="5" fill="var(--ink)"/>
-            <circle class="monotone-point" data-monotone-point="4" r="5" fill="var(--ink)"/>
-            <path class="monotone-section-hit" data-monotone-section="0" fill="none" stroke="transparent" stroke-width="32" tabindex="0" role="slider" aria-label="Section 1 steepness. Drag vertically or use the up and down arrow keys." aria-orientation="vertical" aria-valuemin="0.24" aria-valuemax="3.28" aria-valuenow="1"/>
-            <path class="monotone-section-hit" data-monotone-section="1" fill="none" stroke="transparent" stroke-width="32" tabindex="0" role="slider" aria-label="Section 2 steepness. Drag vertically or use the up and down arrow keys." aria-orientation="vertical" aria-valuemin="0.24" aria-valuemax="3.28" aria-valuenow="1"/>
-            <path class="monotone-section-hit" data-monotone-section="2" fill="none" stroke="transparent" stroke-width="32" tabindex="0" role="slider" aria-label="Section 3 steepness. Drag vertically or use the up and down arrow keys." aria-orientation="vertical" aria-valuemin="0.24" aria-valuemax="3.28" aria-valuenow="1"/>
-            <path class="monotone-section-hit" data-monotone-section="3" fill="none" stroke="transparent" stroke-width="32" tabindex="0" role="slider" aria-label="Section 4 steepness. Drag vertically or use the up and down arrow keys." aria-orientation="vertical" aria-valuemin="0.24" aria-valuemax="3.28" aria-valuenow="1"/>
-          </svg>
-          <div class="monotone-controls"><span>Drag a section. The line always rises.</span><button class="monotone-reset" type="button">Reset</button></div>
-        </div>
+
+
+      </div>
+        </details>
       </section>
-      <section class="height-steepness-section">
-        <h3>Oscillating Height and Oscillating Steepness</h3>
+<section class="height-steepness-section">
+        <details class="lesson-section">
+          <summary><h2>Height and Rate of Change</h2></summary>
         <p>The key to intuiting this is to understand that, at each moment, a wave has two values: a <strong>displacement</strong> value and an <strong>instantaneous rate of change</strong>. In other words, it is some distance from the centre line, and its height is changing in some direction at some speed.</p>
         <div class="height-rate-widget">
           <svg viewBox="0 0 640 230" role="img" aria-label="Move through a sinusoid to compare its orange displacement line with the blue tangent showing its instantaneous rate of change.">
@@ -552,10 +806,11 @@
           <input class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" aria-label="Compare height and instantaneous rate of change at the same moment"/>
           <p class="steepness-values"><span class="steepness-height-value"></span><span class="steepness-rate-value"></span></p>
         </div>
+        </details>
       </section>
-    </div>
-
-        <h3>When Height Reverses Direction</h3>
+      <section class="adding-rates-of-change">
+        <details class="lesson-section">
+          <summary><h2>Adding Rates of Change</h2></summary>
         <p>We want to identify when a change in steepness results in a change in height.</p>
         <p>A <strong>reversal</strong> occurs when the combined rate changes sign: the height switches from increasing to decreasing, or vice versa. Reaching zero alone is not enough; the rate must cross from one sign to the other.</p>
         <div class="worked-addition">
@@ -579,10 +834,9 @@
           </table>
           <button class="overlap-wave-toggle worked-amplitude-toggle" type="button" aria-pressed="false" aria-label="Reduce the fast component amplitude from 2 to 0.05">Reduce fast amplitude</button>
         </div>
-
+        </details>
       </section>
-
-    </main>
+</main>
   </div>
   <script>
     (() => {
@@ -940,57 +1194,87 @@
   </script>
   <script>
     (() => {
-      const box = document.querySelector('.monotone-shape-widget'), svg = box.querySelector('svg');
-      const lines = [...box.querySelectorAll('[data-monotone-line]')], points = [...box.querySelectorAll('[data-monotone-point]')], hits = [...box.querySelectorAll('[data-monotone-section]')];
-      let values = [0,.25,.5,.75,1], drag = null;
-      const gap = .06, x = i => 64+128*i, y = value => 240-190*value;
-      const nodeFor = section => section === 3 ? 3 : section+1;
-      const clampNode = (node, value) => Math.max(values[node-1]+gap,Math.min(values[node+1]-gap,value));
-      function draw() {
-        lines.forEach((line,i)=>{
-          const path=`M${x(i)} ${y(values[i])} L${x(i+1)} ${y(values[i+1])}`;
-          line.setAttribute('d',path); hits[i].setAttribute('d',path);
-          line.setAttribute('stroke',drag?.section===i ? '#39d5f5' : 'var(--ink)');
-          const slope=4*(values[i+1]-values[i]);
-          hits[i].setAttribute('aria-valuenow',slope.toFixed(2));
-          hits[i].setAttribute('aria-valuetext',`Positive rate ${slope.toFixed(2)}. This section rises.`);
+      const box=document.querySelector('.sum-prediction-widget'), q=selector=>box.querySelector(selector);
+      const slowSamples=[...box.querySelectorAll('.prediction-slow-sample')],fastSamples=[...box.querySelectorAll('.prediction-fast-sample')],sumDots=[...box.querySelectorAll('.prediction-sum-dot')];
+      const slow=t=>3*Math.sin(Math.PI*t),fast=t=>.1*Math.sin(8*Math.PI*t),total=t=>slow(t)+fast(t);
+      const format=value=>Math.abs(value)<.005 ? '0.00' : `${value<0 ? '−' : ''}${Math.abs(value).toFixed(2)}`;
+      let revealed=0,candidate=1,preview=true;
+      function draw(){
+        const t=.05*candidate,a=slow(t),b=fast(t),px=40+560*t/.4;
+        const end=.05*revealed, count=Math.max(1,revealed*80+1);
+        q('.prediction-sum-curve').setAttribute('d',Array.from({length:count},(_,i)=>{
+          const time=count===1 ? 0 : end*i/(count-1);
+          return `${i ? 'L' : 'M'}${(40+560*time/.4).toFixed(3)} ${(220-60*total(time)).toFixed(3)}`;
+        }).join(' '));
+        sumDots.forEach((dot,i)=>dot.style.visibility=i<=revealed ? 'visible' : 'hidden');
+        for(const samples of [slowSamples,fastSamples])samples.forEach((sample,i)=>{
+          sample.style.opacity=i===candidate ? '1' : '.5';
+          sample.querySelector('circle').setAttribute('r',i===candidate ? '5' : '3.5');
         });
-        points.forEach((point,i)=>{point.setAttribute('cx',x(i));point.setAttribute('cy',y(values[i]));});
+        for(const cls of ['.prediction-slow-cursor','.prediction-fast-cursor']){q(cls).setAttribute('x1',px);q(cls).setAttribute('x2',px);}
+        q('.prediction-slow-value').textContent=format(a);
+        q('.prediction-fast-value').textContent=b<-.005 ? `(${format(b)})` : format(b);
+        q('.prediction-fast-value').style.color=Math.abs(b)<.005 ? 'var(--ink)' : b>0 ? '#7fcf9a' : '#ff5a5f';
+        q('.prediction-total-value').textContent=preview ? '?' : format(a+b);
+        q('.prediction-next').textContent=preview ? 'Reveal sum' : candidate===8 ? 'Start again' : 'Next contributions';
+        q('.prediction-next').setAttribute('aria-label',preview ? `Reveal the sum at ${t.toFixed(2)} seconds` : candidate===8 ? 'Start the construction again' : 'Show the next pair of contributions without revealing the sum');
       }
-      function localY(event) {
-        const point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
-        return point.matrixTransform(svg.getScreenCTM().inverse()).y;
-      }
-      function finish() {
-        if(!drag)return;
-        const id=drag.pointer;
-        drag=null;
-        if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);
+      q('.prediction-next').addEventListener('click',()=>{
+        if(preview){revealed=candidate;preview=false;}
+        else if(candidate===8){revealed=0;candidate=1;preview=true;}
+        else{candidate++;preview=true;}
         draw();
-      }
-      svg.addEventListener('pointerdown',event=>{
-        const hit=event.target.closest('[data-monotone-section]');
-        if(!hit || event.button!==0 || event.isPrimary===false)return;
-        const section=Number(hit.dataset.monotoneSection),node=nodeFor(section);
-        drag={section,node,pointer:event.pointerId,startY:localY(event),startValue:values[node]};
-        hit.focus({preventScroll:true});svg.setPointerCapture(event.pointerId);event.preventDefault();draw();
       });
-      svg.addEventListener('pointermove',event=>{
-        if(!drag || event.pointerId!==drag.pointer)return;
-        const value=drag.startValue-(localY(event)-drag.startY)/190;
-        values[drag.node]=clampNode(drag.node,value);event.preventDefault();draw();
-      });
-      svg.addEventListener('pointerup',event=>{if(drag && event.pointerId===drag.pointer)finish();});
-      svg.addEventListener('pointercancel',event=>{if(drag && event.pointerId===drag.pointer)finish();});
-      svg.addEventListener('lostpointercapture',()=>{if(drag){drag=null;draw();}});
-      hits.forEach((hit,section)=>hit.addEventListener('keydown',event=>{
-        if(event.key!=='ArrowUp' && event.key!=='ArrowDown')return;
-        const node=nodeFor(section),direction=event.key==='ArrowUp' ? 1 : -1;
-        values[node]=clampNode(node,values[node]+direction*(event.shiftKey ? .01 : .025));
-        event.preventDefault();draw();
-      }));
-      box.querySelector('.monotone-reset').addEventListener('click',()=>{finish();values=[0,.25,.5,.75,1];draw();});
+      q('.prediction-reset').addEventListener('click',()=>{revealed=0;candidate=1;preview=true;draw();});
       draw();
+    })();
+  </script>
+  <script>
+    (() => {
+      const widget = document.querySelector('.curve-zoom-widget');
+      if (!widget) return;
+      const slider = widget.querySelector('input');
+      const curve = widget.querySelector('.curve-zoom-line');
+      const first = widget.querySelector('.curve-zoom-first');
+      const second = widget.querySelector('.curve-zoom-second');
+      const guides = widget.querySelector('.curve-zoom-guides');
+      const bracket = widget.querySelector('.curve-zoom-bracket');
+      const gap = widget.querySelector('.curve-zoom-gap');
+      const centre = 0.7;
+      const height = x => 0.28 * x + 0.18 * Math.sin(x);
+      const clamp = x => Math.max(0, Math.min(1, x));
+      function render() {
+        const progress = Number(slider.value) / 1000;
+        const scale = 75 * Math.pow(32, progress);
+        const y = x => 150 - (height(x) - height(centre)) * scale;
+        let path = '';
+        for (let screenX = 0; screenX <= 640; screenX += 2) {
+          path += `${screenX ? 'L' : 'M'}${screenX} ${y(centre + (screenX - 320) / scale).toFixed(3)} `;
+        }
+        curve.setAttribute('d', path);
+        // Both markers stay at the same two mathematical points throughout the zoom.
+        const points = [centre - 0.0125, centre + 0.0125].map(x => ({ x: 320 + (x - centre) * scale, y: y(x) }));
+        const size = 3 + 57 * progress * progress;
+        [first, second].forEach((node, i) => {
+          node.setAttribute('x', points[i].x - size / 2);
+          node.setAttribute('y', points[i].y - size / 2);
+          node.setAttribute('width', size);
+          node.setAttribute('height', size);
+        });
+        const [a, b] = points;
+        const right = b.x + size / 2 + 45;
+        // Compare the lower edges so the guides stay outside the adjacent squares.
+        const firstEdge = a.y + size / 2;
+        const secondEdge = b.y + size / 2;
+        guides.setAttribute('d', `M${a.x + size / 2 + 3} ${firstEdge} H${right} M${b.x + size / 2 + 3} ${secondEdge} H${right}`);
+        bracket.setAttribute('d', `M${right - 5} ${secondEdge} H${right + 5} M${right} ${secondEdge} V${firstEdge} M${right - 5} ${firstEdge} H${right + 5}`);
+        gap.style.opacity = clamp((progress - 0.45) / 0.4);
+        curve.style.opacity = 1 - clamp((progress - 0.78) / 0.22);
+        slider.style.setProperty('--position', `${progress * 100}%`);
+        slider.setAttribute('aria-valuetext', `${Math.round(progress * 100)} percent zoomed in${progress === 1 ? '. Two large adjacent square points; the second is slightly higher, with the gap marked.' : ''}`);
+      }
+      slider.addEventListener('input', render);
+      render();
     })();
   </script>
 </body>
