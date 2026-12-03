@@ -30,6 +30,9 @@
     .fast-wave-smooth .fast-displacement-mark { opacity: 0; }
     .fast-wave-smooth .fast-smooth-view { opacity: 1; }
     @media (prefers-reduced-motion: reduce) { .fast-displacement-mark, .fast-smooth-view { transition: none; } }
+    .slope-sign-comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 1.5rem 0 2rem; }
+    .slope-sign-comparison figure { min-width: 0; margin: 0; }
+    .slope-sign-comparison figcaption { text-align: center; color: var(--body); font-size: clamp(.8rem, 2.5vw, 1rem); }
   </style>
 </head>
 <body>
@@ -73,6 +76,69 @@
       </figure>
       <p>First, let’s focus on what it takes to produce that initial reversal.</p>
       <p>Imagine a straight horizontal line.</p>
+      <figure class="horizontal-line-example">
+        <svg viewBox="0 0 640 220" role="img" aria-label="A straight orange horizontal line at a constant height, shown on horizontal and vertical axes.">
+          <path d="M60 35 V190 H590" fill="none" stroke="var(--dim)" stroke-width="1"/>
+          <text x="60" y="23" fill="var(--dim)" style="font: 16px 'Spectral', Georgia, serif">Height</text>
+          <path d="M90 110 H560" fill="none" stroke="#e8a33d" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </figure>
+      <p>Say we add some positive value to a point there. We have already created a turning point because the next point must be less than this. If we must add something to this next point but want to retain the turning point, we just need to add a positive value that is less than the value we added to the preceding point.</p>
+      <figure class="horizontal-point-lifts">
+        <svg viewBox="0 0 640 260" role="img" aria-labelledby="horizontal-lifts-title horizontal-lifts-description">
+          <title id="horizontal-lifts-title">The next point remains lower after a smaller lift</title>
+          <desc id="horizontal-lifts-description">Each panel has two horizontal orange segments separated by a gap. In the first, a green arrow lifts the endpoint of the left segment to an orange point. A red arrow descends from that height to the starting point of the right segment. In the second panel, a green arrow also lifts the right starting point, but by less. A shorter red downward arrow still reaches that point from the first point’s height.</desc>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <g stroke="#e8a33d" stroke-width="2.5">
+              <path d="M28 180 H110 M190 180 H292"/>
+              <path d="M348 180 H430 M510 130 H612"/>
+            </g>
+            <g stroke="#7fcf9a" stroke-width="2.5">
+              <path d="M110 176 V88 M104 96 L110 88 L116 96"/>
+              <path d="M430 176 V88 M424 96 L430 88 L436 96"/>
+              <path d="M510 180 V138 M504 146 L510 138 L516 146"/>
+            </g>
+            <g stroke="#ff5a5f" stroke-width="2.5">
+              <path d="M190 80 V172 M184 164 L190 172 L196 164"/>
+              <path d="M528 80 V122 M522 114 L528 122 L534 114"/>
+            </g>
+            <g stroke="var(--dim)" stroke-width="1" stroke-opacity=".4" stroke-dasharray="3 5">
+              <path d="M118 80 H190 M438 80 H528 M510 180 H612"/>
+            </g>
+          </g>
+          <g fill="#e8a33d">
+            <circle cx="110" cy="80" r="5"/><circle cx="190" cy="180" r="5"/>
+            <circle cx="430" cy="80" r="5"/><circle cx="510" cy="130" r="5"/>
+          </g>
+          <g fill="var(--body)" text-anchor="middle" style="font: 16px 'Spectral', Georgia, serif">
+            <text x="160" y="235">Lift the first point</text><text x="480" y="235">Lift the next point by less</text>
+          </g>
+        </svg>
+      </figure>
+      <p>However, what about if our line is diagonal and has a positive slope? Let’s consider the same situation. Imagine a point on the diagonal line. The point just next to it is at a greater height. No matter how close we make the points, because this line has a positive slope, the next point must be slightly higher.</p>
+      <div class="slope-sign-comparison">
+        <figure>
+          <svg viewBox="0 0 200 150" role="img" aria-label="positive slope: two adjacent orange squares with a blue line through their centres.">
+            <g fill="#e8a33d"><rect x="60" y="68" width="40" height="40"/><rect x="100" y="52" width="40" height="40"/></g>
+            <path d="M36 105.6 L164 54.4" fill="none" stroke="#7aa7ff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <figcaption>positive slope</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 200 150" role="img" aria-label="slope is 0: two adjacent orange squares with a blue line through their centres.">
+            <g fill="#e8a33d"><rect x="60" y="60" width="40" height="40"/><rect x="100" y="60" width="40" height="40"/></g>
+            <path d="M36 80 L164 80" fill="none" stroke="#7aa7ff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <figcaption>slope is 0</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 200 150" role="img" aria-label="negative slope: two adjacent orange squares with a blue line through their centres.">
+            <g fill="#e8a33d"><rect x="60" y="52" width="40" height="40"/><rect x="100" y="68" width="40" height="40"/></g>
+            <path d="M36 54.4 L164 105.6" fill="none" stroke="#7aa7ff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <figcaption>negative slope</figcaption>
+        </figure>
+      </div>
       <h2>Adding Sinusoids</h2>
       <p>Now consider what happens over time.</p>
       <p>When we add two waves of different frequencies, there will be a slower and a faster wave.</p>
