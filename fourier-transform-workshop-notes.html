@@ -33,6 +33,14 @@
     .slope-sign-comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 1.5rem 0 2rem; }
     .slope-sign-comparison figure { min-width: 0; margin: 0; }
     .slope-sign-comparison figcaption { text-align: center; color: var(--body); font-size: clamp(.8rem, 2.5vw, 1rem); }
+    .reversal-threshold-widget { margin: 1.5rem 0 2rem; }
+    .reversal-threshold-widget svg { display: block; width: 100%; height: auto; }
+    .reversal-threshold-widget > label, .threshold-result { display: block; text-align: center; font-size: 1rem; }
+    .threshold-cases { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+    .threshold-cases button { min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--faint); border-radius: 2rem; background: transparent; color: var(--body); font: inherit; font-size: 1rem; cursor: pointer; }
+    .threshold-cases button:hover { border-color: var(--dim); }
+    .threshold-cases button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+    .threshold-result { min-height: 3em; color: var(--body); }
   </style>
 </head>
 <body>
@@ -139,6 +147,86 @@
           <figcaption>negative slope</figcaption>
         </figure>
       </div>
+      <p>On the horizontal line, both points started at the same height. Here, the second point already has a head start. Say the first point is at 10 and the next is at 11: there is a height difference of 1.</p>
+      <figure class="sloping-original-gap">
+        <svg viewBox="0 0 640 250" role="img" aria-label="A rising orange line connects a first point at 10 and a second point at 11. A blue bracket shows their original height difference of 1.">
+          <path d="M170 190 L430 90" fill="none" stroke="#e8a33d" stroke-width="2.5"/>
+          <g fill="#e8a33d"><circle cx="170" cy="190" r="5"/><circle cx="430" cy="90" r="5"/></g>
+          <g fill="none" stroke="#7aa7ff" stroke-width="1" stroke-opacity=".65" stroke-dasharray="3 5"><path d="M180 190 H490 M440 90 H490"/></g>
+          <path d="M484 90 H496 M490 90 V190 M484 190 H496" fill="none" stroke="#7aa7ff" stroke-width="2"/>
+          <g style="font: 21px 'Spectral', Georgia, serif">
+            <text x="153" y="197" text-anchor="end" fill="#e8a33d">10</text><text x="430" y="72" text-anchor="middle" fill="#e8a33d">11</text><text x="508" y="147" fill="#7aa7ff">1</text>
+          </g>
+        </svg>
+      </figure>
+      <p>Say we add a positive value to the first point. If that addition is smaller than the original height difference, it does not lift the first point above the second. Adding 0.4 gives 10.4, which is still below 11. The line still rises between them.</p>
+      <p>Now suppose we also add something to the next point, but less than we added to the first. Adding 0.2 to the second gives 11.2. It is still higher than 10.4. Adding less to the second point has not created a downward reversal, because the second point started higher.</p>
+      <figure class="sloping-point-adjustments">
+        <svg viewBox="0 0 640 290" role="img" aria-labelledby="sloping-adjustment-title sloping-adjustment-description">
+          <title id="sloping-adjustment-title">Smaller additions can preserve a rise</title>
+          <desc id="sloping-adjustment-description">In the first panel a green arrow raises the first point from 10 to 10.4, while the next remains at 11. Their blue height-gap bracket is labelled 0.6. In the second panel the next point is also raised, by the smaller amount of 0.2, to 11.2. It remains above the first point at 10.4, with a remaining gap of 0.8. Faint outlines mark the original positions.</desc>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <g stroke="#e8a33d" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 5"><path d="M80 190 L200 90 M400 190 L520 90"/></g>
+            <g stroke="#e8a33d" stroke-width="2.5"><path d="M80 150 L200 90 M400 150 L520 70"/></g>
+            <g stroke="#7fcf9a" stroke-width="2"><path d="M80 190 V158 M75 165 L80 158 L85 165 M400 190 V158 M395 165 L400 158 L405 165 M520 90 V78 M515 85 L520 78 L525 85"/></g>
+            <g stroke="#7aa7ff" stroke-width="1" stroke-opacity=".65" stroke-dasharray="3 5"><path d="M90 150 H255 M210 90 H255 M410 150 H575 M530 70 H575"/></g>
+            <g stroke="#7aa7ff" stroke-width="2"><path d="M250 90 H260 M255 90 V150 M250 150 H260 M570 70 H580 M575 70 V150 M570 150 H580"/></g>
+            <g stroke="#e8a33d" stroke-opacity=".4" stroke-width="1.5"><circle cx="80" cy="190" r="4"/><circle cx="400" cy="190" r="4"/><circle cx="520" cy="90" r="4"/></g>
+          </g>
+          <g fill="#e8a33d"><circle cx="80" cy="150" r="4.5"/><circle cx="200" cy="90" r="4.5"/><circle cx="400" cy="150" r="4.5"/><circle cx="520" cy="70" r="4.5"/></g>
+          <g style="font: 17px 'Spectral', Georgia, serif" text-anchor="middle">
+            <g fill="#e8a33d"><text x="80" y="132">10.4</text><text x="200" y="72">11</text><text x="400" y="132">10.4</text><text x="520" y="52">11.2</text></g>
+            <g fill="#7fcf9a"><text x="54" y="181">+0.4</text><text x="374" y="181">+0.4</text><text x="485" y="96">+0.2</text></g>
+            <g fill="#7aa7ff"><text x="279" y="126">0.6</text><text x="600" y="116">0.8</text></g>
+            <g fill="var(--body)"><text x="160" y="246">Lift the first point by 0.4</text><text x="480" y="246">Lift the next by only 0.2</text></g>
+          </g>
+        </svg>
+      </figure>
+      <p>No matter how small the original gap is, we can choose a first addition smaller than it. As we bring the points closer together, that allowable addition gets smaller too; one fixed positive addition will not work for arbitrarily close points.</p>
+      <h3>When does the rise reverse?</h3>
+      <p>On a rising line, lifting the first point and lifting the next by less does not automatically reverse their order. The decrease in the added contribution must be greater than the original height gap. If it exactly matches the gap, the two resulting heights are equal.</p>
+      <p>Try it below. The original heights are 10 and 11, so the slow contribution rises by 1. We add 1.2 to the first point. Use the slider to make the contribution at the next point smaller.</p>
+      <div class="reversal-threshold-widget">
+        <svg viewBox="0 0 640 300" role="img" aria-labelledby="threshold-title threshold-description">
+          <title id="threshold-title">Overcome an original height gap of one</title>
+          <desc id="threshold-description">Orange points mark original heights of 10 and 11. White points show their adjusted heights. The first addition stays at plus 1.2. The slider reduces the next addition. A blue bracket shows the remaining height difference. The adjusted points become level when the added contribution decreases by 1, and reverse order when it decreases by more than 1.</desc>
+          <g fill="var(--body)" text-anchor="middle" style="font: 17px 'Spectral', Georgia, serif"><text x="190" y="32">First point</text><text x="430" y="32">Next point</text></g>
+          <path d="M60 55 V270 H580" fill="none" stroke="var(--dim)" stroke-width="1"/>
+          <text x="60" y="43" fill="var(--dim)" style="font: 15px 'Spectral', Georgia, serif">Height</text>
+          <path d="M190 220 L430 180" fill="none" stroke="#e8a33d" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 5"/>
+          <line x1="190" x2="190" y1="220" y2="172" stroke="#7fcf9a" stroke-width="3"/>
+          <line class="threshold-second-addition" x1="430" x2="430" y1="180" y2="156" stroke="#7fcf9a" stroke-width="3"/>
+          <path class="threshold-sum-line" d="M190 172 L430 156" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+          <g fill="#e8a33d"><circle cx="190" cy="220" r="4"/><circle cx="430" cy="180" r="4"/></g>
+          <g fill="var(--ink)"><circle cx="190" cy="172" r="5"/><circle class="threshold-second-point" cx="430" cy="156" r="5"/></g>
+          <path class="threshold-gap-guides" fill="none" stroke="#7aa7ff" stroke-opacity=".65" stroke-width="1" stroke-dasharray="3 5"/>
+          <path class="threshold-gap-bracket" fill="none" stroke="#7aa7ff" stroke-width="2"/>
+          <g text-anchor="middle" style="font: 18px 'Spectral', Georgia, serif">
+            <text x="190" y="152" fill="var(--ink)">11.2</text><text class="threshold-second-value" x="430" y="136" fill="var(--ink)">11.6</text>
+            <text x="141" y="203" fill="#7fcf9a">+1.2</text><text class="threshold-second-contribution" x="478" y="172" fill="#7fcf9a">+0.6</text>
+            <text class="threshold-gap-value" x="566" y="170" fill="#7aa7ff">0.4</text>
+            <text x="190" y="253" fill="#e8a33d">slow: 10</text><text x="430" y="253" fill="#e8a33d">slow: 11</text>
+          </g>
+        </svg>
+        <label for="reversal-threshold-slider">Decrease in the fast contribution: <output class="threshold-decrease" for="reversal-threshold-slider">0.6</output></label>
+        <input id="reversal-threshold-slider" class="workshop-slider" type="range" min="0" max="2" step="0.01" value="0.6" aria-label="How much the fast contribution decreases between the two points"/>
+        <div class="threshold-cases"><button type="button" data-decrease="0.6">Rising</button><button type="button" data-decrease="1">Level</button><button type="button" data-decrease="1.1">Falling</button></div>
+        <p class="threshold-result" aria-live="polite"></p>
+      </div>
+      <p>The second point can end up lower even while its added contribution is still positive. For example, if the contribution falls from +1.2 to +0.1, it has decreased by 1.1. That outweighs the slow rise of 1: the sum falls from 11.2 to 11.1. We are still adding at both points, but adding less at the second is enough to reverse their order.</p>
+      <h3>From a downward step to a turning point</h3>
+      <p>Two points tell us whether the height rises or falls between them. A turning point is where the curve changes direction. At a smooth peak, the curve changes from rising to falling; at a trough, it changes from falling to rising.</p>
+      <figure class="smooth-turning-point-summary">
+        <svg viewBox="0 0 640 270" role="img" aria-label="A smooth orange curve rises to a peak, where a short blue horizontal tangent marks zero slope, then falls. The peak is where rising changes to falling.">
+          <path d="M60 40 V240 H585" fill="none" stroke="var(--dim)" stroke-width="1"/>
+          <path d="M100 210 C170 180 250 80 320 80 C390 80 470 180 540 210" fill="none" stroke="#e8a33d" stroke-width="2.5"/>
+          <path d="M272 80 H368" fill="none" stroke="#7aa7ff" stroke-width="2"/>
+          <circle cx="320" cy="80" r="4.5" fill="var(--ink)"/>
+          <g text-anchor="middle" style="font: 17px 'Spectral', Georgia, serif"><text x="320" y="52" fill="#7aa7ff">zero slope</text><text x="190" y="200" fill="var(--body)">rising</text><text x="450" y="200" fill="var(--body)">falling</text></g>
+        </svg>
+      </figure>
+      <p>For two smooth waves, their slopes add too. On a rising part of the slow wave, the sum starts falling when the fast contribution decreases faster than the slow contribution increases. At the peak those rates balance, giving the sum a slope of zero. A zero slope alone is not enough: the slope must change sign for the curve to turn.</p>
+      <p>That is the question to watch in the wave example below: does the fast contribution change enough to overcome the slow wave’s change, or does it only make the sum steeper and shallower?</p>
       <h2>Adding Sinusoids</h2>
       <p>Now consider what happens over time.</p>
       <p>When we add two waves of different frequencies, there will be a slower and a faster wave.</p>
@@ -357,6 +445,46 @@
         draw();
       });
       slider.addEventListener('input', draw);
+      draw();
+    })();
+  </script>
+  <script>
+    (() => {
+      const box = document.querySelector('.reversal-threshold-widget');
+      if (!box) return;
+      const q = selector => box.querySelector(selector), slider = q('input');
+      const format = value => Number(value.toFixed(2)).toString().replace('-', '−');
+      function draw() {
+        const decrease = Number(slider.value);
+        const addition = 1.2 - decrease;
+        const second = 12.2 - decrease;
+        const change = 1 - decrease;
+        const firstY = 172, secondY = 260 - 40 * (second - 9);
+        const colour = addition >= 0 ? '#7fcf9a' : '#ff5a5f';
+        q('.threshold-second-addition').setAttribute('y2', secondY);
+        q('.threshold-second-addition').setAttribute('stroke', colour);
+        q('.threshold-sum-line').setAttribute('d', `M190 ${firstY} L430 ${secondY}`);
+        q('.threshold-second-point').setAttribute('cy', secondY);
+        q('.threshold-second-value').setAttribute('y', secondY - 20);
+        q('.threshold-second-value').textContent = format(second);
+        q('.threshold-second-contribution').setAttribute('y', (180 + secondY) / 2 + 6);
+        q('.threshold-second-contribution').setAttribute('fill', colour);
+        q('.threshold-second-contribution').textContent = (addition > 0 ? '+' : '') + format(addition);
+        q('.threshold-gap-guides').setAttribute('d', `M200 ${firstY} H530 M440 ${secondY} H530`);
+        q('.threshold-gap-bracket').setAttribute('d', `M524 ${firstY} H536 M530 ${firstY} V${secondY} M524 ${secondY} H536`);
+        q('.threshold-gap-value').setAttribute('y', (firstY + secondY) / 2 + 6);
+        q('.threshold-gap-value').textContent = format(Math.abs(change));
+        q('.threshold-decrease').textContent = format(decrease);
+        const state = change > 0.00001 ? 'Still rising' : change < -0.00001 ? 'Now falling' : 'Level';
+        q('.threshold-result').textContent = `${state}: the slow contribution rises by 1; the fast contribution falls by ${format(decrease)}. The sum ${Math.abs(change) < .00001 ? 'has no height change' : (change > 0 ? 'rises by ' : 'falls by ') + format(Math.abs(change))}.`;
+        slider.style.setProperty('--position', `${decrease / 2 * 100}%`);
+        slider.setAttribute('aria-valuetext', `Fast contribution decreases by ${format(decrease)}. ${state}.`);
+      }
+      slider.addEventListener('input', draw);
+      box.querySelectorAll('[data-decrease]').forEach(button => button.addEventListener('click', () => {
+        slider.value = button.dataset.decrease;
+        draw();
+      }));
       draw();
     })();
   </script>
