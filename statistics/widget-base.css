@@ -1,0 +1,112 @@
+/* Shared look for the Statistics widgets: the EEG widget style, on the Statistics pages' paper.
+   No frame, no title, no panel: each widget sits on the page's own background.
+   Colours with meaning, kept the same on every widget and in the prose:
+   blue the mean, amber a distance from the mean, purple the variance, green the standard deviation,
+   teal a z-score, red the robust (median-based) alternatives. */
+:root {
+  --ink:   #1d1a16;
+  --body:  rgba(29, 26, 22, 0.88);
+  --dim:   rgba(29, 26, 22, 0.62);
+  --faint: rgba(29, 26, 22, 0.26);
+  --hair:  rgba(29, 26, 22, 0.12);
+  --mean:  #275ca8;
+  --dev:   #a8690f;
+  --var:   #71508e;
+  --sd:    #28744b;
+  --alt:   #a63d40;
+  --z:     #1d7a80;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+body {
+  color: var(--ink);
+  font-family: "Spectral", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.widget { width: 100%; max-width: 620px; margin: 0 auto; padding: 0.3rem 0 0.6rem; }
+
+svg { display: block; width: 100%; overflow: visible; }
+svg text { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: var(--dim); }
+svg text.ink { fill: var(--ink); }
+svg .axis { stroke: var(--faint); stroke-width: 1.2; }
+svg .tick { stroke: var(--faint); stroke-width: 1; }
+svg text.tl { text-anchor: middle; }
+
+/* draggable points: a hand cursor, and no page scroll while a finger drags one */
+svg.drag { touch-action: none; user-select: none; -webkit-user-select: none; }
+.pt { fill: var(--ink); cursor: grab; }
+.pt:active { cursor: grabbing; }
+.pt-hit { fill: transparent; cursor: grab; }
+
+/* a reading under the figure */
+.read { text-align: center; font-size: 1.2rem; color: var(--dim); margin-top: 0.3rem; line-height: 1.5; }
+.read b { font-weight: 400; color: var(--ink); font-variant-numeric: tabular-nums; }
+.c-mean { color: var(--mean); } .c-dev { color: var(--dev); } .c-var { color: var(--var); } .c-sd { color: var(--sd); } .c-alt { color: var(--alt); } .c-z { color: var(--z); }
+.lab { text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--dim); margin-top: 0.8rem; }
+.hint { text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin-top: 0.5rem; }
+
+/* the one control, as a slider */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  --pct: 0%;
+  display: block; width: min(100%, 420px); margin: 0.7rem auto 0;
+  height: 26px; background: transparent; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 2px;
+  background: linear-gradient(to right, rgba(29, 26, 22, 0.7) var(--pct), rgba(29, 26, 22, 0.16) var(--pct));
+}
+input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: rgba(29, 26, 22, 0.16); }
+input[type="range"]::-moz-range-progress { height: 3px; border-radius: 2px; background: rgba(29, 26, 22, 0.7); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; margin-top: -7.5px; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 0 0 5px rgba(29, 26, 22, 0.1);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px; border: 0; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 0 0 5px rgba(29, 26, 22, 0.1);
+}
+input[type="range"].fresh::-webkit-slider-thumb { animation: nudge 1.8s ease-out infinite; }
+input[type="range"].fresh::-moz-range-thumb { animation: nudge 1.8s ease-out infinite; }
+@keyframes nudge {
+  0%   { box-shadow: 0 0 0 4px rgba(29, 26, 22, 0.3); }
+  70%  { box-shadow: 0 0 0 13px rgba(29, 26, 22, 0); }
+  100% { box-shadow: 0 0 0 13px rgba(29, 26, 22, 0); }
+}
+input[type="range"]:focus-visible { outline: 1px solid var(--dim); outline-offset: 4px; }
+
+/* the one control, as a choice: quiet options, the chosen one underlined */
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1.3rem; margin-top: 0.6rem; }
+.choices button {
+  font: inherit; font-size: 1.08rem;
+  background: none; border: 0; padding: 0.15rem 0.1rem;
+  color: var(--dim); cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.choices button:hover { color: var(--ink); }
+.choices button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.choices button:focus-visible { outline: 1px solid var(--dim); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="range"].fresh::-webkit-slider-thumb, input[type="range"].fresh::-moz-range-thumb { animation: none !important; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* on a phone the drawing shrinks to about half size: enlarge its labels (in drawing units) so they stay readable */
+@media (max-width: 480px) {
+  svg text { font-size: 18px !important; }
+}
+
+/* Keyboard-accessible alternatives to dragging; collapsed until needed. */
+.point-controls { margin: .9rem .2rem .2rem; border-top: 1px solid var(--hair); padding-top: .65rem; }
+.point-controls summary { cursor: pointer; color: var(--ink); font-size: 1.05rem; min-height: 32px; }
+.point-controls summary:focus-visible { outline: 2px solid var(--mean); outline-offset: 3px; }
+.point-controls .control-help { color: var(--dim); font-size: .95rem; margin: .35rem 0 .75rem; }
+.point-controls label { display: grid; grid-template-columns: 1fr auto; column-gap: .5rem; margin: .5rem 0; font-size: 1rem; }
+.point-controls output { font-family: "IBM Plex Mono", monospace; font-size: .9rem; }
+.point-controls input[type="range"] { grid-column: 1 / -1; width: 100%; max-width: none; min-height: 32px; margin: .15rem 0; }

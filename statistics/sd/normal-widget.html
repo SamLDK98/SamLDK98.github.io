@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The normal distribution and its standard deviation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .curve { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .band { fill: var(--sd); }
+  .mean { stroke: var(--mean); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .brk { stroke: var(--sd); stroke-width: 1.2; fill: none; }
+  text.bl { fill: var(--sd); text-anchor: middle; }
+  text.k { text-anchor: middle; fill: var(--sd); font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 290" role="img"></svg>
+  <div class="read" aria-live="polite">standard deviation <b class="c-sd" id="sd"></b></div>
+  <input type="range" id="s" min="10" max="24" step="1" value="15" aria-label="Standard deviation" />
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // A normal distribution with mean 100, on a fixed axis from 20 to 180. The area under the curve is
+  // always the same, so a wider curve is lower. The bands within 1, 2 and 3 standard deviations of the
+  // mean are shaded, and their shares of the area (68%, 95%, 99.7%) never change.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot"), S = document.getElementById("s");
+  const MU = 100, LO = 20, HI = 180, L = 20, R = 580, AX = 180, H = 160;
+  const sx = v => L + (v - LO) / (HI - LO) * (R - L);
+  const pdf = (x, s) => Math.exp(-0.5 * ((x - MU) / s) ** 2) / s;
+  const peak = 1 / 10;   // the tallest curve (sd 10) fills the height
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  const py = (x, s) => AX - pdf(x, s) / peak * H;
+  function area(a, b, s) {   // the curve's outline between a and b, closed down to the axis
+    let d = `M${sx(a).toFixed(1)} ${AX}`;
+    for (let i = 0; i <= 80; i++) { const x = a + (b - a) * i / 80; d += ` L${sx(x).toFixed(1)} ${py(x, s).toFixed(1)}`; }
+    return d + ` L${sx(b).toFixed(1)} ${AX} Z`;
+  }
+
+  function draw() {
+    const s = +S.value;
+    svg.innerHTML = "";
+    [[3, 0.12], [2, 0.2], [1, 0.32]].forEach(([k, o]) => el("path", { class: "band", d: area(MU - k * s, MU + k * s, s), "fill-opacity": o }));
+    let d = "";
+    for (let i = 0; i <= 320; i++) { const x = LO + (HI - LO) * i / 320; d += (i ? " L" : "M") + sx(x).toFixed(1) + " " + py(x, s).toFixed(1); }
+    el("path", { class: "curve", d });
+    el("line", { class: "mean", x1: sx(MU), x2: sx(MU), y1: AX, y2: py(MU, s) });
+    el("line", { class: "axis", x1: L, x2: R, y1: AX, y2: AX });
+    for (let k = -3; k <= 3; k++) {
+      const x = sx(MU + k * s);
+      el("line", { class: "tick", x1: x, x2: x, y1: AX, y2: AX + 5 });
+      el("text", { class: "tl", x, y: AX + 17 }, MU + k * s);
+      el("text", { class: "k", x, y: AX + 30 }, k === 0 ? "mean" : (k > 0 ? "+" : "−") + Math.abs(k) + "σ");
+    }
+    // brackets under the axis: the share of values within 1, 2 and 3 standard deviations
+    [[1, "68%"], [2, "95%"], [3, "99.7%"]].forEach(([k, lab], j) => {
+      const a = sx(MU - k * s), b = sx(MU + k * s), y = AX + 48 + j * 20;
+      el("path", { class: "brk", d: `M${a} ${y - 5} V${y} H${b} V${y - 5}` });
+      const t = el("text", { class: "bl", x: sx(MU), y: y + 4 }, lab);
+      t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke", "#e4d7bf"); t.setAttribute("stroke-width", "6");
+    });
+    document.getElementById("sd").textContent = s;
+    svg.setAttribute("aria-label", `A normal curve with mean 100 and standard deviation ${s}; 68% of values lie between ${MU - s} and ${MU + s}, 95% between ${MU - 2 * s} and ${MU + 2 * s}`);
+  }
+  S.addEventListener("input", draw);
+  draw();
+</script>
+</body>
+</html>

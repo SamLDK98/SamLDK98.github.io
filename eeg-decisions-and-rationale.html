@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decisions and Rationale | Preprocessing | EEG | Sam Kirwan</title>
+  <meta name="description" content="Why the resting-state EEG audit makes temporary filtered copies and how it uses them to assess signal quality." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --hair: rgba(29, 26, 22, .15);
+      --right-column: clamp(5rem, 20vw, 20rem);
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <h1>Decisions and Rationale</h1>
+    </header>
+    <main>
+      <section aria-labelledby="temporary-filtered-copy">
+        <h2 id="temporary-filtered-copy">A Temporary Filtered Copy</h2>
+        <p>The audit makes a temporary copy of the recording and applies a 1 Hz high-pass filter. It uses this copy to measure how much each channel fluctuates, compare pairs of channels, and estimate their power spectra. The audit saves the measurements and discards the filtered signal. The original recording stays intact, and the final analysis can use its own filter settings.</p>
+
+        <h3>Why reduce slow drift?</h3>
+        <p>Adding a fixed 100 µV to every sample shifts the trace upwards by 100 µV. Its variance and its correlation with another channel stay the same. A baseline that slowly rises and falls adds a new fluctuation. This can increase the measured variance, and if two channels drift together, their correlation can increase. Drift also adds power at low frequencies.</p>
+        <p>Working directly from the unfiltered recording would carry that drift into these measurements. A 0.5 Hz FIR filter was also considered. The audit uses the 1 Hz copy to reduce slow fluctuations in these checks, which means the copy also attenuates any genuine EEG activity at low frequencies.</p>
+
+        <h3>How the filter is applied</h3>
+        <ul>
+          <li><strong>1 Hz high-pass.</strong> Attenuation increases gradually below the cutoff and also affects frequencies near it.</li>
+          <li><strong>Second-order Butterworth.</strong> The filter has a smooth response with no ripple in the passband, the range of frequencies it is designed to retain.</li>
+          <li><strong>Zero-phase.</strong> The filter is applied forwards and backwards to cancel phase shifts. A transient can still change in amplitude and shape.</li>
+          <li><strong>One continuous segment at a time.</strong> Each uninterrupted stretch is filtered independently, so samples on opposite sides of a recording break cannot influence one another through the filter. The start and end of each segment can still show filter effects.</li>
+        </ul>
+
+        <h3>Why large events get a second copy</h3>
+        <p>When the audit was tested with an injected 2-second disturbance of about 1,000 µV on every channel, the 1 Hz filter removed most of it. The standard deviation in the affected window rose only about threefold. For this check the audit uses the same filter design with a lower cutoff of 0.1 Hz, which preserves more of a disturbance that lasts several seconds.</p>
+        <p>On the 0.1 Hz copy, the audit flags a 1-second window when at least half the channels have a standard deviation greater than both 50 µV and ten times their own median window standard deviation. This rule targets widespread disturbances. The audit has separate checks for large artefacts confined to individual channels.</p>
+      </section>
+
+      <nav class="foot-nav" aria-label="Page navigation">
+        <a href="eeg-preprocessing.html">← Preprocessing</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

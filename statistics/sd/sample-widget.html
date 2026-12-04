@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Why a sample variance divides by n − 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .pop { fill: var(--ink); fill-opacity: 0.05; stroke: var(--faint); stroke-width: 1; }
+  .true { stroke: var(--mean); stroke-width: 1.3; stroke-dasharray: 4 4; }
+  .smean { stroke: var(--mean); stroke-width: 2; }
+  .dot { fill: var(--ink); }
+  .bar { fill: var(--var); }
+  .target { stroke: var(--var); stroke-width: 1.3; stroke-dasharray: 4 4; }
+  text.ml { fill: var(--mean); text-anchor: middle; }
+  text.bv { fill: var(--var); }
+  text.rl { text-anchor: end; }
+  .again { display: block; margin: 0.2rem auto 0; font: inherit; font-size: 1rem; color: var(--dim); background: none; border: 0; border-bottom: 1px solid var(--faint); cursor: pointer; padding: 0.1rem 0.1rem; }
+  .again:hover, .again:focus-visible { color: var(--ink); border-bottom-color: var(--ink); outline: none; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 150" role="img"></svg>
+  <button class="again" id="again" type="button">draw another sample</button>
+  <svg id="bars" viewBox="0 0 600 130" role="img" style="margin-top: 1.4rem"></svg>
+  <div class="lab">sample size n</div>
+  <div class="choices" role="group" aria-label="Sample size">
+    <button type="button" data-n="2" aria-pressed="false">2</button>
+    <button type="button" data-n="3" aria-pressed="true">3</button>
+    <button type="button" data-n="5" aria-pressed="false">5</button>
+    <button type="button" data-n="10" aria-pressed="false">10</button>
+    <button type="button" data-n="30" aria-pressed="false">30</button>
+  </div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // A population with mean 50 and standard deviation 10 (variance 100), drawn faintly as its curve.
+  // Top: one sample of n values, the population mean (dashed) and the sample's own mean (solid).
+  // Bottom: over 20,000 samples of size n, the average variance found by measuring from the sample mean
+  // and dividing by n, and by n − 1. Only the second averages out at the true 100.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot"), bars = document.getElementById("bars");
+  const MU = 50, SD = 10, LO = 15, HI = 85, L = 20, R = 580, AX = 110, REPS = 20000;
+  const sx = v => L + (v - LO) / (HI - LO) * (R - L);
+  let n = 3, sample = [];
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (target || svg).appendChild(e); return e;
+  }
+  let target = null;
+  function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  const draw1 = () => Array.from({ length: n }, () => MU + SD * gauss());
+
+  // the long-run averages of both estimates, for the current n
+  function longRun() {
+    let byN = 0, byN1 = 0;
+    for (let r = 0; r < REPS; r++) {
+      let s = 0; const x = [];
+      for (let i = 0; i < n; i++) { const v = MU + SD * gauss(); x.push(v); s += v; }
+      const m = s / n; let ss = 0;
+      for (const v of x) ss += (v - m) ** 2;
+      byN += ss / n; byN1 += ss / (n - 1);
+    }
+    return [byN / REPS, byN1 / REPS];
+  }
+  let avgs = longRun();
+
+  function draw() {
+    svg.innerHTML = "";
+    // population curve
+    let d = `M${sx(LO)} ${AX}`;
+    for (let i = 0; i <= 200; i++) { const x = LO + (HI - LO) * i / 200; d += ` L${sx(x).toFixed(1)} ${(AX - 70 * Math.exp(-0.5 * ((x - MU) / SD) ** 2)).toFixed(1)}`; }
+    el("path", { class: "pop", d: d + ` L${sx(HI)} ${AX} Z` });
+    el("line", { class: "axis", x1: L, x2: R, y1: AX, y2: AX });
+    const m = sample.reduce((a, b) => a + b, 0) / n;
+    el("line", { class: "true", x1: sx(MU), x2: sx(MU), y1: AX - 84, y2: AX });
+    el("text", { class: "ml", x: sx(MU), y: AX - 90, opacity: 0.75 }, "population mean");
+    el("line", { class: "smean", x1: sx(m), x2: sx(m), y1: AX - 16, y2: AX + 16 });
+    el("text", { class: "ml", x: sx(m), y: AX + 30 }, "sample mean");
+    sample.forEach(v => el("circle", { class: "dot", cx: sx(Math.max(LO, Math.min(HI, v))), cy: AX, r: 5.5 }));
+
+    // the long-run averages, as bars against the true variance
+    bars.innerHTML = ""; target = bars;
+    const B0 = 28, BL = 175, BR = 560, vmax = 120, bx = v => BL + v / vmax * (BR - BL);
+    [["divide by n", avgs[0], 0.45], ["divide by n − 1", avgs[1], 0.9]].forEach(([lab, v, o], j) => {
+      const y = B0 + j * 34;
+      el("text", { class: "rl", x: BL - 12, y: y + 14 }, lab);
+      el("rect", { class: "bar", x: BL, y, width: Math.max(0, bx(v) - BL), height: 20, "fill-opacity": o });
+      el("text", { class: "bv", x: bx(v) + 8, y: y + 14 }, v.toFixed(0));
+    });
+    el("line", { class: "target", x1: bx(100), x2: bx(100), y1: B0 - 10, y2: B0 + 64 });
+    el("text", { class: "tl bv", x: bx(100), y: B0 + 80 }, "true variance 100");
+    el("text", { x: 20, y: B0 - 16 }, `average estimate over ${REPS.toLocaleString("en-GB")} samples of ${n}`);
+    target = null;
+    svg.setAttribute("aria-label", `One sample of ${n} values from a population with mean 50.`);
+    bars.setAttribute("aria-label", `Averaged over many samples, dividing by n gives a variance of ${avgs[0].toFixed(0)}, dividing by n minus 1 gives ${avgs[1].toFixed(0)}; the true variance is 100.`);
+  }
+
+  document.getElementById("again").addEventListener("click", () => { sample = draw1(); draw(); });
+  document.querySelectorAll(".choices button").forEach(b => b.addEventListener("click", () => {
+    n = +b.dataset.n;
+    document.querySelectorAll(".choices button").forEach(c => c.setAttribute("aria-pressed", c === b));
+    sample = draw1(); avgs = longRun(); draw();
+  }));
+  sample = draw1(); draw();
+</script>
+</body>
+</html>

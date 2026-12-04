@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Typical and extreme amplitude across channels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .trace { fill: none; stroke: var(--ink); stroke-width: 0.9; stroke-opacity: 0.75; }
+  .bt { fill: var(--sd); fill-opacity: 0.35; } .bt.on { fill-opacity: 1; }
+  .be { fill: var(--var); fill-opacity: 0.35; } .be.on { fill-opacity: 1; }
+  .row.on { fill: var(--ink); fill-opacity: 0.05; }
+  text.h { font-size: 10px; letter-spacing: 0.06em; }
+  text.ht { fill: var(--sd); } text.he { fill: var(--var); }
+  text.ch { fill: var(--ink); }
+  text.zv { font-size: 10px; }
+  text.zv.on { fill: var(--alt); }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 360" role="img"></svg>
+  <div class="read" aria-live="polite">flagged by typical amplitude <b class="c-sd" id="ft"></b> &nbsp;·&nbsp; by extreme amplitude <b style="color:var(--var)" id="fe"></b></div>
+  <div class="choices" role="group" aria-label="Problems in the recording">
+    <button type="button" data-k="0" aria-pressed="false">all clean</button>
+    <button type="button" data-k="1" aria-pressed="false">a noisy channel</button>
+    <button type="button" data-k="2" aria-pressed="false">brief artefacts</button>
+    <button type="button" data-k="3" aria-pressed="true">both</button>
+  </div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script src="signals.js"></script>
+<script>
+  // Twelve channels, four seconds each at 250 Hz. For every channel: its typical amplitude (scaled MAD
+  // of the samples, green) and its extreme amplitude (99th percentile of the distances from its median,
+  // purple). Each measure is then compared across channels with a robust z-score (median and scaled MAD
+  // of the twelve values); a channel is flagged when that score passes 3.5.
+  // Channel 4 can be made noisy throughout; channel 9 can be given two brief, large artefacts.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const NCH = 12, N = 1000, TOP = 40, ROW = 26, L = 44, TR = 300, T0 = 330, T1 = 440, E0 = 470, E1 = 580;
+  const TMAX = 40, EMAX = 160;
+  const r = Sig.rng(2);
+  const base = Array.from({ length: NCH }, (_, c) => {
+    const bg = Sig.eegNoise(N, 5 + r() * 2, r), a = 6 + r() * 6, ph = r() * 6;
+    return Float64Array.from(bg, (v, i) => v + a * Math.sin(2 * Math.PI * 10 * i / 250 + ph));
+  });
+  const extraNoise = Sig.eegNoise(N, 22, r);
+  let k = 3;
+
+  function channels() {
+    return base.map((x, c) => Float64Array.from(x, (v, i) => {
+      let y = v;
+      if (c === 3 && (k === 1 || k === 3)) y += extraNoise[i];
+      if (c === 8 && (k === 2 || k === 3)) y += 140 * Math.exp(-0.5 * ((i - 260) / 5) ** 2) - 120 * Math.exp(-0.5 * ((i - 720) / 5) ** 2);
+      return y;
+    }));
+  }
+  function robustZ(vals) {
+    const md = Sig.median(vals), s = Sig.smad(vals);
+    return vals.map(v => (v - md) / s);
+  }
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function draw() {
+    const xs = channels();
+    const typ = xs.map(x => Sig.smad(x)), ext = xs.map(x => Sig.pctAbs(x, Sig.median(x), 0.99));
+    const zt = robustZ(typ), ze = robustZ(ext);
+    svg.innerHTML = "";
+    el("text", { class: "h", x: L, y: 16 }, "4 SECONDS");
+    el("text", { class: "h ht", x: T0, y: 16 }, "TYPICAL");
+    el("text", { class: "h he", x: E0, y: 16 }, "EXTREME");
+    el("text", { class: "h", x: T0, y: 29 }, "robust z");
+    el("text", { class: "h", x: E0, y: 29 }, "robust z");
+    let ft = 0, fe = 0;
+    xs.forEach((x, c) => {
+      const y = TOP + c * ROW + ROW / 2, ot = zt[c] > 3.5, oe = ze[c] > 3.5;
+      if (ot) ft++; if (oe) fe++;
+      if (ot || oe) el("rect", { class: "row on", x: 0, y: y - ROW / 2, width: 600, height: ROW });
+      el("text", { class: "ch", x: 0, y: y + 4 }, "ch " + (c + 1));
+      const sc = 0.16;   // 1 µV = 0.16 px, so a row holds about ±80 µV
+      el("path", { class: "trace", d: Sig.path(x, L, TR, v => y - Math.max(-80, Math.min(80, v)) * sc) });
+      el("rect", { class: "bt" + (ot ? " on" : ""), x: T0, y: y - 5, width: Math.min(1, typ[c] / TMAX) * (T1 - T0 - 34), height: 10 });
+      el("text", { class: "zv" + (ot ? " on" : ""), x: T1, y: y + 4, "text-anchor": "end" }, zt[c].toFixed(1));
+      el("rect", { class: "be" + (oe ? " on" : ""), x: E0, y: y - 5, width: Math.min(1, ext[c] / EMAX) * (E1 - E0 - 34), height: 10 });
+      el("text", { class: "zv" + (oe ? " on" : ""), x: E1 + 14, y: y + 4, "text-anchor": "end" }, ze[c].toFixed(1));
+    });
+    const list = z => { const c = z.map((v, i) => v > 3.5 ? i + 1 : 0).filter(Boolean);
+      return !c.length ? "none" : (c.length === 1 ? "channel " : "channels ") + (c.length > 1 ? c.slice(0, -1).join(", ") + " and " + c[c.length - 1] : c[0]); };
+    document.getElementById("ft").textContent = list(zt);
+    document.getElementById("fe").textContent = list(ze);
+    svg.setAttribute("aria-label", `Twelve channels with their typical and extreme amplitudes and robust z-scores; typical amplitude flags ${ft}, extreme amplitude flags ${fe} channels`);
+  }
+  document.querySelectorAll(".choices button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".choices button").forEach(c => c.setAttribute("aria-pressed", c === b));
+    k = +b.dataset.k; draw();
+  }));
+  draw();
+</script>
+</body>
+</html>

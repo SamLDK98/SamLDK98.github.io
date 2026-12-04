@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How many bad values the median and MAD can absorb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .band-sd { fill: var(--sd); fill-opacity: 0.16; stroke: var(--sd); stroke-width: 1.2; }
+  .band-r { fill: var(--alt); fill-opacity: 0.12; stroke: var(--alt); stroke-width: 1.2; }
+  .c-sd-l { stroke: var(--sd); stroke-width: 2; } .c-r-l { stroke: var(--alt); stroke-width: 2; }
+  text.sdl { fill: var(--sd); } text.rl { fill: var(--alt); }
+  .pt.bad { fill: var(--dev); }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 220" role="img"></svg>
+  <div class="read" aria-live="polite"><b id="k"></b> of 20 values are bad</div>
+  <input type="range" id="s" min="0" max="14" step="1" value="2" aria-label="Number of bad values" />
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // Twenty values near 40. The slider replaces some of them with bad values near 85 (amber).
+  // Green: mean ± standard deviation. Red: median ± scaled MAD. The red band ignores the bad values
+  // until they are half the data; then the median crosses into them and the band jumps.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot"), S = document.getElementById("s");
+  const GOOD = [34, 35, 36, 37, 37, 38, 38, 39, 39, 40, 40, 41, 41, 42, 42, 43, 43, 44, 45, 46];
+  const BAD = [84, 86, 82, 88, 85, 83, 87, 81, 89, 84, 86, 85, 83, 87];
+  const L = 20, R = 580, LO = 20, HI = 100, AX = 180;
+  const sx = v => L + (v - LO) / (HI - LO) * (R - L);
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function band(cls, lcls, y, c, w) {
+    const a = Math.max(L, sx(c - w)), b = Math.min(R, sx(c + w));
+    el("rect", { class: cls, x: a, y, width: Math.max(2, b - a), height: 22, rx: 2 });
+    el("line", { class: lcls, x1: sx(c), x2: sx(c), y1: y, y2: y + 22 });
+  }
+  function draw() {
+    const k = +S.value;
+    // the bad values replace good ones from the middle of the list outwards, so the good ones stay spread
+    const good = GOOD.filter((_, i) => i % 2 === 0).concat(GOOD.filter((_, i) => i % 2 === 1)).slice(0, 20 - k);
+    const v = good.concat(BAD.slice(0, k)), n = v.length, m = v.reduce((a, b) => a + b, 0) / n;
+    const sd = Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / n);
+    const md = median(v), smad = 1.4826 * median(v.map(x => Math.abs(x - md)));
+    svg.innerHTML = "";
+    el("text", { class: "sdl", x: L, y: 18 }, "mean ± standard deviation");
+    band("band-sd", "c-sd-l", 24, m, sd);
+    el("text", { class: "rl", x: L, y: 70 }, "median ± scaled MAD");
+    band("band-r", "c-r-l", 76, md, smad);
+    el("line", { class: "axis", x1: L, x2: R, y1: AX, y2: AX });
+    for (let t = 20; t <= 100; t += 10) {
+      el("line", { class: "tick", x1: sx(t), x2: sx(t), y1: AX, y2: AX + 5 });
+      el("text", { class: "tl", x: sx(t), y: AX + 18 }, t);
+    }
+    const levels = [];
+    v.forEach((x, i) => {
+      let j = 0; while ((levels[j] || []).some(o => Math.abs(o - sx(x)) < 10)) j++;
+      (levels[j] = levels[j] || []).push(sx(x));
+      el("circle", { class: "pt" + (i >= good.length ? " bad" : ""), cx: sx(x), cy: AX - 7 - j * 10, r: 4.5, style: "cursor:default" });
+    });
+    document.getElementById("k").textContent = k;
+    svg.setAttribute("aria-label", `${k} of 20 values are bad. Median ${md.toFixed(1)}, scaled MAD ${smad.toFixed(1)}; mean ${m.toFixed(1)}, standard deviation ${sd.toFixed(1)}.`);
+  }
+  S.addEventListener("input", draw);
+  draw();
+</script>
+</body>
+</html>

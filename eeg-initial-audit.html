@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Initial Audit | Preprocessing | EEG | Sam Kirwan</title>
+  <meta name="description" content="The checks to run on raw resting-state EEG recordings before converting them to BIDS: files, participants and sessions, recording settings, markers, durations and a first look at the signal." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --base: #875a12;
+      --exp: #275ca8;
+      --power: #71508e;
+      --value: #28744b;
+      --freq: #275ca8;
+      --amp: #875a12;
+      --pow: #28744b;
+      --right-column: clamp(5rem, 20vw, 20rem);
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    caption { text-align: left; color: var(--dim); margin-bottom: .6rem; }
+    table { max-width: 100%; }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <h1>Initial Audit</h1>
+    </header>
+    <main>
+      <section aria-labelledby="purpose">
+        <h2 id="purpose">What This Stage Is For</h2>
+        <p>Once the raw recordings are on your computer, check what you have before committing to preprocessing choices. The audit checks whether the dataset is complete and consistent, measures technical signal quality, and establishes what each file will be called in BIDS.</p>
+        <ul>
+          <li>The audit only reads files. Nothing is renamed, moved or edited.</li>
+          <li>Write it as a script, not a set of manual checks, so it can be run again when more data arrive.</li>
+          <li>Keep an untouched copy of the recordings. Compare checksums (for example SHA-256) of the copy and the original to confirm they are identical.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="temporary-filtered-copy">
+        <h2 id="temporary-filtered-copy">Why Make a Temporary Filtered Copy?</h2>
+        <p>Some audit measurements use a temporary, filtered copy of the EEG. Slow baseline drift can inflate the measured size of a channel&rsquo;s fluctuations, affect comparisons between channels, and contribute power at low frequencies. Reducing that drift makes these particular measurements easier to interpret.</p>
+        <p>A constant offset and drift are different. Adding 100 µV to every sample simply shifts the signal upwards: its variance and correlation with another channel do not change. A baseline that slowly rises and falls adds a fluctuation of its own.</p>
+        <h3>What happens to the data?</h3>
+        <ul>
+          <li><strong>A 1 Hz high-pass filter</strong> attenuates slow fluctuations. The transition is gradual, so frequencies near 1 Hz are also affected, including genuine brain activity.</li>
+          <li><strong>A second-order Butterworth filter</strong> provides a smooth frequency response. It is applied forwards and backwards for zero phase, avoiding a phase delay while still changing amplitudes and potentially the shape of transients.</li>
+          <li><strong>Each continuous segment is filtered separately.</strong> Filtering never crosses a recording break. Segment edges can still be affected by the filter.</li>
+          <li><strong>The copy is used for selected amplitude, channel-pair and spectral measurements.</strong> The measurements are saved; the filtered signal is discarded. The source recording is unchanged.</li>
+        </ul>
+        <p>The 1 Hz cutoff is a practical diagnostic choice, not a demonstrated optimum or a decision about the final analysis filter. Other checks use different inputs: flatness and voltage steps use unfiltered samples, and whole-montage disturbances use a 0.1 Hz copy because the 1 Hz filter can suppress slow, large events. <a href="eeg-decisions-and-rationale.html">More about the filter choices and their testing</a>.</p>
+      </section>
+
+      <section aria-labelledby="channel-amplitude">
+        <h2 id="channel-amplitude">Unusually High Amplitude in Channels</h2>
+        <p>Before deciding whether a channel&rsquo;s fluctuations are unusually large, we need a way to describe their size and a way to compare that size with other channels.</p>
+        <p>Things to understand:</p>
+        <ul>
+          <li><a href="statistics-median-absolute-difference.html#mad">Median absolute deviation (MAD)</a></li>
+          <li>Z-scores and robust z-scores</li>
+        </ul>
+
+      </section>
+
+      <section aria-labelledby="checks">
+        <h2 id="checks">Other Audit Checks</h2>
+
+        <h3>Files</h3>
+        <ul>
+          <li>Each recording has all its files. A BrainVision recording needs its <code>.vhdr</code>, <code>.vmrk</code> and <code>.eeg</code>.</li>
+          <li>The header can be read, and it points to files that exist. The <code>.vhdr</code> names the other two files inside it, so renaming one file breaks the recording.</li>
+          <li>File sizes are plausible for the recording length.</li>
+        </ul>
+        <p>Why: a missing or broken file should be found now, not halfway through the pipeline.</p>
+
+        <h3>Participants and Sessions</h3>
+        <ul>
+          <li>List every participant ID and session found, and compare the list with the lab&rsquo;s participant log.</li>
+          <li>Look for missing participants, duplicate recordings, extra recordings (such as a restarted session) and typos in IDs.</li>
+        </ul>
+        <p>Why: this decides the <code>sub-</code> and <code>ses-</code> labels. A gap in the list needs an explanation from the lab, not a guess.</p>
+
+        <h3>Recording Settings</h3>
+        <ul>
+          <li>Sampling rate, number of channels, channel names and their order, and units.</li>
+          <li>Reference and ground electrodes, if the header records them.</li>
+          <li>Whether these are identical across all recordings.</li>
+        </ul>
+        <p>Why: later scripts assume every recording has the same settings. Any difference has to be handled on purpose. BIDS also requires the sampling rate and reference in each recording&rsquo;s <code>_eeg.json</code>.</p>
+
+        <h3>Markers</h3>
+        <ul>
+          <li>Which marker codes occur in each recording, how often, and in what order.</li>
+          <li>Compare this with what the protocol should produce, for example one eyes-open and one eyes-closed marker per block.</li>
+          <li>Flag missing, repeated and unknown codes.</li>
+        </ul>
+        <p>Why: markers define the conditions. At this stage they are only counted. Working out what each marker means, and checking it against the signal, is a separate later stage.</p>
+
+        <h3>Duration and Breaks</h3>
+        <ul>
+          <li>The length of each recording.</li>
+          <li>Any discontinuities, where the amplifier paused and restarted. These usually appear as their own markers, such as <code>New Segment</code>.</li>
+        </ul>
+        <p>Why: a recording much longer than the protocol suggests unmarked stretches, such as set-up or a repeated block. Filters must not be run across breaks, so you need to know where they are.</p>
+
+        <h3>A First Look at the Signal</h3>
+        <ul>
+          <li>Plot a few minutes of each recording.</li>
+          <li>Look for flat channels, channels with no signal, clipping and very large offsets.</li>
+        </ul>
+        <p>Why: to catch a recording that is unusable. This is not channel screening, which comes later and is more careful.</p>
+      </section>
+
+      <section aria-labelledby="outcome">
+        <h2 id="outcome">What You End Up With</h2>
+        <ul>
+          <li><strong>An inventory table</strong> with one row per recording: participant, session, files, sampling rate, channels, duration, marker counts, breaks and notes.</li>
+          <li><strong>A list of issues</strong>, each with a decision: fix a file name, ask the lab, exclude the recording, or look at it during marker labelling.</li>
+          <li><strong>The BIDS mapping</strong>: participant IDs, session labels and the task name. If the condition of each session is blinded (for example drug or placebo), label sessions by visit order and keep the allocation in a separate file.</li>
+        </ul>
+        <p>At the end of the audit you know the data are complete and consistent enough to convert to BIDS, and you know what each file will be called. Nothing has been changed yet. File-name corrections are made in the next step, when the files are copied into <code>sourcedata/</code>, and each one is recorded.</p>
+      </section>
+
+      <nav class="foot-nav" aria-label="Page navigation">
+        <a href="eeg-common-file-types.html">← Common File Types</a>
+        <a href="eeg-bids-folder-structure.html">Next: BIDS Folder Structure →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

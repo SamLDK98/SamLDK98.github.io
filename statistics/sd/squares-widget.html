@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Squared deviations, their average, and its side</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .sq { fill: var(--dev); fill-opacity: 0.05; stroke: var(--dev); stroke-opacity: 0.75; stroke-width: 1.2; }
+  .avg { fill: var(--var); fill-opacity: 0.16; stroke: var(--var); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  .side { stroke: var(--sd); stroke-width: 4; stroke-linecap: round; }
+  .mean { stroke: var(--mean); stroke-width: 1.4; }
+  text.area { fill: var(--dev); }
+  text.ml { fill: var(--mean); text-anchor: middle; }
+  text.vl { fill: var(--var); }
+  text.sl { fill: var(--sd); text-anchor: middle; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" class="drag" viewBox="0 50 600 320" role="img" aria-label="Five points on a line; each deviation from the mean is drawn as a square, and the average of those squares is drawn dashed"></svg>
+  <div class="read" aria-live="polite">
+    average area <b class="c-var" id="var"></b> &nbsp;·&nbsp; its side <b class="c-sd" id="sd"></b>
+  </div>
+  <div class="hint">drag the points</div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // Five values on a line from 0 to 10. Each deviation from the mean is drawn as a square standing on the
+  // line, one side running from the mean to the point (amber). The average of their areas is the dashed
+  // square (purple); its side (green) is the standard deviation.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const L = 40, R = 560, AX = 300, U = (R - L) / 10;
+  const sx = v => L + v * U, vx = px => (px - L) / U;
+  const vals = [1.5, 4, 5, 5.5, 9];
+  let lastY0 = 50;
+  const r2 = x => Math.round(x * 100) / 100;
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+
+  let syncControls = () => {};
+
+  function draw() {
+    const n = vals.length, m = vals.reduce((a, b) => a + b, 0) / n;
+    const variance = vals.reduce((a, v) => a + (v - m) ** 2, 0) / n, sd = Math.sqrt(variance);
+    svg.innerHTML = "";
+    // the squares, largest first so small ones stay visible on top
+    vals.map(v => v - m).map((d, i) => [d, i]).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])).forEach(([d]) => {
+      const s = Math.abs(d) * U; if (s < 0.5) return;
+      el("rect", { class: "sq", x: d < 0 ? sx(m) - s : sx(m), y: AX - s, width: s, height: s });
+      if (Math.abs(d) >= 0.9) el("text", { class: "area", x: d < 0 ? sx(m) - s + 6 : sx(m) + s - 6, y: AX - s + 15, "text-anchor": d < 0 ? "start" : "end" }, r2(d * d));
+    });
+    // Anchor the average square at the mean, extending towards the roomier side of the axis.
+    const a = sd * U, avgX = m <= 5 ? sx(m) : sx(m) - a;
+    el("rect", { class: "avg", x: avgX, y: AX - a, width: a, height: a });
+    // axis
+    el("line", { class: "axis", x1: L, x2: R, y1: AX, y2: AX });
+    for (let v = 0; v <= 10; v++) {
+      el("line", { class: "tick", x1: sx(v), x2: sx(v), y1: AX, y2: AX + 5 });
+      el("text", { class: "tl", x: sx(v), y: AX + 18 }, v);
+    }
+    el("line", { class: "side", x1: avgX, x2: avgX + a, y1: AX + 34, y2: AX + 34 });
+    const top = AX - Math.max(a, ...vals.map(v => Math.abs(v - m) * U)) - 14;
+    el("line", { class: "mean", x1: sx(m), x2: sx(m), y1: top, y2: AX });
+    el("text", { class: "ml", x: sx(m), y: top - 6 }, "mean " + r2(m));
+    // a very large square needs more room above the line: grow the drawing upwards
+    const y0 = Math.min(50, top - 26);
+    svg.setAttribute("viewBox", `0 ${y0} 600 ${370 - y0}`);
+    if (y0 !== lastY0) { lastY0 = y0; if (window.postWidgetHeight) window.postWidgetHeight(); }
+    vals.forEach((v, i) => {
+      el("circle", { class: "pt", cx: sx(v), cy: AX, r: 7 });
+      el("circle", { class: "pt-hit", cx: sx(v), cy: AX, r: 17, "data-i": i });
+    });
+    document.getElementById("var").textContent = r2(variance).toFixed(2);
+    document.getElementById("sd").textContent = r2(sd).toFixed(2);
+    syncControls();
+  }
+
+  let active = null;
+  function toX(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()).x; }
+  svg.addEventListener("pointerdown", e => {
+    const t = e.target; if (!t.dataset || t.dataset.i == null) return;
+    active = +t.dataset.i; svg.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  svg.addEventListener("pointermove", e => {
+    if (active == null) return;
+    const v = Math.max(0, Math.min(10, Math.round(vx(toX(e)) * 2) / 2));
+    if (v !== vals[active]) { vals[active] = v; draw(); }
+  });
+  ["pointerup", "pointercancel"].forEach(t => svg.addEventListener(t, () => { active = null; }));
+  syncControls = window.createPointControls({
+    min: 0, max: 10, step: 0.5, getValues: () => vals,
+    setValue: (i, v) => { vals[i] = v; draw(); }
+  });
+  draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robust Z-Scores | Statistics | Sam Kirwan</title>
+  <meta name="description" content="Robust z-scores replace the mean and standard deviation with the median and scaled median absolute deviation, so extreme values cannot hide themselves. Why 1.4826, how the two scores compare, and where robustness ends." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --freq: #275ca8;
+      --right-column: clamp(5rem, 20vw, 20rem);
+      /* one colour per idea, the same in the prose, the formulae and the widgets */
+      --mean: #275ca8;
+      --dev:  #a8690f;
+      --var:  #71508e;
+      --sd:   #28744b;
+      --alt:  #a63d40;
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    .c-mean { color: var(--mean); } .c-dev { color: var(--dev); } .c-var { color: var(--var); } .c-sd { color: var(--sd); }
+    p .c-mean, p .c-dev, p .c-var, p .c-sd { font-weight: 500; }
+
+    :root { --z: #1d7a80; }
+    .c-z { color: var(--z); } .c-alt { color: var(--alt); }
+    p .c-z, p .c-alt { font-weight: 500; }
+
+    /* figures drawn on the page */
+    figure.plot svg { max-width: 560px; }
+    figure.plot text { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: var(--dim); }
+    figure.plot .axis { stroke: var(--faint); stroke-width: 1.2; }
+    figure.plot .curve { fill: var(--ink); fill-opacity: .06; stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.3; }
+    figure.plot .mean { stroke: var(--mean); stroke-width: 1.3; stroke-dasharray: 3 3; }
+    figure.plot .val { stroke: var(--z); stroke-width: 2; }
+    figure.plot text.val-l { fill: var(--z); text-anchor: middle; font-size: 13px; }
+    figure.plot .bar.raw { fill: var(--ink); fill-opacity: .55; }
+    figure.plot .bar.z { fill: var(--z); fill-opacity: .7; }
+    figure.plot text.zt { fill: var(--z); }
+    figure.plot .norm { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 4 3; }
+    figure.plot figcaption { margin-top: .5rem; font-size: 1rem; color: var(--dim); }
+
+    /* the formula, with each part named underneath */
+    .formula { text-align: center; margin: 2rem 0 0.4rem; font-size: clamp(1.2rem, 3vw, 1.45rem); color: var(--ink); overflow-x: auto; }
+    .formula mjx-container[display="true"] { margin: 0 !important; }
+    .steps { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.2rem 1.6rem; margin: 0.6rem 0 2rem;
+             font-family: "IBM Plex Mono", monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+    .steps span::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .45rem; background: currentColor; vertical-align: 0.02rem; }
+    .steps span { font-weight: 400; }
+
+    table.worked td, table.worked th { padding-right: 2.2rem; }
+    table.worked td:last-child, table.worked th:last-child { padding-right: 0; }
+    table.worked td.z { color: var(--z); }
+    table.worked td.r { color: var(--alt); }
+    table.worked td.d { color: var(--dev); }
+    table.worked tr.lit td { border-bottom-color: var(--faint); }
+    table.worked tr.lit td:first-child { box-shadow: inset 2px 0 0 var(--alt); padding-left: .6rem; }
+
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+      table.worked td, table.worked th { padding-right: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <a class="crumb" href="statistics.html">Statistics</a>
+      <h1>Robust Z-Scores</h1>
+    </header>
+    <main>
+
+<section aria-label="The problem">
+  <p>A <a href="statistics-z-scores.html">z-score</a> measures a value against the mean and standard deviation of its group. An extreme value is part of that group, so it drags the mean towards itself and stretches the standard deviation, and its own z-score stays small. In a group of nine, it can never pass 2.83.</p>
+  <p>A <strong>robust z-score</strong> measures against a centre and a spread that one extreme value cannot drag.</p>
+</section>
+
+<section aria-labelledby="swaps"><h2 id="swaps">Two Swaps</h2>
+  <p>The mean is replaced by the <strong>median</strong>: the middle value once the data are sorted. The standard deviation is replaced by the <a href="statistics-median-absolute-difference.html">median absolute deviation</a> (MAD): the median distance of the values from their median. An extreme value is only one more value at the end of the queue; it cannot move either middle very far.</p>
+  <iframe class="expo-widget" src="statistics/robust-z/rulers-widget.html" title="Interactive: drag one of nine values from 15 to 80; a ruler built from the mean and standard deviation is dragged and stretched with it, while a ruler built from the median and scaled MAD stays with the rest of the data" style="height: 330px" scrolling="no" loading="lazy"></iframe>
+  <p>Both rulers measure distance from a centre in units of spread. Drag the ringed value and the <span class="c-z">teal</span> ruler, built from the mean and standard deviation, follows it and stretches, so the value never gets far along it. The <span class="c-alt">red</span> ruler, built from the median and MAD, stays with the bulk of the data, and the value runs off its end.</p>
+  <div class="formula">\[ \color{#a63d40}{z_{\text{robust}}} = \frac{\color{#a8690f}{x - \text{median}}}{\color{#a63d40}{1.4826 \times \text{MAD}}} \]</div>
+  <div class="steps" aria-hidden="true"><span class="c-dev">distance from the median</span><span class="c-alt">scaled MAD</span></div>
+</section>
+
+<section aria-labelledby="scaling"><h2 id="scaling">Why 1.4826?</h2>
+  <p>The MAD is smaller than the standard deviation. For normally distributed data, half of all values lie within 0.6745 standard deviations of the centre, so that is what the MAD comes out as. Multiplying by <span class="nw">1 / 0.6745 ≈ 1.4826</span> stretches it back to the size of a standard deviation.</p>
+  <iframe class="expo-widget" src="statistics/robust-z/scaling-widget.html" title="Interactive: on a normal curve, shade the region within one standard deviation, one MAD, and one scaled MAD of the centre: 68%, 50% and 68%" style="height: 340px" scrolling="no" loading="lazy"></iframe>
+  <p>The scaling puts the two scores in the same units, so on clean, normal data a robust z-score of 2 means roughly what a z-score of 2 does. It is a conversion, not a threshold. The same score is sometimes called a <strong>modified z-score</strong> and written <span class="nw">0.6745 (x − median) / MAD</span>, which is identical.</p>
+</section>
+
+<section aria-labelledby="example"><h2 id="example">A Worked Example</h2>
+  <p>Eight ordinary values and one artefact: <strong>9, 10, 10, 11, 12, 12, 13, 14, 60</strong>. The median is 12. The distances from it, sorted, are 0, 0, 1, 1, 2, 2, 2, 3, 48, so the MAD is 2 and the scaled MAD is <span class="nw">2 × 1.4826 = 2.97</span>.</p>
+  <table class="worked">
+    <thead><tr><th>Value</th><th>From median</th><th>Z-score</th><th>Robust z</th></tr></thead>
+    <tbody>
+      <tr><td class="num">9</td><td class="num d">3</td><td class="num z">−0.51</td><td class="num r">−1.01</td></tr>
+      <tr><td class="num">10</td><td class="num d">2</td><td class="num z">−0.44</td><td class="num r">−0.67</td></tr>
+      <tr><td class="num">10</td><td class="num d">2</td><td class="num z">−0.44</td><td class="num r">−0.67</td></tr>
+      <tr><td class="num">11</td><td class="num d">1</td><td class="num z">−0.38</td><td class="num r">−0.34</td></tr>
+      <tr><td class="num">12</td><td class="num d">0</td><td class="num z">−0.31</td><td class="num r">0</td></tr>
+      <tr><td class="num">12</td><td class="num d">0</td><td class="num z">−0.31</td><td class="num r">0</td></tr>
+      <tr><td class="num">13</td><td class="num d">1</td><td class="num z">−0.25</td><td class="num r">+0.34</td></tr>
+      <tr><td class="num">14</td><td class="num d">2</td><td class="num z">−0.18</td><td class="num r">+0.67</td></tr>
+      <tr class="lit"><td class="num">60</td><td class="num d">48</td><td class="num z">+2.82</td><td class="num r">+16.19</td></tr>
+    </tbody>
+  </table>
+  <p>The artefact&rsquo;s z-score is <span class="c-z">2.82</span>; its robust z-score is <span class="c-alt">16.19</span>. The ordinary scores also misdescribe everything else: with the mean pulled up to 16.8, every ordinary value appears below average. The robust scores place them evenly around zero.</p>
+</section>
+
+<section aria-labelledby="flagging"><h2 id="flagging">Clean Data and Dirty Data</h2>
+  <p>Plot each value at its z-score across and its robust z-score up, and the difference between the two becomes a picture.</p>
+  <iframe class="expo-widget" src="statistics/robust-z/flagging-widget.html" title="Interactive: sixty ordinary values plus 0, 3 or 8 artefacts, each plotted at its z-score and robust z-score, with bands showing which are flagged beyond ±3 by each" style="height: 470px" scrolling="no" loading="lazy"></iframe>
+  <p>On clean data the points lie along the diagonal: the two scores agree, and little is lost by using the robust one. Add artefacts and the z-scores of everything shrink. With three artefacts, both scores still catch them. With eight, the artefacts stretch the standard deviation so far that every one slides back under the cut-off of 3, while their robust z-scores stay well above it. The more artefacts there are, the better they hide from the ordinary score.</p>
+</section>
+
+<section aria-labelledby="limits"><h2 id="limits">What Robust Means</h2>
+  <p>Robust means resistant, not immune. The median stays among the good values only while they are the majority.</p>
+  <iframe class="expo-widget" src="statistics/robust-z/breakdown-widget.html" title="Interactive: replace 0 to 14 of twenty values with bad values; the mean and standard deviation shift at once, while the median and scaled MAD hold until half the values are bad" style="height: 300px" scrolling="no" loading="lazy"></iframe>
+  <p>Every bad value shifts the <span class="c-sd">mean and standard deviation</span>. The <span class="c-alt">median and MAD</span> barely move until half the values are bad; then the median crosses into the bad group, and the bad values start to look normal. This tipping point, 50%, is called the <strong>breakdown point</strong>. It is the highest any measure of centre can have; the mean&rsquo;s is zero, since one value can move it anywhere.</p>
+  <p>Two practical points. If more than half the values are identical, the MAD is zero and the robust z-score is undefined, so software has to handle that case. And no cut-off is built in: 3.5 is a common choice for this score, but where to draw the line is a separate decision.</p>
+  <p>Reference: <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm">NIST: Detection of Outliers</a>.</p>
+</section>
+
+      <nav class="foot-nav" aria-label="Page navigation"><a href="statistics-z-scores.html">← Z-Scores</a><a href="statistics-median-absolute-difference.html">Median Absolute Deviation →</a></nav>
+    </main>
+  </div>
+  <script>
+    // Each widget reports its own height, so no frame ever scrolls.
+    window.addEventListener("message", function (e) {
+      if (!e.data || e.data.type !== "expo-widget-height") return;
+      document.querySelectorAll("iframe.expo-widget").forEach(function (f) {
+        if (f.contentWindow === e.source) f.style.height = e.data.height + "px";
+      });
+    });
+  </script>
+</body>
+</html>

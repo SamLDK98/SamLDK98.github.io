@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>One extreme value and the standard deviation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .band-sd { fill: var(--sd); fill-opacity: 0.16; stroke: var(--sd); stroke-width: 1.2; }
+  .band-mad { fill: var(--alt); fill-opacity: 0.12; stroke: var(--alt); stroke-width: 1.2; }
+  .c-sd-l { stroke: var(--sd); stroke-width: 2; }
+  .c-mad-l { stroke: var(--alt); stroke-width: 2; }
+  .ring { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-opacity: 0.5; }
+  text.sdl { fill: var(--sd); }
+  text.madl { fill: var(--alt); }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" class="drag" viewBox="0 0 600 200" role="img"></svg>
+  <div class="read" aria-live="polite">
+    standard deviation <b class="c-sd" id="sd"></b> &nbsp;·&nbsp; scaled MAD <b class="c-alt" id="mad"></b>
+  </div>
+  <div class="hint">drag the ringed point</div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // Nine values; the last can be dragged as far as 40. The green band spans one standard deviation
+  // either side of the mean; the red band one scaled median absolute deviation (MAD × 1.4826) either side
+  // of the median. Dragging the ringed value away stretches the green band; the red one barely moves.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const L = 20, R = 580, AX = 150, U = (R - L) / 40;
+  const sx = v => L + v * U, vx = px => (px - L) / U;
+  const fixed = [3, 4, 4, 5, 5, 5, 6, 6];
+  let out = 7;
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  const median = a => { const s = [...a].sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+
+  let syncControls = () => {};
+
+  function draw() {
+    const v = fixed.concat(out), n = v.length;
+    const m = v.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / n);
+    const md = median(v), mad = 1.4826 * median(v.map(x => Math.abs(x - md)));
+    svg.innerHTML = "";
+    // the two bands
+    const a = Math.max(L, sx(m - sd)), b = Math.min(R, sx(m + sd));   // kept within the axis
+    el("rect", { class: "band-sd", x: a, y: 27, width: b - a, height: 22, rx: 2 });
+    el("line", { class: "c-sd-l", x1: sx(m), x2: sx(m), y1: 27, y2: 49 });
+    el("rect", { class: "band-mad", x: sx(md - mad), y: 69, width: 2 * mad * U, height: 22, rx: 2 });
+    el("line", { class: "c-mad-l", x1: sx(md), x2: sx(md), y1: 69, y2: 91 });
+    el("text", { class: "sdl", x: L, y: 20 }, "mean ± standard deviation");
+    el("text", { class: "madl", x: L, y: 62 }, "median ± scaled MAD");
+    // axis
+    el("line", { class: "axis", x1: L, x2: R, y1: AX, y2: AX });
+    for (let t = 0; t <= 40; t += 5) {
+      el("line", { class: "tick", x1: sx(t), x2: sx(t), y1: AX, y2: AX + 5 });
+      el("text", { class: "tl", x: sx(t), y: AX + 18 }, t);
+    }
+    // the values, stacked where they repeat
+    const seen = {};
+    fixed.forEach(x => { const k = seen[x] = (seen[x] || 0) + 1; el("circle", { class: "pt", cx: sx(x), cy: AX - 8 - (k - 1) * 12, r: 5, style: "cursor:default" }); });
+    const k = (seen[out] || 0);
+    const oy = AX - 8 - k * 12;
+    el("circle", { class: "pt", cx: sx(out), cy: oy, r: 5 });
+    el("circle", { class: "ring", cx: sx(out), cy: oy, r: 9 });
+    el("circle", { class: "pt-hit", cx: sx(out), cy: oy, r: 18, "data-i": 0 });
+    document.getElementById("sd").textContent = sd.toFixed(2);
+    document.getElementById("mad").textContent = mad.toFixed(2);
+    svg.setAttribute("aria-label", `Nine values, the last at ${out}. Standard deviation ${sd.toFixed(2)}, scaled median absolute deviation ${mad.toFixed(2)}.`);
+    syncControls();
+  }
+
+  let active = false;
+  function toX(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()).x; }
+  svg.addEventListener("pointerdown", e => {
+    if (!e.target.dataset || e.target.dataset.i == null) return;
+    active = true; svg.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!active) return;
+    const v = Math.max(0, Math.min(40, Math.round(vx(toX(e)) * 2) / 2));
+    if (v !== out) { out = v; draw(); }
+  });
+  ["pointerup", "pointercancel"].forEach(t => svg.addEventListener(t, () => { active = false; }));
+  syncControls = window.createPointControls({
+    min: 0, max: 40, step: 0.5, labels: ["Ringed point"], getValues: () => [out],
+    setValue: (i, v) => { out = v; draw(); }
+  });
+  draw();
+</script>
+</body>
+</html>

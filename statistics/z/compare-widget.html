@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Comparing two marks with z-scores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .curve { fill: var(--ink); fill-opacity: 0.06; stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 1.3; }
+  .mean { stroke: var(--mean); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .mark { stroke: var(--z); stroke-width: 2.4; }
+  text.mk { fill: var(--z); text-anchor: middle; font-size: 12px; }
+  text.rowl { fill: var(--ink); }
+  text.axl { text-anchor: middle; fill: var(--dim); }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 285" role="img"></svg>
+  <div class="choices" role="group" aria-label="Scale">
+    <button type="button" data-s="0" aria-pressed="true">marks</button>
+    <button type="button" data-s="1" aria-pressed="false">z-scores</button>
+  </div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // One student's marks in two tests. Test A: class mean 60, standard deviation 8, the student scored 74.
+  // Test B: class mean 70, standard deviation 4, the student scored 76. In marks, B looks better.
+  // Standardised, each class's curve lands on the same shape, and A turns out to be the stronger result.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const L = 30, R = 570, C = (L + R) / 2, W = R - L;
+  const rows = [
+    { name: "test A", mu: 60, sd: 8, x: 74, base: 100 },
+    { name: "test B", mu: 70, sd: 4, x: 76, base: 225 }
+  ];
+  const H = 70;
+  // marks: one shared scale from 30 to 100; z-scores: each row on its own, from −4 to 4
+  const K0 = W / 70;
+  const target = (r, s) => s === 0 ? { A: L - 30 * K0, K: K0 } : { A: C - (W / 8) / r.sd * r.mu, K: (W / 8) / r.sd };
+  let stage = 0, cur = rows.map(r => target(r, 0)), anim = null;
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  const fz = z => (z < 0 ? "−" : "+") + Math.abs(z).toFixed(2);
+
+  function draw() {
+    svg.innerHTML = "";
+    rows.forEach((r, i) => {
+      const m = cur[i], px = x => m.A + m.K * x, b = r.base;
+      // the spread of the class's marks, drawn at the same height for both classes
+      let d = "";
+      for (let j = 0; j <= 160; j++) {
+        const z = -4.2 + 8.4 * j / 160, x = r.mu + z * r.sd, X = Math.max(L, Math.min(R, px(x)));
+        d += (j ? " L" : "M") + X.toFixed(1) + " " + (b - H * Math.exp(-z * z / 2)).toFixed(1);
+      }
+      el("path", { class: "curve", d: d + ` L${Math.min(R, px(r.mu + 4.2 * r.sd))} ${b} L${Math.max(L, px(r.mu - 4.2 * r.sd))} ${b} Z` });
+      el("line", { class: "axis", x1: L, x2: R, y1: b, y2: b });
+      el("line", { class: "mean", x1: px(r.mu), x2: px(r.mu), y1: b - H, y2: b });
+      el("line", { class: "mark", x1: px(r.x), x2: px(r.x), y1: b - H - 6, y2: b });
+      el("text", { class: "mk", x: px(r.x), y: b - H - 12 }, stage ? "z = " + fz((r.x - r.mu) / r.sd) : r.x);
+      el("text", { class: "rowl", x: L, y: b - H + 4 }, r.name);
+      // ticks: marks every 10, or z every 1
+      if (stage === 0) for (let t = 30; t <= 100; t += 10) { el("line", { class: "tick", x1: px(t), x2: px(t), y1: b, y2: b + 5 }); el("text", { class: "tl", x: px(t), y: b + 18 }, t); }
+      else for (let z = -4; z <= 4; z++) { const x = px(r.mu + z * r.sd); el("line", { class: "tick", x1: x, x2: x, y1: b, y2: b + 5 }); el("text", { class: "tl", x, y: b + 18 }, z === 0 ? "0" : (z < 0 ? "−" : "") + Math.abs(z)); }
+    });
+    el("text", { class: "axl", x: C, y: 277 }, stage ? "standard deviations from the class mean" : "mark out of 100");
+    svg.setAttribute("aria-label", stage
+      ? "In this normal-distribution illustration, both standardised curves coincide; test A's mark is 1.75 standard deviations above its mean, test B's 1.5."
+      : "Test A: class mean 60, the student scored 74. Test B: class mean 70, the student scored 76.");
+  }
+
+  function go(s) {
+    const from = cur.map(m => ({ ...m })), to = rows.map(r => target(r, s)), t0 = performance.now();
+    const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
+    stage = s; cancelAnimationFrame(anim);
+    (function step(t) {
+      const p = dur ? Math.min(1, (t - t0) / dur) : 1, e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+      cur = from.map((f, i) => ({ A: f.A + (to[i].A - f.A) * e, K: f.K + (to[i].K - f.K) * e }));
+      draw(); if (p < 1) anim = requestAnimationFrame(step);
+    })(t0);
+  }
+  document.querySelectorAll(".choices button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".choices button").forEach(c => c.setAttribute("aria-pressed", c === b));
+    go(+b.dataset.s);
+  }));
+  draw();
+</script>
+</body>
+</html>

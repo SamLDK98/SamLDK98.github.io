@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>An artefact, the standard deviation and the MAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .trace { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; }
+  .art { fill: none; stroke: var(--dev); stroke-width: 1.4; }
+  .zero { stroke: var(--hair); stroke-width: 1; }
+  .b-sd { fill: var(--sd); fill-opacity: 0.18; stroke: var(--sd); stroke-width: 1.2; }
+  .b-mad { fill: var(--alt); fill-opacity: 0.14; stroke: var(--alt); stroke-width: 1.2; }
+  text.sdl { fill: var(--sd); text-anchor: middle; } text.madl { fill: var(--alt); text-anchor: middle; }
+  text.al { fill: var(--dev); text-anchor: middle; }
+  text.yl { text-anchor: end; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 245" role="img"></svg>
+  <div class="read" aria-live="polite">standard deviation <b class="c-sd" id="sd"></b> &nbsp;·&nbsp; scaled MAD <b class="c-alt" id="mad"></b></div>
+  <div class="lab">size of the artefact</div>
+  <input type="range" id="s" min="0" max="400" step="10" value="0" aria-label="Size of the artefact in microvolts" />
+</div>
+
+<script src="../widget-base.js"></script>
+<script src="signals.js"></script>
+<script>
+  // Two seconds of an EEG-like signal (250 Hz) with a blink-like artefact a quarter of a second wide,
+  // whose height the slider sets. Right: one standard deviation (green) and one scaled MAD (red)
+  // either side of zero, on the same scale as the trace. The artefact inflates the first and barely
+  // touches the second. Above 70 µV the trace is cut off at the top, with the artefact's peak labelled.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot"), S = document.getElementById("s");
+  const N = 500, L = 44, TR = 470, MID = 115, YS = 1.25, TOP = 22;
+  const yOf = v => MID - v * YS;
+  const r = Sig.rng(5), bg = Sig.eegNoise(N, 6, r);
+  const base = Float64Array.from({ length: N }, (_, i) => 12 * Math.sin(2 * Math.PI * 10 * i / 250 + 1) + bg[i]);
+  const C = 300, W = 18;   // the artefact: centred at sample 300, width about a quarter of a second
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function draw() {
+    const h = +S.value;
+    const x = Float64Array.from(base, (v, i) => v + h * Math.exp(-0.5 * ((i - C) / W) ** 2));
+    const m = Sig.mean(x), sd = Sig.std(x), md = Sig.median(x), mad = Sig.smad(x);
+    svg.innerHTML = "";
+    const defs = el("defs", {}), cp = document.createElementNS(NS, "clipPath");
+    cp.setAttribute("id", "c"); defs.appendChild(cp);
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", 0); rect.setAttribute("y", TOP); rect.setAttribute("width", 600); rect.setAttribute("height", 200);
+    cp.appendChild(rect);
+    el("line", { class: "zero", x1: L, x2: TR, y1: MID, y2: MID });
+    el("path", { class: "trace", d: Sig.path(x, L, TR, yOf), "clip-path": "url(#c)" });
+    if (h > 70) el("text", { class: "al", x: L + (TR - L) * C / (N - 1), y: TOP - 6 }, "↑ " + Math.round(Math.max(...x)) + " µV");
+    // the two measures, as bands either side of zero
+    el("rect", { class: "b-sd", x: 494, y: Math.max(TOP, yOf(sd)), width: 30, height: Math.min(yOf(-sd), 222) - Math.max(TOP, yOf(sd)) });
+    el("rect", { class: "b-mad", x: 546, y: yOf(mad), width: 30, height: 2 * mad * YS });
+    el("text", { class: "sdl", x: 509, y: 238 }, "SD");
+    el("text", { class: "madl", x: 561, y: 238 }, "MAD");
+    el("line", { class: "axis", x1: L, x2: L, y1: yOf(60), y2: yOf(-60) });
+    [-60, -30, 0, 30, 60].forEach(v => el("text", { class: "yl", x: L - 6, y: yOf(v) + 4 }, (v < 0 ? "−" : "") + Math.abs(v)));
+    el("text", { class: "yl", x: L - 6, y: yOf(60) - 14 }, "µV");
+    document.getElementById("sd").textContent = sd.toFixed(1) + " µV";
+    document.getElementById("mad").textContent = mad.toFixed(1) + " µV";
+    svg.setAttribute("aria-label", `Two seconds of an EEG-like signal with a ${h} microvolt artefact. Standard deviation ${sd.toFixed(1)}, scaled MAD ${mad.toFixed(1)} microvolts.`);
+  }
+  S.addEventListener("input", draw);
+  draw();
+</script>
+</body>
+</html>

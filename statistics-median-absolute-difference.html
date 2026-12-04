@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Median Absolute Difference | Statistics | Sam Kirwan</title>
+  <meta name="description" content="See how median absolute deviation measures spread. Explore the calculation, change the numbers, and move an outlier." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --base: #875a12;
+      --exp: #275ca8;
+      --power: #71508e;
+      --value: #28744b;
+      --freq: #275ca8;
+      --amp: #875a12;
+      --pow: #28744b;
+      --right-column: clamp(5rem, 20vw, 20rem);
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    caption { text-align: left; color: var(--dim); margin-bottom: .6rem; }
+    table { max-width: 100%; }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+    }
+
+    .visual, .lab { margin: 1.6rem 0; padding: clamp(1rem, 4vw, 1.6rem); border: 1px solid var(--hair); border-radius: 8px; background: rgba(255,255,255,.21); }
+    .visual svg, .lab svg { display: block; width: 100%; height: auto; }
+    .visual figcaption, .hint, .lab label, .small { font-size: 1rem; line-height: 1.5; color: var(--dim); }
+    .visual figcaption { margin-top: .7rem; }
+    .lab h3 { margin: 1.6rem 0 .7rem; font-size: 1.2rem; }
+    .lab h3:first-child { margin-top: 0; }
+    .lab label { display: block; margin-bottom: .5rem; color: var(--ink); }
+    input[type=text] { width: 100%; padding: .75rem; font: 1rem 'IBM Plex Mono', monospace; color: var(--ink); background: rgba(255,255,255,.4); border: 1px solid var(--faint); border-radius: 4px; }
+    input[type=range] { width: 100%; min-height: 44px; accent-color: var(--base); cursor: pointer; }
+    button { min-height: 44px; padding: .45rem .7rem; font: inherit; font-size: 1rem; background: transparent; border: 1px solid var(--faint); border-radius: 4px; color: var(--ink); cursor: pointer; }
+    button:hover { background: rgba(135,90,18,.1); }
+    button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--freq); outline-offset: 3px; }
+    .presets { display: flex; gap: .5rem; flex-wrap: wrap; margin: .65rem 0; }
+    .tokens { display:flex; flex-wrap:wrap; gap: .4rem; margin: .7rem 0; padding: 0; list-style: none; }
+    .tokens li { margin:0; padding:.3rem .6rem; background:rgba(255,255,255,.35); border:1px solid var(--hair); border-radius:4px; font:1rem/1.5 'IBM Plex Mono',monospace; }
+    .tokens li.middle { color: #fff9ee; background:#875a12; border-color:#875a12; }
+    .distance-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(80px,1fr)); gap:.5rem; margin:.8rem 0; }
+    .distance { text-align:center; padding:.5rem .2rem; border:1px solid var(--hair); border-radius:4px; }
+    .distance span { display:block; font: .9rem/1.6 'IBM Plex Mono',monospace; }
+    .distance .arrow { font-size:1.5rem; color:var(--base); }
+    .answer { font-size:1.35rem; color:var(--ink); margin-top:.7rem; }
+    .error { font-size:1rem; color:#892b23; }
+    .results { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0; }
+    .results dt { font-size:.95rem; color:var(--dim); }
+    .results dd { font: 1.7rem/1.5 'IBM Plex Mono',monospace; color:var(--ink); }
+    .bar-track { height:10px; background:rgba(29,26,22,.08); border-radius:5px; overflow:hidden; margin-top:.4rem; }
+    .bar-track span { display:block; height:100%; background:var(--base); min-width:1px; }
+    .results > div:last-child .bar-track span { background:var(--freq); }
+    details { border-top:1px solid var(--hair); padding-top:1rem; margin:2rem 0; }
+    summary { cursor:pointer; font-size:1.2rem; color:var(--ink); }
+    details p { margin-top:.8rem; }
+    .source { font-size:.95rem; color:var(--dim); }
+    .foot-nav { flex-wrap:wrap; gap:1rem; }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <a class="crumb" href="statistics.html">Statistics</a>
+      <h1>Median Absolute Difference</h1>
+    </header>
+    <main>
+      <section aria-labelledby="mad">
+        <h2 id="mad">How Far from the Middle?</h2>
+        <p><strong>Median absolute deviation (MAD)</strong> describes how spread out a set of numbers is: find the median, measure every value&rsquo;s distance from it, then take the median of those distances.</p>
+        <figure class="visual">
+          <svg viewBox="0 0 560 230" role="img" aria-labelledby="spread-title spread-desc">
+            <title id="spread-title">Same centre, different spread</title>
+            <desc id="spread-desc">The values 4, 5, 6, 7, 8 have median 6 and MAD 1. The values 0, 3, 6, 9, 12 have the same median but MAD 3. Both rows use the same scale.</desc>
+            <g font-family="Georgia,serif" fill="#1d1a16" font-size="18"><text x="12" y="25">Close together</text><text x="12" y="126">Farther apart</text></g>
+            <g stroke="#1d1a16" opacity=".25"><path d="M40 67H520 M40 168H520"/><path d="M280 42V90 M280 143V191" stroke-dasharray="4 4"/></g>
+            <g fill="#875a12"><circle cx="200" cy="67" r="7"/><circle cx="240" cy="67" r="7"/><circle cx="280" cy="67" r="7"/><circle cx="320" cy="67" r="7"/><circle cx="360" cy="67" r="7"/></g>
+            <g fill="#275ca8"><circle cx="40" cy="168" r="7"/><circle cx="160" cy="168" r="7"/><circle cx="280" cy="168" r="7"/><circle cx="400" cy="168" r="7"/><circle cx="520" cy="168" r="7"/></g>
+            <g font-family="monospace" text-anchor="middle" fill="#1d1a16" font-size="15"><text x="200" y="96">4</text><text x="240" y="96">5</text><text x="280" y="96">6</text><text x="320" y="96">7</text><text x="360" y="96">8</text><text x="40" y="197">0</text><text x="160" y="197">3</text><text x="280" y="197">6</text><text x="400" y="197">9</text><text x="520" y="197">12</text></g>
+            <g text-anchor="end" font-family="Georgia,serif" font-size="18"><text x="545" y="25" fill="#875a12">MAD = 1</text><text x="545" y="126" fill="#275ca8">MAD = 3</text></g>
+          </svg>
+          <figcaption>Both sets have a median of 6. The more spread-out set has the larger MAD.</figcaption>
+        </figure>
+      </section>
+      <section aria-labelledby="calculate">
+        <h2 id="calculate">Follow the Calculation</h2>
+        <p><strong>Median</strong> means the middle value after sorting. With an even number of values, average the two middle ones. <strong>Absolute distance</strong> ignores direction: 2 below and 2 above both count as 2.</p>
+        <div class="lab" aria-label="Interactive MAD calculator">
+          <label for="values">Try your own numbers, separated by commas</label>
+          <input id="values" type="text" value="1, 2, 3, 4, 10" spellcheck="false" aria-describedby="values-help values-error">
+          <div class="presets"><button type="button" data-values="1, 2, 3, 4, 10">Five values</button><button type="button" data-values="1, 2, 4, 7">Even number</button><button type="button" data-values="5, 5, 5, 5, 20">Repeated values</button></div>
+          <p class="hint" id="values-help">Use 3–15 finite numbers between −1,000,000 and 1,000,000. Decimals and negative numbers work too.</p>
+          <p class="error" id="values-error" role="status"></p>
+          <noscript><p>Enable JavaScript to edit the examples. For 1, 2, 3, 4, 10, the median is 3; the sorted distances are 0, 1, 1, 2, 7, so MAD is 1.</p></noscript>
+          <div id="working">
+            <h3>1. Find the median of the values</h3>
+            <ol class="tokens" id="ordered-values" aria-label="Values in ascending order"></ol>
+            <p class="hint" id="centre-explanation"></p>
+            <h3>2. Measure each distance from that median</h3>
+            <p class="hint">Original value ↓ absolute distance</p>
+            <div class="distance-grid" id="distances"></div>
+            <h3>3. Sort the distances and find their median</h3>
+            <ol class="tokens" id="ordered-distances" aria-label="Distances in ascending order"></ol>
+            <p class="answer" id="mad-answer" role="status"></p>
+          </div>
+        </div>
+        <p>MAD keeps the original units. If the numbers are lengths in centimetres, MAD is also in centimetres.</p>
+      </section>
+      <section aria-labelledby="outlier-heading">
+        <h2 id="outlier-heading">Move One Value Far Away</h2>
+        <p>A median depends on position in the ordered set. Making an already extreme value much larger may leave that middle position unchanged. This makes MAD <strong>robust</strong>: less sensitive to outliers.</p>
+        <div class="lab" aria-label="Compare MAD and standard deviation as an outlier moves">
+          <label for="outlier">Last value: <output id="outlier-value" for="outlier">10</output></label>
+          <input id="outlier" type="range" min="5" max="100" step="1" value="10">
+          <svg id="outlier-plot" viewBox="0 0 560 120" role="img" aria-label="The values 1, 2, 3, 4 and 10 on a fixed scale from 0 to 100"></svg>
+          <p class="hint">Same scale throughout: 0 to 100. The first four values stay at 1, 2, 3 and 4.</p>
+          <dl class="results" aria-live="polite">
+            <div><dt>MAD</dt><dd id="outlier-mad">1</dd><div class="bar-track" aria-hidden="true"><span id="mad-bar"></span></div></div>
+            <div><dt>Standard deviation</dt><dd id="outlier-sd">3.16</dd><div class="bar-track" aria-hidden="true"><span id="sd-bar"></span></div></div>
+          </dl>
+          <p class="hint">Bars share a 0–40 scale. Standard deviation is calculated for these five values as a population.</p>
+          <p class="small" id="outlier-explanation"></p>
+        </div>
+        <p>Robust does not mean unaffected by every change. Try the repeated-values preset above: MAD can be zero even when some values differ, because more than half the distances are zero.</p>
+      </section>
+      <details>
+        <summary>Why is MAD sometimes multiplied by 1.4826?</summary>
+        <p><strong>Scaled MAD = MAD × 1.4826.</strong> This puts it on a standard-deviation scale calibrated to a normal distribution. The unscaled MAD is still the median of the absolute distances.</p>
+        <p>For a normal distribution, the population MAD is about 0.6745 times its standard deviation; 1.4826 is the reciprocal. For a finite sample or a different distribution, scaled MAD need not equal ordinary standard deviation.</p>
+      </details>
+      <p class="source">Further reading: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html">MAD and normal scaling</a> · <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm">Measures of spread</a>.</p>
+      <nav class="foot-nav" aria-label="Page navigation"><a href="statistics.html">← Statistics</a><a href="statistics-robust-z-scores.html">Robust Z-Scores →</a></nav>
+    </main>
+  </div>
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const sorted = xs => [...xs].sort((a,b) => a-b);
+    const median = xs => { const s=sorted(xs), n=s.length; return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2; };
+    const mad = xs => { const m=median(xs); return median(xs.map(x=>Math.abs(x-m))); };
+    const fmt = x => new Intl.NumberFormat('en-GB',{maximumFractionDigits:4}).format(Object.is(x,-0)?0:x);
+    function tokens(id,xs) {
+      const s=sorted(xs), n=s.length, first=Math.floor((n-1)/2), last=Math.floor(n/2);
+      $(id).replaceChildren(...s.map((x,i)=>{const li=document.createElement('li');li.textContent=fmt(x);if(i===first||i===last){li.className='middle';li.setAttribute('aria-label',fmt(x)+', middle value');}return li;}));
+    }
+    function update() {
+      const parts=$('values').value.trim().split(/[,;\s]+/), xs=parts.map(Number);
+      if(parts.some(p=>p==='')||xs.length<3||xs.length>15||xs.some(x=>!Number.isFinite(x)||Math.abs(x)>1000000)) {
+        $('values-error').textContent='Enter 3–15 numbers in the allowed range. The calculation below shows your last valid set.';
+        $('values').setAttribute('aria-invalid','true');return;
+      }
+      $('values-error').textContent='';$('values').removeAttribute('aria-invalid');
+      const m=median(xs);tokens('ordered-values',xs);tokens('ordered-distances',xs.map(x=>Math.abs(x-m)));
+      $('centre-explanation').textContent=xs.length%2?`The highlighted middle value is ${fmt(m)}.`:`Average the two highlighted middle values: median = ${fmt(m)}.`;
+      $('distances').replaceChildren(...xs.map(x=>{const el=document.createElement('div');el.className='distance';const a=document.createElement('span'),arrow=document.createElement('span'),b=document.createElement('span');a.textContent=fmt(x);arrow.textContent='↓';arrow.className='arrow';arrow.setAttribute('aria-hidden','true');b.textContent=fmt(Math.abs(x-m));el.append(a,arrow,b);el.setAttribute('aria-label',`${fmt(x)} is ${fmt(Math.abs(x-m))} from the median ${fmt(m)}`);return el;}));
+      const ds=sorted(xs.map(x=>Math.abs(x-m)));
+      $('mad-answer').textContent=xs.length%2?`MAD = ${fmt(mad(xs))}`:`MAD = (${fmt(ds[xs.length/2-1])} + ${fmt(ds[xs.length/2])}) / 2 = ${fmt(mad(xs))}`;
+    }
+    $('values').addEventListener('input',update);
+    document.querySelectorAll('[data-values]').forEach(b=>b.addEventListener('click',()=>{$('values').value=b.dataset.values;update();}));
+    function outlier() {
+      const v=Number($('outlier').value),xs=[1,2,3,4,v],mean=xs.reduce((a,b)=>a+b,0)/xs.length;
+      const sd=Math.sqrt(xs.reduce((s,x)=>s+(x-mean)**2,0)/xs.length),d=mad(xs);
+      $('outlier-value').textContent=v;$('outlier-mad').textContent=fmt(d);$('outlier-sd').textContent=sd.toFixed(2);
+      $('mad-bar').style.width=(d/40*100)+'%';$('sd-bar').style.width=(sd/40*100)+'%';
+      $('outlier-explanation').textContent=`Median = 3. The distances sort to 0, 1, 1, 2, ${v-3}. Their middle value stays at 1.`;
+      const plot=$('outlier-plot');plot.setAttribute('aria-label',`Values 1, 2, 3, 4 and ${v} on a fixed scale from 0 to 100; median 3.`);
+      const cx=x=>30+x*5;
+      plot.innerHTML=`<path d="M30 83H530" stroke="#1d1a16" opacity=".3"/><g fill="#1d1a16" font-size="15" font-family="monospace"><text x="30" y="110" text-anchor="middle">0</text><text x="280" y="110" text-anchor="middle">50</text><text x="530" y="110" text-anchor="middle">100</text></g><path d="M${cx(3)} 12V85" stroke="#875a12" stroke-dasharray="3 3"/><text x="70" y="23" fill="#875a12" font-family="Georgia,serif" font-size="17">median = 3</text>`+xs.map((x,i)=>`<circle cx="${cx(x)}" cy="${i<4?43+i*11:45}" r="5" fill="${i===4?'#275ca8':'#875a12'}"/>`).join('');
+    }
+    $('outlier').addEventListener('input',outlier);update();outlier();
+  })();
+  </script>
+</body>
+</html>

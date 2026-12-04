@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standard Deviations | Statistics | Sam Kirwan</title>
+  <meta name="description" content="What a standard deviation measures, built up from deviations, squares and their average; what it means for a bell curve; why samples divide by n − 1; and why extreme values inflate it." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --freq: #275ca8;
+      --right-column: clamp(5rem, 20vw, 20rem);
+      /* one colour per idea, the same in the prose, the formulae and the widgets */
+      --mean: #275ca8;
+      --dev:  #a8690f;
+      --var:  #71508e;
+      --sd:   #28744b;
+      --alt:  #a63d40;
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    .c-mean { color: var(--mean); } .c-dev { color: var(--dev); } .c-var { color: var(--var); } .c-sd { color: var(--sd); }
+    p .c-mean, p .c-dev, p .c-var, p .c-sd { font-weight: 500; }
+
+    /* the opening picture: two sets with one mean */
+    figure.two-sets svg { max-width: 560px; }
+    figure.two-sets text { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: var(--dim); }
+    figure.two-sets .axis { stroke: var(--faint); stroke-width: 1.2; }
+    figure.two-sets .dot { fill: var(--ink); }
+    figure.two-sets .mean { stroke: var(--mean); stroke-width: 1.4; stroke-dasharray: 3 3; }
+    figure.two-sets text.mean-l { fill: var(--mean); text-anchor: middle; }
+    figure.two-sets .reach { stroke: var(--dev); stroke-width: 2; stroke-opacity: .55; }
+
+    /* the formula, with each step named underneath */
+    .formula { text-align: center; margin: 2rem 0 0.4rem; font-size: clamp(1.2rem, 3vw, 1.45rem); color: var(--ink); overflow-x: auto; }
+    .formula mjx-container[display="true"] { margin: 0 !important; }
+    .steps { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.2rem 1.6rem; margin: 0.6rem 0 2rem;
+             font-family: "IBM Plex Mono", monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+    .steps span::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .45rem; background: currentColor; vertical-align: 0.02rem; }
+    .steps .c-dev, .steps .c-var, .steps .c-sd, .steps .c-mean { font-weight: 400; }
+
+    /* the worked example */
+    table.worked { margin: 1.4rem 0; }
+    table.worked td, table.worked th { text-align: right; padding-right: 2.2rem; }
+    table.worked td:last-child, table.worked th:last-child { padding-right: 0; }
+    table.worked tfoot td { border-bottom: 0; border-top: 1px solid var(--faint); color: var(--ink); }
+    table.worked td.d { color: var(--dev); }
+    table.worked td.sq { color: var(--dev); }
+    caption { text-align: left; color: var(--dim); margin-bottom: .6rem; font-size: 1rem; }
+
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+      table.worked td, table.worked th { padding-right: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <a class="crumb" href="statistics.html">Statistics</a>
+      <h1>Standard Deviations</h1>
+    </header>
+    <main>
+
+<section aria-label="Spread">
+  <p>The mean tells us where the centre of a set of values lies. It says nothing about how far the values stray from that centre. The values 4, 5, 6 and the values 0, 5, 10 both have a mean of 5, but one set is tightly packed and the other is spread wide.</p>
+  <figure class="two-sets" aria-label="The values 4, 5, 6 and the values 0, 5, 10 on two number lines; both have a mean of 5">
+    <svg viewBox="0 0 560 150" role="img">
+      <text class="mean-l" x="280" y="12">mean</text>
+      <line class="mean" x1="280" x2="280" y1="20" y2="122" />
+      <!-- 4, 5, 6 -->
+      <line class="axis" x1="30" x2="530" y1="50" y2="50" />
+      <line class="reach" x1="230" x2="330" y1="50" y2="50" />
+      <circle class="dot" cx="230" cy="50" r="6.5" /><circle class="dot" cx="280" cy="50" r="6.5" /><circle class="dot" cx="330" cy="50" r="6.5" />
+      <!-- 0, 5, 10 -->
+      <line class="axis" x1="30" x2="530" y1="104" y2="104" />
+      <line class="reach" x1="30" x2="530" y1="104" y2="104" />
+      <circle class="dot" cx="30" cy="104" r="6.5" /><circle class="dot" cx="280" cy="104" r="6.5" /><circle class="dot" cx="530" cy="104" r="6.5" />
+      <text x="30" y="140" text-anchor="middle">0</text><text x="280" y="140" text-anchor="middle">5</text><text x="530" y="140" text-anchor="middle">10</text>
+    </svg>
+  </figure>
+  <p>We want a single number for that spread: the typical distance of a value from the mean. The <strong>standard deviation</strong> is that number, and it is built in a few short steps.</p>
+</section>
+
+<section aria-labelledby="distance"><h2 id="distance">Distance from the Mean</h2>
+  <p>First, measure how far each value lies from the <span class="c-mean">mean</span> by subtracting the mean from it. Values above the mean give positive distances; values below give negative ones. These distances are called <span class="c-dev">deviations</span>.</p>
+  <iframe class="expo-widget" src="statistics/sd/deviations-widget.html" title="Interactive: drag six points along a line from 0 to 10; each is joined to the mean by its deviation, and the deviations below and above the mean are laid end to end to show they always balance" style="height: 390px" scrolling="no" loading="lazy"></iframe>
+  <p>However the points are arranged, the deviations below the mean exactly balance those above it. That is what the mean is: the balance point of the values. So the average deviation is always zero, and tells us nothing about spread.</p>
+</section>
+
+<section aria-labelledby="squares"><h2 id="squares">Squaring the Deviations</h2>
+  <p>To stop the negatives cancelling the positives, square each deviation. A square is never negative. It also has a picture: a deviation of 3 becomes a square with sides of 3 and an area of 9.</p>
+  <iframe class="expo-widget" src="statistics/sd/squares-widget.html" title="Interactive: drag five points along a line; each deviation from the mean is drawn as a square, the average of their areas is drawn as a dashed square, and its side is marked beneath the line" style="height: 450px" scrolling="no" loading="lazy"></iframe>
+  <p>Average the areas of those squares and you have the <span class="c-var">variance</span>: the area of the typical square. Its side length is the <span class="c-sd">standard deviation</span>.</p>
+  <p>Taking that square root also returns us to the original units. If the values are voltages in µV, the variance is in µV² and the standard deviation is back in µV, so it can be read off the same axis as the data.</p>
+  <p>Notice too what happens when you drag one point far from the rest: its square grows much faster than its distance, and the average follows it. We will come back to this.</p>
+</section>
+
+<section aria-labelledby="formula"><h2 id="formula">The Formula</h2>
+  <p>Written out, with <span class="nw">\(x_i\)</span> for each value, <span class="nw">\(\mu\)</span> for their mean, <span class="nw">\(N\)</span> for how many there are and <span class="nw">\(\sigma\)</span> for the standard deviation:</p>
+  <div class="formula">\[ \color{#28744b}{\sigma} = \sqrt{\color{#71508e}{\frac{1}{N}\sum_{i=1}^{N}}\big(\color{#a8690f}{x_i - \color{#275ca8}{\mu}}\big)^{2}} \]</div>
+  <div class="steps" aria-hidden="true"><span class="c-dev">deviation</span><span class="c-dev">square it</span><span class="c-var">average</span><span class="c-sd">square root</span></div>
+  <p>Read it from the inside out. For the values <strong>2, 4, 4, 4, 5, 5, 7, 9</strong>, whose mean is 5:</p>
+  <table class="worked">
+    <thead><tr><th>Value</th><th>Deviation</th><th>Squared</th></tr></thead>
+    <tbody>
+      <tr><td class="num">2</td><td class="num d">−3</td><td class="num sq">9</td></tr>
+      <tr><td class="num">4</td><td class="num d">−1</td><td class="num sq">1</td></tr>
+      <tr><td class="num">4</td><td class="num d">−1</td><td class="num sq">1</td></tr>
+      <tr><td class="num">4</td><td class="num d">−1</td><td class="num sq">1</td></tr>
+      <tr><td class="num">5</td><td class="num d">0</td><td class="num sq">0</td></tr>
+      <tr><td class="num">5</td><td class="num d">0</td><td class="num sq">0</td></tr>
+      <tr><td class="num">7</td><td class="num d">+2</td><td class="num sq">4</td></tr>
+      <tr><td class="num">9</td><td class="num d">+4</td><td class="num sq">16</td></tr>
+    </tbody>
+    <tfoot><tr><td class="num">40</td><td class="num">0</td><td class="num">32</td></tr></tfoot>
+  </table>
+  <p>The deviations add to 0, as they must. The squares add to 32, so the variance is <span class="nw">32 / 8 = <span class="c-var">4</span></span> and the standard deviation is <span class="nw">√4 = <span class="c-sd">2</span>.</span></p>
+</section>
+
+<section aria-labelledby="bell"><h2 id="bell">What One Standard Deviation Looks Like</h2>
+  <p>Many measurements pile up around their mean in a symmetrical bell shape, the <strong>normal distribution</strong>. For this shape the standard deviation fixes the proportions exactly: about 68% of values fall within one standard deviation of the mean, 95% within two, and 99.7% within three.</p>
+  <iframe class="expo-widget" src="statistics/sd/normal-widget.html" title="Interactive: change the standard deviation of a normal curve with mean 100; the curve widens or narrows while the shares within 1, 2 and 3 standard deviations stay at 68, 95 and 99.7 percent" style="height: 400px" scrolling="no" loading="lazy"></iframe>
+  <p>Change the standard deviation and the bell stretches or narrows, but the shares in each band do not move. A distance measured in standard deviations therefore means the same thing whatever the units or scale, which is the idea behind <a href="statistics-z-scores.html">z-scores</a>. These percentages belong to the bell shape; for skewed or lumpy data they do not hold.</p>
+</section>
+
+<section aria-labelledby="sample"><h2 id="sample">Samples: Dividing by n − 1</h2>
+  <p>So far the values were everything there was: a whole population. More often we have a sample and want the spread of the population it came from. We do not know the population mean, so we measure deviations from the sample&rsquo;s own mean instead.</p>
+  <p>The sample mean sits at the centre of its own values, so it is closer to them than the true mean usually is. Deviations measured from it come out slightly too small, and so does their average.</p>
+  <iframe class="expo-widget" src="statistics/sd/sample-widget.html" title="Interactive: draw samples of 2, 3, 5, 10 or 30 values from a population with variance 100; over many samples, dividing by n underestimates the variance while dividing by n minus 1 averages out at 100" style="height: 420px" scrolling="no" loading="lazy"></iframe>
+  <p>Dividing by <span class="nw">n − 1</span> instead of n corrects this: on average it gives the true variance. The result is the <strong>sample variance</strong>, <span class="nw">\(s^2\)</span>, and its square root is the <strong>sample standard deviation</strong>, <span class="nw">\(s\)</span>. For the eight values above, <span class="nw">\(s = \sqrt{32/7} \approx 2.14\)</span>.</p>
+  <p>The correction matters for small samples and fades as n grows. Software differs in which version it reports by default, so state which one you used.</p>
+</section>
+
+<section aria-labelledby="extremes"><h2 id="extremes">Sensitive to Extremes</h2>
+  <p>Because deviations are squared, large ones count for far more than small ones: a deviation of 10 contributes 100, a deviation of 1 contributes 1. A single extreme value can inflate the standard deviation on its own.</p>
+  <iframe class="expo-widget" src="statistics/sd/outlier-widget.html" title="Interactive: drag one of nine values out to 40; the band of one standard deviation around the mean stretches, while the band of one scaled median absolute deviation around the median barely changes" style="height: 290px" scrolling="no" loading="lazy"></iframe>
+  <p>The <a href="statistics-median-absolute-difference.html">median absolute deviation</a> measures spread with medians and unsquared distances instead, so one far-off value barely moves it. When data contain artefacts or outliers, it is often the safer choice.</p>
+  <p>Reference: <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm">NIST: Measures of Scale</a>.</p>
+</section>
+
+      <nav class="foot-nav" aria-label="Page navigation"><a href="statistics.html">← Statistics</a><a href="statistics-z-scores.html">Z-Scores →</a></nav>
+    </main>
+  </div>
+  <script>
+    // Each widget reports its own height, so no frame ever scrolls.
+    window.addEventListener("message", function (e) {
+      if (!e.data || e.data.type !== "expo-widget-height") return;
+      document.querySelectorAll("iframe.expo-widget").forEach(function (f) {
+        if (f.contentWindow === e.source) f.style.height = e.data.height + "px";
+      });
+    });
+  </script>
+</body>
+</html>

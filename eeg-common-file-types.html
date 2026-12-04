@@ -9,6 +9,46 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="eeg.css" />
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --base: #875a12;
+      --exp: #275ca8;
+      --power: #71508e;
+      --value: #28744b;
+      --freq: #275ca8;
+      --amp: #875a12;
+      --pow: #28744b;
+      --right-column: clamp(5rem, 20vw, 20rem);
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    main details { margin: 1.2rem 0; }
+    main details summary { cursor: pointer; color: var(--ink); }
+    main details[open] summary { margin-bottom: .9rem; }
+    figure.bytes .box { fill: rgba(29, 26, 22, .025); }
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+      table.formats { display: block; overflow-x: auto; }
+    }
+  </style>
 </head>
 <body>
   <div class="sheet">
@@ -16,10 +56,42 @@
       <h1>Common File Types</h1>
     </header>
     <main>
+      <section aria-labelledby="information-storage">
+        <h2 id="information-storage">How Is Information Stored on a Computer?</h2>
+        <p>Imagine you lived across the street from me. We could agree that when I turned on the light in a particular room in the evening, it meant I was waiting outside for a smoke and a chat. If the light was off, I was not.</p>
+        <p>The light has two states, and we have given each state a meaning.</p>
+        <p>Now suppose I sometimes wanted you to bring a coffee. We could use a second room: its light being on means “bring coffee”; off means “no coffee.”</p>
+        <p>With two lights, we have four possible combinations:</p>
+        <table>
+          <thead><tr><th>First light</th><th>Second light</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Off</td><td>Off</td><td>Not waiting; no coffee requested</td></tr>
+            <tr><td>Off</td><td>On</td><td>Not waiting; coffee requested</td></tr>
+            <tr><td>On</td><td>Off</td><td>Waiting; no coffee requested</td></tr>
+            <tr><td>On</td><td>On</td><td>Waiting; coffee requested</td></tr>
+          </tbody>
+        </table>
+        <p>Some combinations might be more useful than others, but all four are distinguishable.</p>
+        <p>Adding a third light gives eight combinations. Each additional light doubles the number of messages we can distinguish.</p>
+      </section>
+
       <section aria-labelledby="bit">
         <h2 id="bit">What Is a Bit?</h2>
-        <p>A bit is the smallest unit a computer stores. It has two states, written 0 and 1.</p>
-        <p>Grouping bits gives more possible values: a group of <em>n</em> bits can hold 2<sup><em>n</em></sup> different values.</p>
+        <p>Each light represents one <strong>bit</strong>: a value with two possibilities, conventionally written <strong>0</strong> and <strong>1</strong>.</p>
+        <p>A bit is an abstract value. To store it, we need something physical whose states we can distinguish.</p>
+        <p>Computers use states such as electrical charge or magnetisation. Within digital circuits, low and high voltages can represent 0 and 1. Transistors control the flow of current, allowing circuits to create and respond to these voltage states.</p>
+        <p>The physical mechanism can vary. What matters is that we can reliably distinguish the states.</p>
+      </section>
+
+      <section aria-labelledby="byte">
+        <h2 id="byte">How Do Bits Represent Numbers?</h2>
+        <p>Our lights represented messages because we agreed on their meanings. We can also agree that their combinations represent numbers.</p>
+        <p>With two bits, for example:</p>
+        <table>
+          <thead><tr><th>Bits</th><th>Number</th></tr></thead>
+          <tbody><tr><td><code>00</code></td><td>0</td></tr><tr><td><code>01</code></td><td>1</td></tr><tr><td><code>10</code></td><td>2</td></tr><tr><td><code>11</code></td><td>3</td></tr></tbody>
+        </table>
+        <p>Two bits give four combinations. Three bits give eight. In general, <strong><em>n</em> bits give 2<sup><em>n</em></sup> possible combinations</strong>.</p>
         <figure class="bytes">
           <svg viewBox="0 0 640 200" role="img" aria-label="One bit has 2 possible values, two bits have 4, three bits have 8, and eight bits have 256">
             <text class="small" x="10" y="29">1 bit</text><rect class="box" x="80" y="6" width="52" height="34" rx="3"/><text x="106" y="28" text-anchor="middle">0</text><rect class="box" x="138" y="6" width="52" height="34" rx="3"/><text x="164" y="28" text-anchor="middle">1</text><text x="600" y="29" text-anchor="end">2</text>
@@ -31,13 +103,13 @@
           </svg>
           <figcaption>Each extra bit doubles the number of possible values.</figcaption>
         </figure>
-      </section>
-
-      <section aria-labelledby="byte">
-        <h2 id="byte">What Is a Byte?</h2>
-        <p>A byte is a group of eight bits, so it can hold 256 different values, from 0 to 255.</p>
-        <p>Bytes are usually written as two hexadecimal digits, from <code>00</code> to <code>FF</code>. Hexadecimal counts in sixteens, using 0&ndash;9 and then A&ndash;F for 10&ndash;15. So <code>3F</code> is 3 &times; 16 + 15 = 63.</p>
-        <figure class="bytes">
+        <p>A <strong>byte</strong> is a group of eight bits. It has 256 possible combinations, which can represent the whole numbers from 0 to 255.</p>
+        <p>Those same combinations can have other meanings under different rules. They might represent a character, part of an image, or part of an EEG measurement.</p>
+        <details>
+          <summary>Reading a byte in binary and hexadecimal</summary>
+          <p>When a byte represents an unsigned whole number, its eight bit positions are worth 128, 64, 32, 16, 8, 4, 2 and 1. Add the values of the positions containing a 1.</p>
+          <p>Bytes are often written as two hexadecimal digits. Hexadecimal counts in sixteens, using 0–9 and then A–F for 10–15. The byte <code>00111111</code> is written <code>3F</code>: both represent 63.</p>
+          <figure class="bytes">
           <svg viewBox="0 0 640 205" role="img" aria-label="The byte 3F opened out into eight bits, 0 0 1 1 1 1 1 1, worth 128 64 32 16 8 4 2 1; the bits that are 1 add up to 63">
             <rect class="box" x="342" y="6" width="56" height="44" rx="3"/><text x="370" y="33" text-anchor="middle">3F</text>
             <path class="line" d="M342 50 L180 80 M398 50 L560 80"/>
@@ -46,11 +118,29 @@
           </svg>
           <figcaption>One byte is eight bits. Each bit is worth a power of two.</figcaption>
         </figure>
+        </details>
+      </section>
+
+      <section aria-labelledby="samples">
+        <h2 id="samples">How Does This Represent EEG?</h2>
+        <p>An EEG recording contains measurements taken at successive moments in time. Each measurement is a <strong>sample</strong>.</p>
+        <p>To store a sample, we encode its numerical value using bits.</p>
+        <p>For example, a sample stored as a 16-bit integer has 65,536 possible bit patterns. Under a common signed interpretation, these represent whole numbers from −32,768 to 32,767.</p>
+        <p>But the stored number is not necessarily the voltage in microvolts. We also need a rule that tells us how to convert it into a physical measurement.</p>
+        <p>To reconstruct the recording, software therefore needs more than the sample values. It needs information such as:</p>
+        <ul>
+          <li>Which channel each sample belongs to.</li>
+          <li>How frequently the samples were taken.</li>
+          <li>How the stored values translate into units such as µV.</li>
+          <li>When any recorded events occurred.</li>
+        </ul>
       </section>
 
       <section aria-labelledby="file">
         <h2 id="file">What Is a File?</h2>
-        <p>A file is a named sequence of bytes stored on a disk.</p>
+        <p>For our purposes, a file is a named sequence of bytes.</p>
+        <p>An EEG file might contain millions of samples, together with information describing the recording. Those bytes need an agreed structure so that software can tell what each part means.</p>
+        <p>That structure is the <strong>file format</strong>.</p>
         <figure class="bytes">
           <svg viewBox="0 0 640 150" role="img" aria-label="A file icon named rec.edf, opened out into a row of bytes: 30 20 20 20 20 20 20 20 and more">
             <path class="doc" d="M20 20 H70 L90 40 V110 H20 Z M70 20 V40 H90"/>
@@ -64,10 +154,11 @@
       </section>
 
       <section aria-labelledby="format">
-        <h2 id="format">Formats and Extensions</h2>
-        <p>A <strong>format</strong> is the set of rules for reading a file&rsquo;s bytes: where the header ends, what each field means, how many bytes make one sample, and what order the samples are in.</p>
-        <p>The <strong>extension</strong> is the end of the filename, after the dot. It tells software which format the file is in, and so which rules to use.</p>
-        <p>The extension is only a label:</p>
+        <h2 id="format">What Is a File Format?</h2>
+        <p>A file format supplies the rules for interpreting the bytes.</p>
+        <p>For an EEG recording, those rules might specify where the recording information appears, how many bytes represent each sample, and whether samples from different channels are interleaved.</p>
+        <p>The filename’s <strong>extension</strong>, such as <code>.edf</code>, helps software identify the expected format. It is a label, however: changing the extension does not rearrange or reinterpret the bytes.</p>
+        <p>Renaming <code>recording.edf</code> to <code>recording.txt</code> does not convert the recording into a text file.</p>
         <figure class="bytes">
           <svg viewBox="0 0 640 130" role="img" aria-label="rec.edf and rec.txt contain exactly the same bytes">
             <text x="20" y="47">rec<tspan class="flt">.edf</tspan></text>
@@ -79,12 +170,15 @@
           </svg>
           <figcaption>Renaming a file changes its extension, not its bytes.</figcaption>
         </figure>
-        <p>To change format, a file has to be <strong>converted</strong>: read with one set of rules and written with another.</p>
-        <p>Some parts of a file are <strong>text</strong>, which a text editor can read, like a BrainVision header. The samples are almost always <strong>binary</strong>: compact, but unreadable without the format&rsquo;s rules.</p>
+        <p>Conversion requires reading the original format and writing the information according to another format’s rules.</p>
       </section>
 
       <section aria-labelledby="reading">
-        <h2 id="reading">Reading the Same Bytes Two Ways</h2>
+        <h2 id="reading">Why Do the Rules Matter?</h2>
+        <p>Consider these four bytes, written in hexadecimal:</p>
+        <p><code>00 00 80 3F</code></p>
+        <p>If we interpret them as two 16-bit integers in little-endian byte order, we get <strong>0 and 16,256</strong>.</p>
+        <p>If we interpret them as one 32-bit floating-point number in the same byte order, we get <strong>1.0</strong>.</p>
         <figure class="bytes">
           <svg viewBox="0 0 640 210" role="img" aria-label="The bytes 00 00 80 3F read as two 16-bit integers give 0 and 16256; read as one 32-bit float they give 1.0">
             <text class="int" x="146" y="44" text-anchor="middle">0</text>
@@ -98,120 +192,55 @@
           </svg>
           <figcaption>The same four bytes under two formats.</figcaption>
         </figure>
-        <p>A format that stores 16-bit integers reads these bytes as two samples: <span class="c-freq">0</span> and <span class="c-freq">16256</span>. A format that stores 32-bit floats reads them as one sample: <span class="c-amp">1.0</span>.</p>
-        <p>Both readings take the last byte of each group as the most significant. This <strong>byte order</strong> is also part of the format.</p>
-        <p>Software that applies the wrong rules still produces numbers. They are just wrong.</p>
+        <p>The bytes have not changed. Their interpretation has.</p>
+        <p>This is why importing a recording requires the correct format, numerical representation and scaling information. Obtaining numbers does not, by itself, mean we have read the recording correctly.</p>
       </section>
 
       <section aria-labelledby="overview">
-        <h2 id="overview">What Every EEG Format Stores</h2>
-        <p>Every EEG format stores the same three things:</p>
-        <ul>
-          <li><strong>Header</strong>: channel names, sampling rate, and how to convert stored values to µV.</li>
-          <li><strong>Data</strong>: the samples.</li>
-          <li><strong>Events</strong>: markers or annotations with their times.</li>
-        </ul>
+        <h2 id="overview">What Does an EEG Recording Contain?</h2>
+        <p>It is useful to distinguish three kinds of information:</p>
+        <p><strong>Samples</strong> are the recorded values.</p>
+        <p><strong>Metadata</strong> describe the recording: channel names, sampling rates, units and other details needed to interpret it.</p>
+        <p><strong>Events</strong>, when recorded, identify occurrences such as stimulus presentations or button presses, together with their timing.</p>
+        <p>A format may keep these together in one file or distribute them across several associated files.</p>
+      </section>
+
+      <section aria-labelledby="formats">
+        <h2 id="formats">Common EEG Formats</h2>
+        <h3 id="edf">EDF and EDF+</h3>
+        <p>EDF stores recording information and samples in one <code>.edf</code> file. Its signal samples use 16-bit integers, with header information specifying how those integers correspond to physical values.</p>
+        <p>EDF+ adds support for annotations, including event information. The numerical precision available depends on the relationship between the stored integer range and the physical range specified in the header. <a href="https://www.edfplus.info/specs/edfplus.html">EDF+ specification</a></p>
+        <h3 id="bdf">BDF</h3>
+        <p>BDF is BioSemi’s 24-bit variant of EDF. It provides more possible stored values per sample than 16-bit EDF. BioSemi recordings also use a trigger/status channel to carry trigger information. <a href="https://www.biosemi.com/faq/file_format.htm">BioSemi’s BDF description</a></p>
+        <h3 id="brainvision">BrainVision Core Data Format</h3>
+        <p>A BrainVision Core recording normally consists of three associated files:</p>
         <table class="formats">
-          <thead><tr><th>Format</th><th>Files</th><th>Data stored as</th><th>Events</th></tr></thead>
-          <tbody>
-            <tr><td>EDF / EDF+</td><td>.edf</td><td>16-bit integers</td><td><code>EDF Annotations</code> channel (EDF+ only)</td></tr>
-            <tr><td>BDF</td><td>.bdf</td><td>24-bit integers</td><td><code>Status</code> channel</td></tr>
-            <tr><td>BrainVision</td><td>.vhdr .eeg .vmrk</td><td>16-bit integers or 32-bit floats</td><td>.vmrk file</td></tr>
-            <tr><td>EEGLAB</td><td>.set (.fdt)</td><td>32-bit floats</td><td>Inside the .set</td></tr>
-          </tbody>
+          <thead><tr><th>File</th><th>Contents</th></tr></thead>
+          <tbody><tr><td><code>.vhdr</code></td><td>Recording information and instructions for reading the data</td></tr><tr><td><code>.eeg</code></td><td>Sample data</td></tr><tr><td><code>.vmrk</code></td><td>Events and their positions</td></tr></tbody>
         </table>
-      </section>
-
-      <section aria-labelledby="edf">
-        <h2 id="edf">EDF and EDF+</h2>
-        <ul>
-          <li>One file: a plain-text header, then the data.</li>
-          <li>Values are stored as 16-bit integers. The header gives each channel a physical and a digital minimum and maximum, which convert integers to µV.</li>
-          <li>One integer step is worth (physical range) ÷ (digital range). A ±3,200 µV range gives steps of about 0.1 µV. If the range was set too wide on export, the precision is lost.</li>
-          <li>Each channel can have its own sampling rate. Check they match.</li>
-          <li>EDF+ stores events as an extra channel called <code>EDF Annotations</code>. This channel is a common cause of failed imports. Turning annotations off at import usually fixes it, but the events are then lost.</li>
-          <li><strong>BDF</strong> is BioSemi's 24-bit version of EDF. Triggers are in the <code>Status</code> channel.</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="brainvision">
-        <h2 id="brainvision">BrainVision</h2>
-        <ul>
-          <li><code>.vhdr</code>: header (text)</li>
-          <li><code>.eeg</code>: data (binary)</li>
-          <li><code>.vmrk</code>: markers (text)</li>
-        </ul>
-        <p>Header excerpt:</p>
-<pre class="file">[Common Infos]
-DataFile=sub-01_task-rest_eeg.eeg
-MarkerFile=sub-01_task-rest_eeg.vmrk
-DataOrientation=MULTIPLEXED
-NumberOfChannels=64
-SamplingInterval=2000
-
-[Binary Infos]
-BinaryFormat=INT_16
-
-[Channel Infos]
-Ch1=Fp1,,0.1,µV
-<span class="dim">...</span></pre>
-        <ul>
-          <li><code>SamplingInterval</code> is in microseconds: 2000 µs = 500 Hz.</li>
-          <li>Channel lines are <em>name, reference, resolution, unit</em>. A blank reference means the online reference.</li>
-          <li><code>BinaryFormat</code> is <code>INT_16</code> or <code>IEEE_FLOAT_32</code>.</li>
-          <li>Amplifier settings and impedances are often listed at the bottom of the file.</li>
-        </ul>
-        <p>Marker excerpt:</p>
-<pre class="file">Mk1=New Segment,,1,1,0,20251116093012000000
-Mk2=Stimulus,S  1,5000,1,0</pre>
-        <ul>
-          <li>Fields are <em>type, description, position, length, channel</em>.</li>
-          <li>Position is in samples, counting from 1. Channel 0 means all channels.</li>
-        </ul>
-        <p><strong>Don't rename the files directly.</strong> The .vhdr names the .eeg and .vmrk files, and the .vmrk names the .eeg file. Edit those lines as well, or rename with a tool such as MNE-BIDS.</p>
-      </section>
-
-      <section aria-labelledby="eeglab">
-        <h2 id="eeglab">EEGLAB</h2>
-        <ul>
-          <li>The <code>.set</code> is a MATLAB file holding the EEG structure. The data are either inside it or in a separate <code>.fdt</code>.</li>
-          <li>A <code>.set</code> refers to its <code>.fdt</code> by name. Rename with Save As in EEGLAB, not on disk.</li>
-          <li>It stores the processing state: channel locations, events, ICA weights and command history. Use it for intermediate steps, and keep the raw recording in its original format.</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="others">
-        <h2 id="others">Other Formats</h2>
-        <table class="formats">
-          <thead><tr><th>Format</th><th>Extension</th><th>Notes</th></tr></thead>
-          <tbody>
-            <tr><td>Neuroscan</td><td>.cnt</td><td>ANT Neuro uses .cnt for a different format.</td></tr>
-            <tr><td>EGI</td><td>.mff</td><td>A folder, not a single file.</td></tr>
-            <tr><td>FIF</td><td>.fif</td><td>MNE-Python and MEGIN (Elekta) MEG.</td></tr>
-            <tr><td>XDF</td><td>.xdf</td><td>Lab Streaming Layer. Several streams, each with its own timestamps.</td></tr>
-            <tr><td>MATLAB</td><td>.mat</td><td>No standard layout. Sampling rate, channel names and events must be supplied.</td></tr>
-          </tbody>
-        </table>
+        <p>The header and marker files are text; the sample data are binary. Together they describe one recording. <a href="https://www.brainproducts.com/support-resources/brainvision-core-data-format-1-0/">Brain Products’ format description</a></p>
+        <p>Keep the associated files together. Because they refer to one another by filename, renaming them requires updating those references too.</p>
+        <h3 id="eeglab">EEGLAB</h3>
+        <p>EEGLAB uses a <code>.set</code> file to store a dataset. The samples may be included in that file or stored separately in an associated <code>.fdt</code> file. A dataset can also retain analysis information such as channel locations, events and ICA results. <a href="https://eeglab.org/tutorials/ConceptsGuide/Data_Structures.html">EEGLAB’s data-structure guide</a></p>
+        <p>Keep an untouched copy of the original recording alongside your working datasets.</p>
       </section>
 
       <section aria-labelledby="bids">
-        <h2 id="bids">BIDS</h2>
-        <p>BIDS is a folder and naming convention, not a file format. For EEG it accepts EDF, BrainVision, EEGLAB and BDF, and recommends EDF or BrainVision.</p>
+        <h2 id="bids">Where Does BIDS Fit?</h2>
+        <p>BIDS supplies conventions for organising recordings and their accompanying information: folder names, filenames and descriptive files.</p>
+        <p>For EEG, its accepted recording formats include EDF, BrainVision Core, EEGLAB and BDF. BIDS specifies how those recordings fit into a consistently organised dataset. <a href="https://bids-specification.readthedocs.io/en/stable/modality-specific-files/electroencephalography.html">BIDS EEG specification</a></p>
       </section>
 
       <section aria-labelledby="converting">
-        <h2 id="converting">Converting</h2>
-        <ul>
-          <li>Convert a copy. Keep the original.</li>
-          <li>Compare channel count, sampling rate, duration and number of events before and after.</li>
-          <li>Plot a few seconds of one channel from both files and check they match.</li>
-          <li>Converting to EDF can lose precision, because it stores 16-bit integers.</li>
-        </ul>
+        <h2 id="converting">What Should I Check When Importing or Converting?</h2>
+        <p>After importing a recording, check that the channel names, sampling rates, duration, units and event timings make sense.</p>
+        <p>When converting, preserve the original and compare the result with it. Inspect both the recording information and a short section of the signal.</p>
+        <p>A conversion can produce a readable file while changing precision, losing metadata or altering event information. The aim is to preserve the recording’s meaning as well as its samples.</p>
       </section>
 
       <nav class="foot-nav" aria-label="Page navigation">
         <a href="eeg-preprocessing.html">← All Preprocessing pages</a>
-        <a href="eeg-bids-folder-structure.html">Next: BIDS Folder Structure →</a>
+        <a href="eeg-initial-audit.html">Next: Initial Audit →</a>
       </nav>
     </main>
   </div>

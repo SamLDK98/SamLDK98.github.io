@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Standardising: subtract the mean, divide by the standard deviation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .mean { stroke: var(--mean); stroke-width: 1.4; stroke-dasharray: 3 3; }
+  .sdb { stroke: var(--sd); stroke-width: 3; stroke-linecap: round; }
+  text.ml { fill: var(--mean); text-anchor: middle; }
+  text.sl { fill: var(--sd); text-anchor: middle; }
+  text.axl { text-anchor: middle; font-size: 11px; fill: var(--dim); letter-spacing: 0.04em; }
+  .dot { fill: var(--ink); }
+  .dot.hi { fill: var(--z); }
+  text.hl { fill: var(--z); text-anchor: middle; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 200" role="img"></svg>
+  <div class="choices" role="group" aria-label="Step">
+    <button type="button" data-s="0" aria-pressed="true">values</button>
+    <button type="button" data-s="1" aria-pressed="false">subtract the mean</button>
+    <button type="button" data-s="2" aria-pressed="false">divide by the standard deviation</button>
+  </div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // Sixteen values with mean 62 and standard deviation 6, first on their own scale (0 to 100).
+  // Subtracting the mean slides them so the mean sits at 0. Dividing by the standard deviation
+  // stretches them so one standard deviation is one unit. Every position is a straight-line function
+  // of the value (pixel = A + K × value), so a step is drawn by moving A and K smoothly.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const V = [50, 54, 56, 57, 59, 59, 61, 62, 62, 63, 65, 65, 67, 68, 70, 74];
+  const MU = 62, SD = 6, L = 30, R = 570, C = (L + R) / 2, W = R - L, AX = 120, PICK = 70;
+  // the three scales: pixel = A + K × value
+  const K0 = W / 100, K2 = W / 8 / SD;
+  const maps = [{ A: L, K: K0 }, { A: C - K0 * MU, K: K0 }, { A: C - K2 * MU, K: K2 }];
+  // what the axis shows at each step, and where its ticks go (in displayed units)
+  const units = [x => x, x => x - MU, x => (x - MU) / SD];
+  const back = [u => u, u => u + MU, u => MU + u * SD];
+  const ticks = [[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], [-60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40], [-4, -3, -2, -1, 0, 1, 2, 3, 4]];
+  const names = ["value", "value − mean", "z-score: standard deviations from the mean"];
+  let stage = 0, cur = { ...maps[0] }, anim = null;
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  const fmt = u => (u < 0 ? "−" : "") + Math.abs(Math.round(u * 100) / 100);
+
+  function draw() {
+    const px = x => cur.A + cur.K * x;
+    svg.innerHTML = "";
+    el("line", { class: "axis", x1: L, x2: R, y1: AX, y2: AX });
+    ticks[stage].forEach(u => {
+      const x = px(back[stage](u)); if (x < L - 1 || x > R + 1) return;
+      el("line", { class: "tick", x1: x, x2: x, y1: AX, y2: AX + 5 });
+      el("text", { class: "tl", x, y: AX + 18 }, fmt(u));
+    });
+    el("text", { class: "axl", x: C, y: AX + 40 }, names[stage]);
+    // the mean, and a span of one standard deviation above it
+    el("line", { class: "mean", x1: px(MU), x2: px(MU), y1: 18, y2: AX });
+    el("text", { class: "ml", x: px(MU), y: 12 }, "mean");
+    el("line", { class: "sdb", x1: px(MU), x2: px(MU + SD), y1: AX + 56, y2: AX + 56 });
+    el("text", { class: "sl", x: px(MU + SD / 2), y: AX + 74 }, "one standard deviation: " + fmt(units[stage](MU + SD) - units[stage](MU)));
+    // the values, stacked where they repeat; one is picked out so it can be followed
+    // dots that would overlap stack upwards; recomputed as the scale changes
+    const levels = [];
+    let pickY = AX - 9;
+    V.forEach(v => {
+      const x = px(v); let k = 0;
+      while ((levels[k] || []).some(o => Math.abs(o - x) < 12)) k++;
+      (levels[k] = levels[k] || []).push(x);
+      const y = AX - 9 - k * 12.5;
+      if (v === PICK) pickY = y;
+      el("circle", { class: "dot" + (v === PICK ? " hi" : ""), cx: x, cy: y, r: 5.5 });
+    });
+    el("text", { class: "hl", x: px(PICK), y: pickY - 13 }, fmt(units[stage](PICK)));
+    svg.setAttribute("aria-label", `Sixteen values with mean 62 and standard deviation 6, shown as ${names[stage]}. The highlighted value 70 reads ${fmt(units[stage](PICK))}.`);
+  }
+
+  function go(s) {
+    const from = { ...cur }, to = maps[s], t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650;
+    stage = s; cancelAnimationFrame(anim);
+    (function step(t) {
+      const p = dur ? Math.min(1, (t - t0) / dur) : 1, e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+      cur = { A: from.A + (to.A - from.A) * e, K: from.K + (to.K - from.K) * e };
+      draw(); if (p < 1) anim = requestAnimationFrame(step);
+    })(t0);
+  }
+  document.querySelectorAll(".choices button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".choices button").forEach(c => c.setAttribute("aria-pressed", c === b));
+    go(+b.dataset.s);
+  }));
+  draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>An outlier's z-score cannot grow without limit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .zc { fill: none; stroke: var(--z); stroke-width: 2; }
+  .rc { fill: none; stroke: var(--alt); stroke-width: 2; }
+  .lim { stroke: var(--z); stroke-width: 1; stroke-dasharray: 4 4; stroke-opacity: 0.7; }
+  .cut { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 4; stroke-opacity: 0.45; }
+  .now { stroke: var(--faint); stroke-width: 1; }
+  .zd { fill: var(--z); } .rd { fill: var(--alt); }
+  .ring { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-opacity: 0.5; }
+  text.zt { fill: var(--z); } text.rt { fill: var(--alt); }
+  text.yl { text-anchor: end; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" class="drag" viewBox="0 0 600 330" role="img"></svg>
+  <div class="read" aria-live="polite">its z-score <b class="c-z" id="z"></b> &nbsp;·&nbsp; robust z-score <b class="c-alt" id="r"></b></div>
+  <div class="hint">drag the ringed point</div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // Nine values: eight clustered near 50, and one (ringed) that can be dragged as far as 200.
+  // Top: the values. Bottom: the ringed value's z-score (teal) and robust z-score (red) for every
+  // position it could take. Its own pull on the mean and standard deviation caps the ordinary z-score
+  // at √(n − 1) = √8 ≈ 2.83 (standard deviation dividing by n), below a common cut-off of 3,
+  // however far away it is.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const FIX = [46, 48, 49, 50, 51, 52, 53, 55], N = FIX.length + 1, CAP = Math.sqrt(N - 1);
+  const L = 44, R = 580, LO = 40, HI = 200, DOTS = 64, B = 300, T = 110, ZMAX = 8;
+  const sx = v => L + (v - LO) / (HI - LO) * (R - L), vx = p => LO + (p - L) / (R - L) * (HI - LO);
+  const sy = z => B - Math.min(z, ZMAX) / ZMAX * (B - T - 14);
+  let out = 62;
+
+  const median = a => { const s = [...a].sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+  function scores(o) {
+    const v = FIX.concat(o), m = v.reduce((a, b) => a + b, 0) / N;
+    const sd = Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / N);
+    const md = median(v), mad = 1.4826 * median(v.map(x => Math.abs(x - md)));
+    return [(o - m) / sd, (o - md) / mad];
+  }
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+
+  // both curves, computed once
+  const zPath = [], rPath = [];
+  for (let i = 0; i <= 320; i++) {
+    const o = 56 + (HI - 56) * i / 320, [z, r] = scores(o);
+    zPath.push(`${sx(o).toFixed(1)} ${sy(z).toFixed(1)}`);
+    if (r <= ZMAX * 1.02) rPath.push(`${sx(o).toFixed(1)} ${sy(r).toFixed(1)}`);
+  }
+
+  let syncControls = () => {};
+
+  function draw() {
+    const [z, r] = scores(out);
+    svg.innerHTML = "";
+    // the values
+    el("line", { class: "axis", x1: L, x2: R, y1: DOTS, y2: DOTS });
+    // dots that would overlap stack upwards; the ringed one always sits on the line
+    const levels = [[sx(out)]];
+    FIX.forEach(x => {
+      let k = 0; while ((levels[k] || []).some(o => Math.abs(o - sx(x)) < (k === 0 ? 17 : 10))) k++;
+      (levels[k] = levels[k] || []).push(sx(x));
+      el("circle", { class: "pt", cx: sx(x), cy: DOTS - 7 - k * 10, r: 4.5, style: "cursor:default" });
+    });
+    el("circle", { class: "pt", cx: sx(out), cy: DOTS - 7, r: 4.5 });
+    el("circle", { class: "ring", cx: sx(out), cy: DOTS - 7, r: 8.5 });
+    el("circle", { class: "pt-hit", cx: sx(out), cy: DOTS - 7, r: 18, "data-i": 0 });
+    for (let t = 40; t <= 200; t += 20) {
+      el("line", { class: "tick", x1: sx(t), x2: sx(t), y1: DOTS, y2: DOTS + 5 });
+      el("text", { class: "tl", x: sx(t), y: DOTS + 18 }, t);
+    }
+    // the scores of the ringed value, for every position
+    el("line", { class: "axis", x1: L, x2: R, y1: B, y2: B });
+    el("line", { class: "axis", x1: L, x2: L, y1: T, y2: B });
+    for (let k = 0; k <= ZMAX; k += 2) el("text", { class: "yl", x: L - 8, y: sy(k) + 4 }, k);
+    el("text", { x: L + 8, y: T - 4 }, "score of the ringed value");
+    el("line", { class: "cut", x1: L, x2: R, y1: sy(3), y2: sy(3) });
+    el("text", { x: R, y: sy(3) - 6, "text-anchor": "end" }, "a common cut-off, 3");
+    el("line", { class: "lim", x1: L, x2: R, y1: sy(CAP), y2: sy(CAP) });
+    el("text", { class: "zt", x: R, y: sy(CAP) + 16, "text-anchor": "end" }, "z can never pass " + CAP.toFixed(2));
+    el("path", { class: "rc", d: "M" + rPath.join(" L") });
+    el("path", { class: "zc", d: "M" + zPath.join(" L") });
+    el("line", { class: "now", x1: sx(out), x2: sx(out), y1: DOTS + 24, y2: B });
+    if (z >= 0) el("circle", { class: "zd", cx: sx(out), cy: sy(z), r: 5 });
+    if (r >= 0 && r <= ZMAX) el("circle", { class: "rd", cx: sx(out), cy: sy(r), r: 5 });
+    document.getElementById("z").textContent = z.toFixed(2);
+    document.getElementById("r").textContent = r.toFixed(1);
+    svg.setAttribute("aria-label", `Eight values near 50 and one at ${out}. Its z-score is ${z.toFixed(2)}; its robust z-score is ${r.toFixed(1)}.`);
+    syncControls();
+  }
+
+  let active = false;
+  function toX(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()).x; }
+  svg.addEventListener("pointerdown", e => {
+    if (!e.target.dataset || e.target.dataset.i == null) return;
+    active = true; svg.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!active) return;
+    const v = Math.max(56, Math.min(HI, Math.round(vx(toX(e)))));
+    if (v !== out) { out = v; draw(); }
+  });
+  ["pointerup", "pointercancel"].forEach(t => svg.addEventListener(t, () => { active = false; }));
+  syncControls = window.createPointControls({
+    min: 56, max: 200, step: 1, labels: ["Ringed point"], getValues: () => [out],
+    setValue: (i, v) => { out = v; draw(); }
+  });
+  draw();
+</script>
+</body>
+</html>

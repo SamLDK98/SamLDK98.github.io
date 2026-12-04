@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A signal's samples as a set of values</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .trace { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; }
+  .band { fill: var(--sd); fill-opacity: 0.16; }
+  .edge { stroke: var(--sd); stroke-width: 1; stroke-dasharray: 4 3; }
+  .mean { stroke: var(--mean); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .bar { fill: var(--ink); fill-opacity: 0.55; }
+  text.sdl { fill: var(--sd); }
+  text.yl { text-anchor: end; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 230" role="img"></svg>
+  <div class="read" aria-live="polite">standard deviation of the samples <b class="c-sd" id="sd"></b></div>
+  <div class="choices" role="group" aria-label="Signal">
+    <button type="button" data-k="0" aria-pressed="false">sine wave</button>
+    <button type="button" data-k="1" aria-pressed="true">EEG-like</button>
+    <button type="button" data-k="2" aria-pressed="false">noise</button>
+  </div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script src="signals.js"></script>
+<script>
+  // One second of a signal sampled at 500 Hz. On the right, its samples piled up by height, ignoring
+  // time: the signal treated as a plain set of values. The green band is one standard deviation either
+  // side of the mean, on both the trace and the pile.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const N = 500, L = 44, TR = 440, HL = 462, HR = 590, MID = 105, YS = 1.9;   // 1.9 px per µV
+  const yOf = v => MID - v * YS;
+  const r = Sig.rng(11);
+  const sine = Float64Array.from({ length: N }, (_, i) => 20 * Math.sin(2 * Math.PI * 10 * i / N));
+  const noise = Float64Array.from({ length: N }, () => 14 * Sig.gauss(r));
+  const bg = Sig.eegNoise(N, 7, r);
+  const eeg = Float64Array.from({ length: N }, (_, i) => (13 + 5 * Math.sin(2 * Math.PI * i / N)) * Math.sin(2 * Math.PI * 10 * i / N + 0.6) + bg[i]);
+  const sigs = [sine, eeg, noise];
+  let k = 1;
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function draw() {
+    const x = sigs[k], m = Sig.mean(x), sd = Sig.std(x);
+    svg.innerHTML = "";
+    el("rect", { class: "band", x: L, y: yOf(m + sd), width: HR - L, height: 2 * sd * YS });
+    [m + sd, m - sd].forEach(v => el("line", { class: "edge", x1: L, x2: HR, y1: yOf(v), y2: yOf(v) }));
+    el("line", { class: "mean", x1: L, x2: HR, y1: yOf(m), y2: yOf(m) });
+    el("path", { class: "trace", d: Sig.path(x, L, TR, yOf) });
+    // the pile of samples, in 2 µV bins
+    const bins = {}; let mx = 0;
+    x.forEach(v => { const b = Math.floor(v / 2); bins[b] = (bins[b] || 0) + 1; mx = Math.max(mx, bins[b]); });
+    for (const b in bins) el("rect", { class: "bar", x: HL, y: yOf(+b * 2 + 2), width: bins[b] / mx * (HR - HL), height: 2 * YS - 0.6 });
+    // axes
+    el("line", { class: "axis", x1: L, x2: L, y1: yOf(50), y2: yOf(-50) });
+    [-40, -20, 0, 20, 40].forEach(v => el("text", { class: "yl", x: L - 6, y: yOf(v) + 4 }, (v < 0 ? "−" : "") + Math.abs(v)));
+    el("text", { class: "yl", x: L - 6, y: yOf(50) - 6 }, "µV");
+    el("text", { x: L, y: 220 }, "1 second");
+    el("text", { x: HL, y: 220 }, "samples by height");
+    document.getElementById("sd").textContent = sd.toFixed(1) + " µV";
+    svg.setAttribute("aria-label", `One second of a ${["sine wave", "EEG-like signal", "noise signal"][k]}; its samples have a standard deviation of ${sd.toFixed(1)} microvolts`);
+  }
+  document.querySelectorAll(".choices button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".choices button").forEach(c => c.setAttribute("aria-pressed", c === b));
+    k = +b.dataset.k; draw();
+  }));
+  draw();
+</script>
+</body>
+</html>

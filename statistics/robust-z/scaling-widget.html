@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Why the MAD is multiplied by 1.4826</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .curve { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .band { fill-opacity: 0.3; }
+  .brk { fill: none; stroke-width: 1.4; }
+  text.bl { text-anchor: middle; font-size: 12px; }
+  text.pc { text-anchor: middle; font-size: 13px; fill: var(--ink); }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 240" role="img"></svg>
+  <div class="read" aria-live="polite">within one unit of the centre <b id="pc"></b></div>
+  <div class="choices" role="group" aria-label="Unit of spread">
+    <button type="button" data-k="0" aria-pressed="true">standard deviation</button>
+    <button type="button" data-k="1" aria-pressed="false">MAD</button>
+    <button type="button" data-k="2" aria-pressed="false">MAD × 1.4826</button>
+  </div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // A normal distribution with standard deviation 1. Its MAD is 0.6745: half the values lie within
+  // 0.6745 of the median. Multiplying by 1.4826 (= 1 / 0.6745) stretches the MAD back to 1, so for
+  // normal data the scaled MAD and the standard deviation agree.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const L = 20, R = 580, AX = 170, H = 140, LO = -3.5, HI = 3.5;
+  const sx = z => L + (z - LO) / (HI - LO) * (R - L), sy = z => AX - H * Math.exp(-z * z / 2);
+  const opts = [
+    { w: 1, name: "1 standard deviation", col: "var(--sd)" },
+    { w: 0.6745, name: "1 MAD = 0.6745 standard deviations", col: "var(--alt)" },
+    { w: 1, name: "1 scaled MAD = 1 standard deviation", col: "var(--alt)" }
+  ];
+  let k = 0, w = 1, anim = null;
+  function Phi(z) {
+    const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+    const e = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return z >= 0 ? (1 + e) / 2 : (1 - e) / 2;
+  }
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function draw() {
+    const o = opts[k], c = o.col;
+    svg.innerHTML = "";
+    let d = `M${sx(-w)} ${AX}`;
+    for (let i = 0; i <= 100; i++) { const z = -w + 2 * w * i / 100; d += ` L${sx(z).toFixed(1)} ${sy(z).toFixed(1)}`; }
+    el("path", { class: "band", d: d + ` L${sx(w)} ${AX} Z`, fill: c, style: `fill:${c}` });
+    let cv = "";
+    for (let i = 0; i <= 240; i++) { const z = LO + (HI - LO) * i / 240; cv += (i ? " L" : "M") + sx(z).toFixed(1) + " " + sy(z).toFixed(1); }
+    el("path", { class: "curve", d: cv });
+    el("line", { class: "axis", x1: L, x2: R, y1: AX, y2: AX });
+    for (let t = -3; t <= 3; t++) {
+      el("line", { class: "tick", x1: sx(t), x2: sx(t), y1: AX, y2: AX + 5 });
+      el("text", { class: "tl", x: sx(t), y: AX + 18 }, t === 0 ? "0" : (t < 0 ? "−" : "") + Math.abs(t));
+    }
+    el("text", { class: "tl", x: (L + R) / 2, y: AX + 34 }, "standard deviations from the centre");
+    el("path", { class: "brk", d: `M${sx(-w)} ${AX + 46} V${AX + 52} H${sx(w)} V${AX + 46}`, style: `stroke:${c}` });
+    el("text", { class: "bl", x: sx(0), y: AX + 66, style: `fill:${c}` }, "± " + o.name);
+    const p = 2 * Phi(w) - 1;
+    el("text", { class: "pc", x: sx(0), y: sy(0) + 40 }, (p * 100).toFixed(0) + "%");
+    document.getElementById("pc").textContent = (p * 100).toFixed(1) + "%";
+    svg.setAttribute("aria-label", `A normal curve with the region within ${o.name} of the centre shaded: ${(p * 100).toFixed(1)}% of the area`);
+  }
+  function go(n) {
+    const from = w, to = opts[n].w, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500;
+    k = n; cancelAnimationFrame(anim);
+    (function step(t) {
+      const p = dur ? Math.min(1, (t - t0) / dur) : 1, e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+      w = from + (to - from) * e; draw(); if (p < 1) anim = requestAnimationFrame(step);
+    })(t0);
+  }
+  document.querySelectorAll(".choices button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".choices button").forEach(c => c.setAttribute("aria-pressed", c === b));
+    go(+b.dataset.k);
+  }));
+  draw();
+</script>
+</body>
+</html>

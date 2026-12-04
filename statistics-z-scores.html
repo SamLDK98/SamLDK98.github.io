@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z-Scores | Statistics | Sam Kirwan</title>
+  <meta name="description" content="How a z-score measures distance from a mean in standard deviations: standardising, comparing different scales, reading a z-score against the normal distribution, and why outliers can hide from it." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --freq: #275ca8;
+      --right-column: clamp(5rem, 20vw, 20rem);
+      /* one colour per idea, the same in the prose, the formulae and the widgets */
+      --mean: #275ca8;
+      --dev:  #a8690f;
+      --var:  #71508e;
+      --sd:   #28744b;
+      --alt:  #a63d40;
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    .c-mean { color: var(--mean); } .c-dev { color: var(--dev); } .c-var { color: var(--var); } .c-sd { color: var(--sd); }
+    p .c-mean, p .c-dev, p .c-var, p .c-sd { font-weight: 500; }
+
+    :root { --z: #1d7a80; }
+    .c-z { color: var(--z); }
+    p .c-z { font-weight: 500; }
+
+    /* figures drawn on the page */
+    figure.plot svg { max-width: 560px; }
+    figure.plot text { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: var(--dim); }
+    figure.plot .axis { stroke: var(--faint); stroke-width: 1.2; }
+    figure.plot .curve { fill: var(--ink); fill-opacity: .06; stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.3; }
+    figure.plot .mean { stroke: var(--mean); stroke-width: 1.3; stroke-dasharray: 3 3; }
+    figure.plot .val { stroke: var(--z); stroke-width: 2; }
+    figure.plot text.val-l { fill: var(--z); text-anchor: middle; font-size: 13px; }
+    figure.plot .bar.raw { fill: var(--ink); fill-opacity: .55; }
+    figure.plot .bar.z { fill: var(--z); fill-opacity: .7; }
+    figure.plot text.zt { fill: var(--z); }
+    figure.plot .norm { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 4 3; }
+    figure.plot figcaption { margin-top: .5rem; font-size: 1rem; color: var(--dim); }
+
+    /* the formula, with each part named underneath */
+    .formula { text-align: center; margin: 2rem 0 0.4rem; font-size: clamp(1.2rem, 3vw, 1.45rem); color: var(--ink); overflow-x: auto; }
+    .formula mjx-container[display="true"] { margin: 0 !important; }
+    .steps { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.2rem 1.6rem; margin: 0.6rem 0 2rem;
+             font-family: "IBM Plex Mono", monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+    .steps span::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .45rem; background: currentColor; vertical-align: 0.02rem; }
+    .steps span { font-weight: 400; }
+
+    table.worked td, table.worked th { padding-right: 2.2rem; }
+    table.worked td:last-child, table.worked th:last-child { padding-right: 0; }
+    table.worked td.z { color: var(--z); }
+
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+      table.worked td, table.worked th { padding-right: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <a class="crumb" href="statistics.html">Statistics</a>
+      <h1>Z-Scores</h1>
+    </header>
+    <main>
+
+<section aria-label="Relative to what?">
+  <p>A single measurement means little on its own. Is 70 high? It depends on what it is compared with. Among values packed tightly around 60, it is far out; among values spread widely around 60, it is unremarkable.</p>
+  <figure class="plot" aria-label="The value 70 against two groups, both with mean 60: one narrow, with standard deviation 4, where 70 lies in the far tail; one wide, with standard deviation 15, where 70 lies well within the bulk">
+    <svg viewBox="0 0 560 230" role="img">
+<path class="curve" d="M30.0 90.0 L31.7 90.0 L33.3 90.0 L35.0 90.0 L36.7 90.0 L38.3 90.0 L40.0 90.0 L41.7 90.0 L43.3 90.0 L45.0 90.0 L46.7 90.0 L48.3 90.0 L50.0 90.0 L51.7 90.0 L53.3 90.0 L55.0 90.0 L56.7 90.0 L58.3 90.0 L60.0 90.0 L61.7 90.0 L63.3 90.0 L65.0 90.0 L66.7 90.0 L68.3 90.0 L70.0 90.0 L71.7 90.0 L73.3 90.0 L75.0 90.0 L76.7 90.0 L78.3 90.0 L80.0 90.0 L81.7 90.0 L83.3 90.0 L85.0 90.0 L86.7 90.0 L88.3 90.0 L90.0 90.0 L91.7 90.0 L93.3 90.0 L95.0 90.0 L96.7 90.0 L98.3 90.0 L100.0 90.0 L101.7 90.0 L103.3 90.0 L105.0 90.0 L106.7 90.0 L108.3 90.0 L110.0 90.0 L111.7 90.0 L113.3 90.0 L115.0 90.0 L116.7 90.0 L118.3 90.0 L120.0 90.0 L121.7 90.0 L123.3 90.0 L125.0 90.0 L126.7 90.0 L128.3 90.0 L130.0 90.0 L131.7 90.0 L133.3 90.0 L135.0 90.0 L136.7 90.0 L138.3 90.0 L140.0 90.0 L141.7 90.0 L143.3 90.0 L145.0 90.0 L146.7 90.0 L148.3 90.0 L150.0 90.0 L151.7 90.0 L153.3 90.0 L155.0 90.0 L156.7 90.0 L158.3 90.0 L160.0 90.0 L161.7 90.0 L163.3 90.0 L165.0 90.0 L166.7 90.0 L168.3 90.0 L170.0 90.0 L171.7 90.0 L173.3 90.0 L175.0 90.0 L176.7 90.0 L178.3 90.0 L180.0 90.0 L181.7 90.0 L183.3 90.0 L185.0 90.0 L186.7 89.9 L188.3 89.9 L190.0 89.9 L191.7 89.9 L193.3 89.8 L195.0 89.8 L196.7 89.8 L198.3 89.7 L200.0 89.6 L201.7 89.5 L203.3 89.4 L205.0 89.3 L206.7 89.2 L208.3 89.0 L210.0 88.8 L211.7 88.5 L213.3 88.2 L215.0 87.9 L216.7 87.5 L218.3 87.0 L220.0 86.5 L221.7 85.9 L223.3 85.2 L225.0 84.5 L226.7 83.6 L228.3 82.7 L230.0 81.6 L231.7 80.4 L233.3 79.1 L235.0 77.7 L236.7 76.2 L238.3 74.5 L240.0 72.8 L241.7 70.9 L243.3 68.9 L245.0 66.7 L246.7 64.5 L248.3 62.2 L250.0 59.8 L251.7 57.4 L253.3 54.9 L255.0 52.4 L256.7 49.9 L258.3 47.4 L260.0 45.0 L261.7 42.6 L263.3 40.4 L265.0 38.2 L266.7 36.2 L268.3 34.4 L270.0 32.8 L271.7 31.4 L273.3 30.2 L275.0 29.2 L276.7 28.5 L278.3 28.1 L280.0 28.0 L281.7 28.1 L283.3 28.5 L285.0 29.2 L286.7 30.2 L288.3 31.4 L290.0 32.8 L291.7 34.4 L293.3 36.2 L295.0 38.2 L296.7 40.4 L298.3 42.6 L300.0 45.0 L301.7 47.4 L303.3 49.9 L305.0 52.4 L306.7 54.9 L308.3 57.4 L310.0 59.8 L311.7 62.2 L313.3 64.5 L315.0 66.7 L316.7 68.9 L318.3 70.9 L320.0 72.8 L321.7 74.5 L323.3 76.2 L325.0 77.7 L326.7 79.1 L328.3 80.4 L330.0 81.6 L331.7 82.7 L333.3 83.6 L335.0 84.5 L336.7 85.2 L338.3 85.9 L340.0 86.5 L341.7 87.0 L343.3 87.5 L345.0 87.9 L346.7 88.2 L348.3 88.5 L350.0 88.8 L351.7 89.0 L353.3 89.2 L355.0 89.3 L356.7 89.4 L358.3 89.5 L360.0 89.6 L361.7 89.7 L363.3 89.8 L365.0 89.8 L366.7 89.8 L368.3 89.9 L370.0 89.9 L371.7 89.9 L373.3 89.9 L375.0 90.0 L376.7 90.0 L378.3 90.0 L380.0 90.0 L381.7 90.0 L383.3 90.0 L385.0 90.0 L386.7 90.0 L388.3 90.0 L390.0 90.0 L391.7 90.0 L393.3 90.0 L395.0 90.0 L396.7 90.0 L398.3 90.0 L400.0 90.0 L401.7 90.0 L403.3 90.0 L405.0 90.0 L406.7 90.0 L408.3 90.0 L410.0 90.0 L411.7 90.0 L413.3 90.0 L415.0 90.0 L416.7 90.0 L418.3 90.0 L420.0 90.0 L421.7 90.0 L423.3 90.0 L425.0 90.0 L426.7 90.0 L428.3 90.0 L430.0 90.0 L431.7 90.0 L433.3 90.0 L435.0 90.0 L436.7 90.0 L438.3 90.0 L440.0 90.0 L441.7 90.0 L443.3 90.0 L445.0 90.0 L446.7 90.0 L448.3 90.0 L450.0 90.0 L451.7 90.0 L453.3 90.0 L455.0 90.0 L456.7 90.0 L458.3 90.0 L460.0 90.0 L461.7 90.0 L463.3 90.0 L465.0 90.0 L466.7 90.0 L468.3 90.0 L470.0 90.0 L471.7 90.0 L473.3 90.0 L475.0 90.0 L476.7 90.0 L478.3 90.0 L480.0 90.0 L481.7 90.0 L483.3 90.0 L485.0 90.0 L486.7 90.0 L488.3 90.0 L490.0 90.0 L491.7 90.0 L493.3 90.0 L495.0 90.0 L496.7 90.0 L498.3 90.0 L500.0 90.0 L501.7 90.0 L503.3 90.0 L505.0 90.0 L506.7 90.0 L508.3 90.0 L510.0 90.0 L511.7 90.0 L513.3 90.0 L515.0 90.0 L516.7 90.0 L518.3 90.0 L520.0 90.0 L521.7 90.0 L523.3 90.0 L525.0 90.0 L526.7 90.0 L528.3 90.0 L530.0 90.0 Z" />
+<line class="axis" x1="30" x2="530" y1="90" y2="90" />
+<text x="30" y="20">group 1: mean 60, standard deviation 4</text>
+<path class="curve" d="M30.0 188.2 L31.7 188.1 L33.3 188.1 L35.0 188.0 L36.7 187.9 L38.3 187.8 L40.0 187.7 L41.7 187.6 L43.3 187.4 L45.0 187.3 L46.7 187.2 L48.3 187.1 L50.0 186.9 L51.7 186.8 L53.3 186.7 L55.0 186.5 L56.7 186.4 L58.3 186.2 L60.0 186.1 L61.7 185.9 L63.3 185.7 L65.0 185.5 L66.7 185.3 L68.3 185.2 L70.0 185.0 L71.7 184.8 L73.3 184.5 L75.0 184.3 L76.7 184.1 L78.3 183.9 L80.0 183.6 L81.7 183.4 L83.3 183.1 L85.0 182.9 L86.7 182.6 L88.3 182.3 L90.0 182.0 L91.7 181.8 L93.3 181.5 L95.0 181.2 L96.7 180.8 L98.3 180.5 L100.0 180.2 L101.7 179.8 L103.3 179.5 L105.0 179.1 L106.7 178.8 L108.3 178.4 L110.0 178.0 L111.7 177.6 L113.3 177.2 L115.0 176.8 L116.7 176.4 L118.3 176.0 L120.0 175.5 L121.7 175.1 L123.3 174.7 L125.0 174.2 L126.7 173.7 L128.3 173.2 L130.0 172.8 L131.7 172.3 L133.3 171.8 L135.0 171.3 L136.7 170.7 L138.3 170.2 L140.0 169.7 L141.7 169.1 L143.3 168.6 L145.0 168.0 L146.7 167.4 L148.3 166.9 L150.0 166.3 L151.7 165.7 L153.3 165.1 L155.0 164.5 L156.7 163.9 L158.3 163.3 L160.0 162.7 L161.7 162.0 L163.3 161.4 L165.0 160.8 L166.7 160.1 L168.3 159.5 L170.0 158.9 L171.7 158.2 L173.3 157.5 L175.0 156.9 L176.7 156.2 L178.3 155.6 L180.0 154.9 L181.7 154.2 L183.3 153.6 L185.0 152.9 L186.7 152.2 L188.3 151.6 L190.0 150.9 L191.7 150.2 L193.3 149.6 L195.0 148.9 L196.7 148.2 L198.3 147.6 L200.0 146.9 L201.7 146.3 L203.3 145.6 L205.0 145.0 L206.7 144.3 L208.3 143.7 L210.0 143.1 L211.7 142.5 L213.3 141.9 L215.0 141.2 L216.7 140.6 L218.3 140.1 L220.0 139.5 L221.7 138.9 L223.3 138.4 L225.0 137.8 L226.7 137.3 L228.3 136.7 L230.0 136.2 L231.7 135.7 L233.3 135.2 L235.0 134.7 L236.7 134.3 L238.3 133.8 L240.0 133.4 L241.7 133.0 L243.3 132.6 L245.0 132.2 L246.7 131.8 L248.3 131.4 L250.0 131.1 L251.7 130.8 L253.3 130.5 L255.0 130.2 L256.7 129.9 L258.3 129.6 L260.0 129.4 L261.7 129.2 L263.3 129.0 L265.0 128.8 L266.7 128.6 L268.3 128.5 L270.0 128.4 L271.7 128.2 L273.3 128.2 L275.0 128.1 L276.7 128.0 L278.3 128.0 L280.0 128.0 L281.7 128.0 L283.3 128.0 L285.0 128.1 L286.7 128.2 L288.3 128.2 L290.0 128.4 L291.7 128.5 L293.3 128.6 L295.0 128.8 L296.7 129.0 L298.3 129.2 L300.0 129.4 L301.7 129.6 L303.3 129.9 L305.0 130.2 L306.7 130.5 L308.3 130.8 L310.0 131.1 L311.7 131.4 L313.3 131.8 L315.0 132.2 L316.7 132.6 L318.3 133.0 L320.0 133.4 L321.7 133.8 L323.3 134.3 L325.0 134.7 L326.7 135.2 L328.3 135.7 L330.0 136.2 L331.7 136.7 L333.3 137.3 L335.0 137.8 L336.7 138.4 L338.3 138.9 L340.0 139.5 L341.7 140.1 L343.3 140.6 L345.0 141.2 L346.7 141.9 L348.3 142.5 L350.0 143.1 L351.7 143.7 L353.3 144.3 L355.0 145.0 L356.7 145.6 L358.3 146.3 L360.0 146.9 L361.7 147.6 L363.3 148.2 L365.0 148.9 L366.7 149.6 L368.3 150.2 L370.0 150.9 L371.7 151.6 L373.3 152.2 L375.0 152.9 L376.7 153.6 L378.3 154.2 L380.0 154.9 L381.7 155.6 L383.3 156.2 L385.0 156.9 L386.7 157.5 L388.3 158.2 L390.0 158.9 L391.7 159.5 L393.3 160.1 L395.0 160.8 L396.7 161.4 L398.3 162.0 L400.0 162.7 L401.7 163.3 L403.3 163.9 L405.0 164.5 L406.7 165.1 L408.3 165.7 L410.0 166.3 L411.7 166.9 L413.3 167.4 L415.0 168.0 L416.7 168.6 L418.3 169.1 L420.0 169.7 L421.7 170.2 L423.3 170.7 L425.0 171.3 L426.7 171.8 L428.3 172.3 L430.0 172.8 L431.7 173.2 L433.3 173.7 L435.0 174.2 L436.7 174.7 L438.3 175.1 L440.0 175.5 L441.7 176.0 L443.3 176.4 L445.0 176.8 L446.7 177.2 L448.3 177.6 L450.0 178.0 L451.7 178.4 L453.3 178.8 L455.0 179.1 L456.7 179.5 L458.3 179.8 L460.0 180.2 L461.7 180.5 L463.3 180.8 L465.0 181.2 L466.7 181.5 L468.3 181.8 L470.0 182.0 L471.7 182.3 L473.3 182.6 L475.0 182.9 L476.7 183.1 L478.3 183.4 L480.0 183.6 L481.7 183.9 L483.3 184.1 L485.0 184.3 L486.7 184.5 L488.3 184.8 L490.0 185.0 L491.7 185.2 L493.3 185.3 L495.0 185.5 L496.7 185.7 L498.3 185.9 L500.0 186.1 L501.7 186.2 L503.3 186.4 L505.0 186.5 L506.7 186.7 L508.3 186.8 L510.0 186.9 L511.7 187.1 L513.3 187.2 L515.0 187.3 L516.7 187.4 L518.3 187.6 L520.0 187.7 L521.7 187.8 L523.3 187.9 L525.0 188.0 L526.7 188.1 L528.3 188.1 L530.0 188.2 Z" />
+<line class="axis" x1="30" x2="530" y1="190" y2="190" />
+<text x="30" y="118">group 2: mean 60, standard deviation 15</text>
+<line class="mean" x1="280.0" x2="280.0" y1="28" y2="190" />
+<line class="val" x1="342.5" x2="342.5" y1="20" y2="190" />
+<text class="val-l" x="342.5" y="12">70</text>
+<text x="30.0" y="210" text-anchor="middle">20</text>
+<text x="92.5" y="210" text-anchor="middle">30</text>
+<text x="155.0" y="210" text-anchor="middle">40</text>
+<text x="217.5" y="210" text-anchor="middle">50</text>
+<text x="280.0" y="210" text-anchor="middle">60</text>
+<text x="342.5" y="210" text-anchor="middle">70</text>
+<text x="405.0" y="210" text-anchor="middle">80</text>
+<text x="467.5" y="210" text-anchor="middle">90</text>
+<text x="530.0" y="210" text-anchor="middle">100</text>
+</svg>
+  </figure>
+  <p>A <strong>z-score</strong> makes that comparison explicit. It says how many <a href="statistics-standard-deviations.html">standard deviations</a> a value lies from the mean of its comparison group. Against the first group, 70 is 2.5 standard deviations above the mean; against the second, only 0.67.</p>
+</section>
+
+<section aria-labelledby="standardising"><h2 id="standardising">Standardising</h2>
+  <p>Two steps turn a value into a z-score. Subtracting the <span class="c-mean">mean</span> moves the centre to zero, so the sign says which side of the mean a value lies on. Dividing by the <span class="c-sd">standard deviation</span> rescales what is left, so that one unit is one standard deviation.</p>
+  <iframe class="expo-widget" src="statistics/z/standardise-widget.html" title="Interactive: sixteen values with mean 62 and standard deviation 6, shown as they are, after subtracting the mean, and after dividing by the standard deviation" style="height: 300px" scrolling="no" loading="lazy"></iframe>
+  <p>The values keep their order and their relative spacing; only the ruler changes. The highlighted value, 70, becomes <span class="nw">70 − 62 = 8</span>, then <span class="nw">8 / 6 ≈ <span class="c-z">1.33</span>.</span> This process is called <strong>standardising</strong>.</p>
+  <div class="formula">\[ \color{#1d7a80}{z} = \frac{\color{#a8690f}{x - \color{#275ca8}{\mu}}}{\color{#28744b}{\sigma}} \]</div>
+  <div class="steps" aria-hidden="true"><span class="c-dev">distance from the mean</span><span class="c-sd">standard deviation</span><span class="c-z">z-score</span></div>
+  <p>The units cancel, so a z-score has none: a z-score of 1.33 means the same thing whether the values were in µV, milliseconds or marks. For a group with mean 50 and standard deviation 10:</p>
+  <table class="worked">
+    <thead><tr><th>Value</th><th>Calculation</th><th>Z-score</th></tr></thead>
+    <tbody>
+      <tr><td class="num">50</td><td class="num">(50 − 50) / 10</td><td class="num z">0</td></tr>
+      <tr><td class="num">70</td><td class="num">(70 − 50) / 10</td><td class="num z">+2</td></tr>
+      <tr><td class="num">40</td><td class="num">(40 − 50) / 10</td><td class="num z">−1</td></tr>
+      <tr><td class="num">65</td><td class="num">(65 − 50) / 10</td><td class="num z">+1.5</td></tr>
+    </tbody>
+  </table>
+  <p>Zero is at the mean, positive values lie above it and negative values below it.</p>
+</section>
+
+<section aria-labelledby="comparing"><h2 id="comparing">Comparing Different Scales</h2>
+  <p>Because z-scores share one ruler, they can compare values that were measured on different ones. A student scores 74 in test A, where the class averaged 60 with a standard deviation of 8, and 76 in test B, where the class averaged 70 with a standard deviation of 4. The higher mark is in test B.</p>
+  <iframe class="expo-widget" src="statistics/z/compare-widget.html" title="Interactive: one student's marks in two tests, shown as marks and then as z-scores; assuming normal distributions, the standardised class curves coincide and test A's mark is the further above its mean" style="height: 330px" scrolling="no" loading="lazy"></iframe>
+  <p>In this illustration both class distributions are normal, so their curves coincide after standardising. In standard-deviation units, 74 is <span class="c-z">1.75</span> standard deviations above its class mean, 76 only <span class="c-z">1.5</span>. Test A was the stronger result in standard-deviation units. Standardising other distributions gives them the same mean and standard deviation, but does not necessarily give them the same shape.</p>
+  <p>The comparison group decides the answer. The same mark gets a different z-score against a different class, so state which group a z-score was computed against.</p>
+</section>
+
+<section aria-labelledby="unusual"><h2 id="unusual">How Unusual Is a Z-Score?</h2>
+  <p>If the values follow a <strong>normal distribution</strong>, a z-score converts directly into a share of that distribution: the proportion of values lying below it.</p>
+  <iframe class="expo-widget" src="statistics/z/percentile-widget.html" title="Interactive: move a z-score along a standard normal curve and read off the share of the curve lying below and above it" style="height: 320px" scrolling="no" loading="lazy"></iframe>
+  <p>A z-score of +1 sits above 84% of a normal population, and +2 above 98%. About 5% of values lie beyond ±2 and about 0.3% beyond ±3, which is where familiar cut-offs such as <span class="nw">|z| &gt; 3</span> come from.</p>
+  <p>Those percentages belong to the normal shape, and standardising does not create it. Subtracting and dividing move and rescale the values but leave their distribution exactly as it was.</p>
+  <figure class="plot" aria-label="Histograms of 400 right-skewed values and of their z-scores: the two have the same shape, which does not match a normal curve">
+    <svg viewBox="0 0 560 300" role="img">
+<rect class="bar raw" x="30.6" y="110.0" width="16.7" height="0.0" />
+<rect class="bar raw" x="48.5" y="110.0" width="16.7" height="0.0" />
+<rect class="bar raw" x="66.3" y="105.6" width="16.7" height="4.4" />
+<rect class="bar raw" x="84.2" y="84.8" width="16.7" height="25.2" />
+<rect class="bar raw" x="102.0" y="65.6" width="16.7" height="44.4" />
+<rect class="bar raw" x="119.9" y="30.0" width="16.7" height="80.0" />
+<rect class="bar raw" x="137.7" y="33.0" width="16.7" height="77.0" />
+<rect class="bar raw" x="155.6" y="53.7" width="16.7" height="56.3" />
+<rect class="bar raw" x="173.5" y="47.8" width="16.7" height="62.2" />
+<rect class="bar raw" x="191.3" y="46.3" width="16.7" height="63.7" />
+<rect class="bar raw" x="209.2" y="81.9" width="16.7" height="28.1" />
+<rect class="bar raw" x="227.0" y="83.3" width="16.7" height="26.7" />
+<rect class="bar raw" x="244.9" y="78.9" width="16.7" height="31.1" />
+<rect class="bar raw" x="262.7" y="92.2" width="16.7" height="17.8" />
+<rect class="bar raw" x="280.6" y="95.2" width="16.7" height="14.8" />
+<rect class="bar raw" x="298.5" y="99.6" width="16.7" height="10.4" />
+<rect class="bar raw" x="316.3" y="99.6" width="16.7" height="10.4" />
+<rect class="bar raw" x="334.2" y="102.6" width="16.7" height="7.4" />
+<rect class="bar raw" x="352.0" y="104.1" width="16.7" height="5.9" />
+<rect class="bar raw" x="369.9" y="104.1" width="16.7" height="5.9" />
+<rect class="bar raw" x="387.7" y="104.1" width="16.7" height="5.9" />
+<rect class="bar raw" x="405.6" y="108.5" width="16.7" height="1.5" />
+<rect class="bar raw" x="423.5" y="108.5" width="16.7" height="1.5" />
+<rect class="bar raw" x="441.3" y="110.0" width="16.7" height="0.0" />
+<rect class="bar raw" x="459.2" y="105.6" width="16.7" height="4.4" />
+<rect class="bar raw" x="477.0" y="110.0" width="16.7" height="0.0" />
+<rect class="bar raw" x="494.9" y="107.0" width="16.7" height="3.0" />
+<rect class="bar raw" x="512.7" y="107.0" width="16.7" height="3.0" />
+<line class="axis" x1="30" x2="530" y1="110" y2="110" />
+<text x="30.0" y="127" text-anchor="middle">0</text>
+<text x="101.4" y="127" text-anchor="middle">10</text>
+<text x="172.9" y="127" text-anchor="middle">20</text>
+<text x="244.3" y="127" text-anchor="middle">30</text>
+<text x="315.7" y="127" text-anchor="middle">40</text>
+<text x="387.1" y="127" text-anchor="middle">50</text>
+<text x="458.6" y="127" text-anchor="middle">60</text>
+<text x="530.0" y="127" text-anchor="middle">70</text>
+<text x="30" y="18">values</text>
+<rect class="bar z" x="30.6" y="250.0" width="16.7" height="0.0" />
+<rect class="bar z" x="48.5" y="250.0" width="16.7" height="0.0" />
+<rect class="bar z" x="66.3" y="245.6" width="16.7" height="4.4" />
+<rect class="bar z" x="84.2" y="224.8" width="16.7" height="25.2" />
+<rect class="bar z" x="102.0" y="205.6" width="16.7" height="44.4" />
+<rect class="bar z" x="119.9" y="170.0" width="16.7" height="80.0" />
+<rect class="bar z" x="137.7" y="173.0" width="16.7" height="77.0" />
+<rect class="bar z" x="155.6" y="193.7" width="16.7" height="56.3" />
+<rect class="bar z" x="173.5" y="187.8" width="16.7" height="62.2" />
+<rect class="bar z" x="191.3" y="186.3" width="16.7" height="63.7" />
+<rect class="bar z" x="209.2" y="221.9" width="16.7" height="28.1" />
+<rect class="bar z" x="227.0" y="223.3" width="16.7" height="26.7" />
+<rect class="bar z" x="244.9" y="218.9" width="16.7" height="31.1" />
+<rect class="bar z" x="262.7" y="232.2" width="16.7" height="17.8" />
+<rect class="bar z" x="280.6" y="235.2" width="16.7" height="14.8" />
+<rect class="bar z" x="298.5" y="239.6" width="16.7" height="10.4" />
+<rect class="bar z" x="316.3" y="239.6" width="16.7" height="10.4" />
+<rect class="bar z" x="334.2" y="242.6" width="16.7" height="7.4" />
+<rect class="bar z" x="352.0" y="244.1" width="16.7" height="5.9" />
+<rect class="bar z" x="369.9" y="244.1" width="16.7" height="5.9" />
+<rect class="bar z" x="387.7" y="244.1" width="16.7" height="5.9" />
+<rect class="bar z" x="405.6" y="248.5" width="16.7" height="1.5" />
+<rect class="bar z" x="423.5" y="248.5" width="16.7" height="1.5" />
+<rect class="bar z" x="441.3" y="250.0" width="16.7" height="0.0" />
+<rect class="bar z" x="459.2" y="245.6" width="16.7" height="4.4" />
+<rect class="bar z" x="477.0" y="250.0" width="16.7" height="0.0" />
+<rect class="bar z" x="494.9" y="247.0" width="16.7" height="3.0" />
+<rect class="bar z" x="512.7" y="247.0" width="16.7" height="3.0" />
+<line class="axis" x1="30" x2="530" y1="250" y2="250" />
+<text class="zt" x="111.1" y="267" text-anchor="middle">−1</text>
+<text class="zt" x="193.0" y="267" text-anchor="middle">0</text>
+<text class="zt" x="274.8" y="267" text-anchor="middle">1</text>
+<text class="zt" x="356.6" y="267" text-anchor="middle">2</text>
+<text class="zt" x="438.4" y="267" text-anchor="middle">3</text>
+<text class="zt" x="520.2" y="267" text-anchor="middle">4</text>
+<text x="30" y="158">z-scores, with a normal curve for comparison</text>
+<path class="norm" d="M30.0 250 L30.0 242.9 L32.1 242.5 L34.2 242.2 L36.2 241.8 L38.3 241.4 L40.4 240.9 L42.5 240.5 L44.6 240.0 L46.7 239.6 L48.8 239.1 L50.8 238.6 L52.9 238.1 L55.0 237.5 L57.1 237.0 L59.2 236.5 L61.2 235.9 L63.3 235.3 L65.4 234.7 L67.5 234.1 L69.6 233.4 L71.7 232.8 L73.8 232.1 L75.8 231.5 L77.9 230.8 L80.0 230.1 L82.1 229.4 L84.2 228.7 L86.2 228.0 L88.3 227.2 L90.4 226.5 L92.5 225.7 L94.6 225.0 L96.7 224.2 L98.8 223.4 L100.8 222.6 L102.9 221.8 L105.0 221.0 L107.1 220.3 L109.2 219.5 L111.2 218.7 L113.3 217.9 L115.4 217.1 L117.5 216.3 L119.6 215.5 L121.7 214.7 L123.8 213.9 L125.8 213.1 L127.9 212.4 L130.0 211.6 L132.1 210.9 L134.2 210.1 L136.2 209.4 L138.3 208.7 L140.4 208.0 L142.5 207.3 L144.6 206.7 L146.7 206.0 L148.8 205.4 L150.8 204.8 L152.9 204.2 L155.0 203.7 L157.1 203.1 L159.2 202.6 L161.2 202.1 L163.3 201.7 L165.4 201.2 L167.5 200.8 L169.6 200.5 L171.7 200.1 L173.8 199.8 L175.8 199.5 L177.9 199.3 L180.0 199.0 L182.1 198.9 L184.2 198.7 L186.2 198.6 L188.3 198.5 L190.4 198.4 L192.5 198.4 L194.6 198.4 L196.7 198.4 L198.8 198.5 L200.8 198.6 L202.9 198.8 L205.0 199.0 L207.1 199.2 L209.2 199.4 L211.2 199.7 L213.3 200.0 L215.4 200.3 L217.5 200.7 L219.6 201.1 L221.7 201.5 L223.8 201.9 L225.8 202.4 L227.9 202.9 L230.0 203.4 L232.1 204.0 L234.2 204.5 L236.2 205.1 L238.3 205.8 L240.4 206.4 L242.5 207.0 L244.6 207.7 L246.7 208.4 L248.8 209.1 L250.8 209.8 L252.9 210.6 L255.0 211.3 L257.1 212.0 L259.2 212.8 L261.2 213.6 L263.3 214.4 L265.4 215.1 L267.5 215.9 L269.6 216.7 L271.7 217.5 L273.8 218.3 L275.8 219.1 L277.9 219.9 L280.0 220.7 L282.1 221.5 L284.2 222.3 L286.2 223.1 L288.3 223.8 L290.4 224.6 L292.5 225.4 L294.6 226.1 L296.7 226.9 L298.8 227.6 L300.8 228.4 L302.9 229.1 L305.0 229.8 L307.1 230.5 L309.2 231.2 L311.2 231.9 L313.3 232.5 L315.4 233.2 L317.5 233.8 L319.6 234.4 L321.7 235.0 L323.8 235.6 L325.8 236.2 L327.9 236.8 L330.0 237.3 L332.1 237.8 L334.2 238.4 L336.2 238.9 L338.3 239.4 L340.4 239.8 L342.5 240.3 L344.6 240.7 L346.7 241.2 L348.8 241.6 L350.8 242.0 L352.9 242.4 L355.0 242.7 L357.1 243.1 L359.2 243.4 L361.2 243.8 L363.3 244.1 L365.4 244.4 L367.5 244.7 L369.6 245.0 L371.7 245.3 L373.8 245.5 L375.8 245.8 L377.9 246.0 L380.0 246.2 L382.1 246.4 L384.2 246.6 L386.2 246.8 L388.3 247.0 L390.4 247.2 L392.5 247.4 L394.6 247.5 L396.7 247.7 L398.8 247.8 L400.8 248.0 L402.9 248.1 L405.0 248.2 L407.1 248.3 L409.2 248.4 L411.2 248.5 L413.3 248.6 L415.4 248.7 L417.5 248.8 L419.6 248.9 L421.7 249.0 L423.8 249.0 L425.8 249.1 L427.9 249.2 L430.0 249.2 L432.1 249.3 L434.2 249.3 L436.2 249.4 L438.3 249.4 L440.4 249.5 L442.5 249.5 L444.6 249.5 L446.7 249.6 L448.8 249.6 L450.8 249.6 L452.9 249.7 L455.0 249.7 L457.1 249.7 L459.2 249.7 L461.2 249.8 L463.3 249.8 L465.4 249.8 L467.5 249.8 L469.6 249.8 L471.7 249.8 L473.8 249.9 L475.8 249.9 L477.9 249.9 L480.0 249.9 L482.1 249.9 L484.2 249.9 L486.2 249.9 L488.3 249.9 L490.4 249.9 L492.5 249.9 L494.6 249.9 L496.7 249.9 L498.8 250.0 L500.8 250.0 L502.9 250.0 L505.0 250.0 L507.1 250.0 L509.2 250.0 L511.2 250.0 L513.3 250.0 L515.4 250.0 L517.5 250.0 L519.6 250.0 L521.7 250.0 L523.8 250.0 L525.8 250.0 L527.9 250.0 L530.0 250.0" />
+</svg>
+  </figure>
+  <p>Skewed values give skewed z-scores. In this sample, nothing lies below −1.5, while 2% of values lie above +3, where a normal curve would put about 0.1%. Reading these z-scores as normal percentages would be wrong in both tails.</p>
+</section>
+
+<section aria-labelledby="masking"><h2 id="masking">When an Outlier Hides Itself</h2>
+  <p>An extreme value is part of the group it is compared with. It pulls the mean towards itself and inflates the standard deviation, and both changes shrink its own z-score. In a small group, that shrinking has a hard limit.</p>
+  <iframe class="expo-widget" src="statistics/z/masking-widget.html" title="Interactive: drag one of nine values from 56 out to 200; its z-score levels off below 2.83 and never reaches 3, while its robust z-score keeps rising" style="height: 420px" scrolling="no" loading="lazy"></iframe>
+  <p>When the value is included among the n observations used to calculate the mean and standard deviation, and variance is calculated by dividing by n, its absolute z-score cannot exceed <span class="nw">√(n − 1)</span>. That is the convention used in this widget. With nine values the limit is about 2.83, so a rule of <span class="nw">|z| &gt; 3</span> cannot flag any of them.
+  </p><p>Using sample standard deviation (variance divided by <span class="nw">n − 1</span>) gives the smaller limit <span class="nw">(n − 1) / √n</span>: about 2.67 for nine observations. Neither bound applies to a new value scored against a separate reference group. <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm">NIST explains the sample-SD bound</a>.</p>
+  <p><a href="statistics-robust-z-scores.html">Robust z-scores</a> replace the mean with the median and the standard deviation with the scaled median absolute deviation. A single extreme value barely moves either, so its robust z-score keeps growing as it moves away.</p>
+  <p>One more edge case: if every value in the group is the same, the standard deviation is zero and the z-score is undefined.</p>
+  <p>Reference: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.zscore.html">SciPy: z-scores</a>.</p>
+</section>
+
+      <nav class="foot-nav" aria-label="Page navigation"><a href="statistics-standard-deviations.html">← Standard Deviations</a><a href="statistics-robust-z-scores.html">Robust Z-Scores →</a></nav>
+    </main>
+  </div>
+  <script>
+    // Each widget reports its own height, so no frame ever scrolls.
+    window.addEventListener("message", function (e) {
+      if (!e.data || e.data.type !== "expo-widget-height") return;
+      document.querySelectorAll("iframe.expo-widget").forEach(function (f) {
+        if (f.contentWindow === e.source) f.style.height = e.data.height + "px";
+      });
+    });
+  </script>
+</body>
+</html>

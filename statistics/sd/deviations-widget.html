@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deviations from the mean always add to zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .mean { stroke: var(--mean); stroke-width: 1.4; }
+  .dev { stroke: var(--dev); stroke-width: 2.4; stroke-linecap: round; }
+  .guide { stroke: var(--hair); stroke-width: 1; }
+  text.dv { fill: var(--dev); font-size: 11px; }
+  text.ml { fill: var(--mean); text-anchor: middle; }
+  .zero { stroke: var(--faint); stroke-width: 1; }
+  .seg { stroke: var(--dev); stroke-width: 7; }
+  .seg-gap { stroke: #e8dcc6; stroke-width: 7; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" class="drag" viewBox="0 0 600 300" role="img" aria-label="Six points on a line from 0 to 10, each joined to the mean by a line showing its deviation"></svg>
+  <div class="read" aria-live="polite">
+    below the mean <b class="c-dev" id="neg"></b> &nbsp;·&nbsp; above <b class="c-dev" id="pos"></b> &nbsp;·&nbsp; total <b id="tot"></b>
+  </div>
+  <div class="hint">drag the points</div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // Six values on a line from 0 to 10, one per row so each deviation can be seen on its own.
+  // Each row joins its point to the mean (blue). Underneath, the negative deviations are laid end to end
+  // leftwards from a zero mark and the positive ones rightwards: the two chains are always the same length.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const L = 40, R = 560, TOP = 26, ROW = 30, AX = TOP + 6 * ROW + 4, BAL = AX + 62;
+  const sx = v => L + v / 10 * (R - L), vx = px => (px - L) / (R - L) * 10;
+  const vals = [1.5, 3, 4.5, 6, 7, 8];
+  function fmt(d) { const r = Math.round(d * 100) / 100; return r === 0 ? "0" : (r > 0 ? "+" : "−") + Math.abs(r); }
+
+  function el(tag, attrs, text, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (parent || svg).appendChild(e); return e;
+  }
+
+  let syncControls = () => {};
+
+  function draw() {
+    const n = vals.length, m = vals.reduce((a, b) => a + b, 0) / n;
+    svg.innerHTML = "";
+    // axis
+    el("line", { class: "axis", x1: L, x2: R, y1: AX, y2: AX });
+    for (let v = 0; v <= 10; v++) {
+      el("line", { class: "tick", x1: sx(v), x2: sx(v), y1: AX, y2: AX + 5 });
+      el("text", { class: "tl", x: sx(v), y: AX + 18 }, v);
+    }
+    // rows
+    vals.forEach((v, i) => {
+      const y = TOP + i * ROW + ROW / 2;
+      el("line", { class: "guide", x1: L, x2: R, y1: y, y2: y });
+    });
+    el("line", { class: "mean", x1: sx(m), x2: sx(m), y1: TOP - 4, y2: AX });
+    el("text", { class: "ml", x: sx(m), y: TOP - 10 }, "mean " + (Math.round(m * 100) / 100));
+    vals.forEach((v, i) => {
+      const y = TOP + i * ROW + ROW / 2, d = v - m;
+      if (Math.abs(d) > 1e-9) el("line", { class: "dev", x1: sx(m), x2: sx(v), y1: y, y2: y });
+      const t = el("text", { class: "dv", x: sx(v) + (d >= 0 ? 13 : -13), y: y + 4 }, fmt(d));
+      t.setAttribute("text-anchor", d >= 0 ? "start" : "end");
+      el("circle", { class: "pt", cx: sx(v), cy: y, r: 7 });
+      el("circle", { class: "pt-hit", cx: sx(v), cy: y, r: 17, "data-i": i });
+    });
+    // the balance: negative deviations end to end to the left of zero, positive to the right
+    // Each side sums to at most n × (10 − 0) / 4. Use a fixed scale that fits that maximum.
+    const c = (L + R) / 2, u = (R - L) / (2 * (n * 10 / 4));
+    el("line", { class: "zero", x1: c, x2: c, y1: BAL - 14, y2: BAL + 14 });
+    let left = c, right = c, neg = 0, pos = 0;
+    vals.map(v => v - m).forEach(d => {
+      if (d < 0) { el("line", { class: "seg", x1: left, x2: left + d * u, y1: BAL, y2: BAL }); left += d * u; neg += d;
+                   el("line", { class: "seg-gap", x1: left, x2: left + 1.5, y1: BAL, y2: BAL }); }
+      if (d > 0) { el("line", { class: "seg", x1: right, x2: right + d * u, y1: BAL, y2: BAL }); right += d * u; pos += d;
+                   el("line", { class: "seg-gap", x1: right - 1.5, x2: right, y1: BAL, y2: BAL }); }
+    });
+    el("text", { class: "tl", x: c, y: BAL + 28 }, "0");
+    document.getElementById("neg").textContent = fmt(neg);
+    document.getElementById("pos").textContent = fmt(pos);
+    document.getElementById("tot").textContent = "0";
+    syncControls();
+  }
+
+  // dragging
+  let active = null;
+  function toX(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()).x; }
+  svg.addEventListener("pointerdown", e => {
+    const t = e.target; if (!t.dataset || t.dataset.i == null) return;
+    active = +t.dataset.i; svg.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  svg.addEventListener("pointermove", e => {
+    if (active == null) return;
+    const v = Math.max(0, Math.min(10, Math.round(vx(toX(e)) * 2) / 2));
+    if (v !== vals[active]) { vals[active] = v; draw(); }
+  });
+  ["pointerup", "pointercancel"].forEach(t => svg.addEventListener(t, () => { active = null; }));
+  syncControls = window.createPointControls({
+    min: 0, max: 10, step: 0.5, getValues: () => vals,
+    setValue: (i, v) => { vals[i] = v; draw(); }
+  });
+  draw();
+</script>
+</body>
+</html>

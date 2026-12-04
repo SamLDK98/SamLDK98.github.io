@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>From a z-score to a share of a normal distribution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .curve { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .below { fill: var(--z); fill-opacity: 0.28; }
+  .above { fill: var(--ink); fill-opacity: 0.05; }
+  .zl { stroke: var(--z); stroke-width: 2; }
+  text.zt { fill: var(--z); text-anchor: middle; font-size: 12px; }
+  text.pct { text-anchor: middle; font-size: 13px; }
+  text.pct.in { fill: var(--z); }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 220" role="img"></svg>
+  <div class="read" aria-live="polite">z <b class="c-z" id="z"></b> &nbsp;·&nbsp; below <b class="c-z" id="lo"></b> &nbsp;·&nbsp; above <b id="hi"></b></div>
+  <input type="range" id="s" min="-3.5" max="3.5" step="0.05" value="1" aria-label="z-score" />
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // The standard normal curve (mean 0, standard deviation 1). The area to the left of z, shaded,
+  // is the share of a normal population lying below a value with that z-score.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot"), S = document.getElementById("s");
+  const L = 20, R = 580, AX = 170, H = 140, LO = -4, HI = 4;
+  const sx = z => L + (z - LO) / (HI - LO) * (R - L), sy = z => AX - H * Math.exp(-z * z / 2);
+  // cumulative normal: erf by Abramowitz and Stegun 7.1.26 (error below 2 × 10⁻⁷)
+  function Phi(z) {
+    const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+    const e = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return z >= 0 ? (1 + e) / 2 : (1 - e) / 2;
+  }
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function region(a, b) {
+    let d = `M${sx(a).toFixed(1)} ${AX}`;
+    for (let i = 0; i <= 120; i++) { const z = a + (b - a) * i / 120; d += ` L${sx(z).toFixed(1)} ${sy(z).toFixed(1)}`; }
+    return d + ` L${sx(b).toFixed(1)} ${AX} Z`;
+  }
+  const pc = p => { const v = p * 100; return (v < 0.1 || v > 99.9 ? v.toFixed(2) : v.toFixed(1)) + "%"; };
+  const fz = z => (z < 0 ? "−" : "") + Math.abs(z).toFixed(2);
+
+  function draw() {
+    const z = +S.value, p = Phi(z);
+    svg.innerHTML = "";
+    el("path", { class: "above", d: region(z, HI) });
+    el("path", { class: "below", d: region(LO, z) });
+    let d = "";
+    for (let i = 0; i <= 240; i++) { const t = LO + (HI - LO) * i / 240; d += (i ? " L" : "M") + sx(t).toFixed(1) + " " + sy(t).toFixed(1); }
+    el("path", { class: "curve", d });
+    el("line", { class: "axis", x1: L, x2: R, y1: AX, y2: AX });
+    for (let t = -4; t <= 4; t++) {
+      el("line", { class: "tick", x1: sx(t), x2: sx(t), y1: AX, y2: AX + 5 });
+      el("text", { class: "tl", x: sx(t), y: AX + 18 }, t === 0 ? "0" : (t < 0 ? "−" : "") + Math.abs(t));
+    }
+    el("line", { class: "zl", x1: sx(z), x2: sx(z), y1: AX, y2: sy(z) - 8 });
+    el("text", { class: "zt", x: sx(z) + (z >= 0 ? 8 : -8), y: sy(z) - 12, "text-anchor": z >= 0 ? "start" : "end" }, "z = " + fz(z));
+    document.getElementById("z").textContent = fz(z);
+    document.getElementById("lo").textContent = pc(p);
+    document.getElementById("hi").textContent = pc(1 - p);
+    svg.setAttribute("aria-label", `A standard normal curve; ${pc(p)} of the area lies below z = ${fz(z)} and ${pc(1 - p)} above it`);
+  }
+  S.addEventListener("input", draw);
+  draw();
+</script>
+</body>
+</html>
