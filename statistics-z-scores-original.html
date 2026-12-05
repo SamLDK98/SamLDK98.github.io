@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z-Scores | Statistics | Sam Kirwan</title>
+  <meta name="description" content="How a z-score expresses distance from a mean in standard-deviation units." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --base: #875a12;
+      --exp: #275ca8;
+      --power: #71508e;
+      --value: #28744b;
+      --freq: #275ca8;
+      --amp: #875a12;
+      --pow: #28744b;
+      --right-column: clamp(5rem, 20vw, 20rem);
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    caption { text-align: left; color: var(--dim); margin-bottom: .6rem; }
+    table { max-width: 100%; }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <a class="crumb" href="statistics.html">Statistics</a>
+      <h1>Z-Scores</h1>
+    </header>
+    <main>
+
+<section aria-labelledby="meaning"><h2 id="meaning">Distance in Standard-Deviation Units</h2>
+<p>A <strong>z-score</strong> describes how far a value is from a comparison group&rsquo;s mean, measured in units of that group&rsquo;s standard deviation.</p>
+<p class="math">z = (value &minus; mean) / standard deviation</p>
+<p>Subtracting the mean centres the value. Dividing by the standard deviation expresses that distance relative to the group&rsquo;s spread. The units cancel, so a z-score has no units.</p></section>
+<section aria-labelledby="example"><h2 id="example">An Example</h2>
+<p>If a group has a mean of <strong>50</strong> and a standard deviation of <strong>10</strong>:</p>
+<table><thead><tr><th scope="col">Value</th><th scope="col">Calculation</th><th scope="col">Z-score</th></tr></thead><tbody>
+<tr><td>50</td><td>(50 &minus; 50) / 10</td><td>0</td></tr>
+<tr><td>70</td><td>(70 &minus; 50) / 10</td><td>2</td></tr>
+<tr><td>40</td><td>(40 &minus; 50) / 10</td><td>&minus;1</td></tr></tbody></table>
+<p>Zero means at the mean, positive means above it, and negative means below it. A value of 70 is two standard deviations above this group&rsquo;s mean.</p></section>
+<section aria-labelledby="interpretation"><h2 id="interpretation">What Makes a Score Unusual?</h2>
+<p>A large absolute z-score means a value is far from the group&rsquo;s mean relative to its spread. It does not, on its own, tell us whether the observation is wrong. Thresholds depend on the task and the distribution of the data.</p>
+<p>Z-scores can be calculated without assuming a normal distribution. Converting a score into a normal-distribution probability requires additional assumptions; standardising values does not make their distribution normal.</p>
+<p>The choice of comparison group matters. Extreme observations can also move the mean and inflate the standard deviation, making outliers look less unusual. <a href="statistics-robust-z-scores.html">Robust z-scores</a> address that sensitivity. If the standard deviation is zero, the ordinary formula is undefined.</p>
+<p>Reference: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.zscore.html">SciPy: z-scores</a>.</p></section>
+      <nav class="foot-nav" aria-label="Page navigation"><a href="statistics.html">← Statistics</a><a href="statistics-standard-deviations.html">← Standard Deviations</a><a href="statistics-robust-z-scores.html">Robust Z-Scores →</a></nav>
+    </main>
+  </div>
+</body>
+</html>

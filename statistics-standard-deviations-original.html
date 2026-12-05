@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standard Deviations | Statistics | Sam Kirwan</title>
+  <meta name="description" content="What standard deviation measures, how it is calculated, and why extreme values affect it." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --base: #875a12;
+      --exp: #275ca8;
+      --power: #71508e;
+      --value: #28744b;
+      --freq: #275ca8;
+      --amp: #875a12;
+      --pow: #28744b;
+      --right-column: clamp(5rem, 20vw, 20rem);
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    caption { text-align: left; color: var(--dim); margin-bottom: .6rem; }
+    table { max-width: 100%; }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <a class="crumb" href="statistics.html">Statistics</a>
+      <h1>Standard Deviations</h1>
+    </header>
+    <main>
+
+<section aria-labelledby="spread"><h2 id="spread">How Spread Out Are the Values?</h2>
+<p>The mean tells us where the centre of a set of numbers is. <strong>Standard deviation describes their spread around that mean.</strong> A small standard deviation means the values cluster closely; a large one means they are more dispersed.</p>
+<p>Two sets can have the same mean and different spreads. The values 4, 5, 6 and the values 0, 5, 10 both have a mean of 5. The second set is much more spread out.</p></section>
+<section aria-labelledby="calculation"><h2 id="calculation">How Is It Calculated?</h2>
+<p>For the values <strong>2, 4, 4, 4, 5, 5, 7, 9</strong>, the mean is 5.</p>
+<ol><li>Subtract the mean from each value: &minus;3, &minus;1, &minus;1, &minus;1, 0, 0, 2, 4.</li>
+<li>Square each difference: 9, 1, 1, 1, 0, 0, 4, 16. Squaring prevents positive and negative differences cancelling out.</li>
+<li>Add the squared differences: 32. Divide by the number of values, 8, to get a <strong>population variance of 4</strong>.</li>
+<li>Take the square root: the <strong>population standard deviation is 2</strong>.</li></ol>
+<p>Taking the square root brings the result back to the original units. If the values are voltages in µV, the variance is in µV² and the standard deviation is in µV.</p></section>
+<section aria-labelledby="sample"><h2 id="sample">Population or Sample?</h2>
+<p>That calculation describes the supplied values as the whole population. When estimating a larger population&rsquo;s variance from a sample, the usual sample variance divides by <strong>n &minus; 1</strong> instead of n. Its square root is the sample standard deviation. In this example, that is √(32 / 7), approximately 2.14.</p>
+<p>Which convention is used should be stated when quoting a result.</p></section>
+<section aria-labelledby="extremes"><h2 id="extremes">Why Extreme Values Matter</h2>
+<p>Squaring gives large differences much more weight: a difference of 10 contributes 100, while a difference of 1 contributes 1. A few extreme observations can therefore strongly increase standard deviation. The <a href="statistics-median-absolute-difference.html">median absolute deviation</a> offers a less sensitive measure of spread.</p>
+<p>Reference: <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm">NIST: Measures of Scale</a>.</p></section>
+      <nav class="foot-nav" aria-label="Page navigation"><a href="statistics.html">← Statistics</a><a href="statistics-z-scores.html">Z-Scores →</a></nav>
+    </main>
+  </div>
+</body>
+</html>

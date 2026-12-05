@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robust Z-Scores | Statistics | Sam Kirwan</title>
+  <meta name="description" content="How median and scaled MAD provide an outlier-resistant alternative to ordinary z-scores." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --base: #875a12;
+      --exp: #275ca8;
+      --power: #71508e;
+      --value: #28744b;
+      --freq: #275ca8;
+      --amp: #875a12;
+      --pow: #28744b;
+      --right-column: clamp(5rem, 20vw, 20rem);
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    caption { text-align: left; color: var(--dim); margin-bottom: .6rem; }
+    table { max-width: 100%; }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <a class="crumb" href="statistics.html">Statistics</a>
+      <h1>Robust Z-Scores</h1>
+    </header>
+    <main>
+
+<section aria-labelledby="why"><h2 id="why">A Comparison Less Affected by Outliers</h2>
+<p>An ordinary <a href="statistics-z-scores.html">z-score</a> uses a group&rsquo;s mean and standard deviation. A few extreme values can change both, making those same values look less unusual.</p>
+<p>The robust z-score used here replaces the mean with the <strong>median</strong> and the standard deviation with the <strong>scaled median absolute deviation (MAD)</strong>.</p>
+<p class="math">Robust z = (value &minus; median) / (1.4826 &times; MAD)</p>
+<p>The scaling factor comes from the normal distribution. Learn how MAD and the scaling work on the <a href="statistics-median-absolute-difference.html">Median Absolute Difference page</a>.</p></section>
+<section aria-labelledby="example"><h2 id="example">An Example</h2>
+<p>Suppose the comparison group has a median of <strong>10</strong> and a MAD of <strong>2</strong>. Its scaled MAD is 2 &times; 1.4826 = <strong>2.9652</strong>.</p>
+<p>A value of 16 has a robust z-score of (16 &minus; 10) / 2.9652, approximately <strong>2.02</strong>: about two scaled-MAD units above the median.</p>
+<p>Zero means at the median. Positive and negative scores indicate values above and below it.</p></section>
+<section aria-labelledby="limits"><h2 id="limits">What Robust Means</h2>
+<p>Robust means less sensitive to extreme observations, not immune to them. The comparison group still matters, and a sufficiently widespread change can alter its median and MAD.</p>
+<p>A robust score has no automatic pass or fail threshold. A cutoff is a separate decision. A score of 3 means three scaled-MAD units from the median; it does not automatically have the same probability interpretation as an ordinary z-score under a normal model.</p>
+<p>If MAD is zero, this formula is undefined. Software must handle that case explicitly. This median-and-MAD form is also called a <strong>modified z-score</strong>; the equivalent formula multiplies the numerator by approximately 0.6745 and divides by unscaled MAD.</p>
+<p>Reference: <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm">NIST: Z-Scores and Modified Z-Scores</a>.</p></section>
+      <nav class="foot-nav" aria-label="Page navigation"><a href="statistics.html">← Statistics</a><a href="statistics-z-scores.html">← Z-Scores</a><a href="statistics-median-absolute-difference.html">Median Absolute Difference →</a></nav>
+    </main>
+  </div>
+</body>
+</html>
