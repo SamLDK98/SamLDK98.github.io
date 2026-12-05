@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Filter Design Families | Preprocessing | EEG | Sam Kirwan</title>
+  <meta name="description" content="Compare Butterworth, Chebyshev, elliptic and Bessel designs; explore ripple and transition sharpness, and see how FIR differs from IIR." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="eeg.css" />
+  <style>
+    :root {
+      --bg: #e8dcc6;
+      --ink: #1d1a16;
+      --body: rgba(29, 26, 22, .88);
+      --dim: rgba(29, 26, 22, .64);
+      --faint: rgba(29, 26, 22, .28);
+      --hair: rgba(29, 26, 22, .15);
+      --base: #875a12;
+      --exp: #275ca8;
+      --power: #71508e;
+      --value: #28744b;
+      --freq: #275ca8;
+      --amp: #875a12;
+      --pow: #28744b;
+      --right-column: clamp(5rem, 20vw, 20rem);
+    }
+    body {
+      padding-right: var(--right-column);
+      background: radial-gradient(ellipse at 40% 25%, #e8dcc6, #ddcfb5);
+    }
+    body::before { mix-blend-mode: multiply; }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--right-column);
+      background: #121110;
+      pointer-events: none;
+    }
+    caption { text-align: left; color: var(--dim); margin-bottom: .6rem; }
+    table { max-width: 100%; }
+    main a { color: var(--freq); text-underline-offset: .16em; }
+    @media (max-width: 600px) {
+      :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
+    }
+
+  </style>
+  <link rel="stylesheet" href="eeg/preprocessing/high-pass.css" />
+  <link rel="stylesheet" href="eeg/preprocessing/filter-families.css" />
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <a class="crumb" href="eeg-preprocessing.html">EEG Preprocessing</a>
+      <h1>Filter Design Families</h1>
+    </header>
+    <main>
+      <section aria-labelledby="choices">
+        <h2 id="choices">Different Ways to Make the Trade-Off</h2>
+        <p><a href="eeg-high-pass-filter.html">High-pass</a> says which frequencies to suppress. The <strong>design family</strong> determines the response&rsquo;s shape. Designs trade a sharper transition against uneven attenuation, timing effects and complexity.</p>
+        <figure class="bands-diagram">
+          <svg viewBox="0 0 600 150" role="img" aria-labelledby="bands-title bands-desc">
+            <title id="bands-title">An example high-pass specification</title>
+            <desc id="bands-desc">Suppress frequencies up to 0.5 Hz, allow a transition between 0.5 and 2 Hz, and retain frequencies from 2 Hz upwards. Schematic, not a measured response.</desc>
+            <rect x="10" y="28" width="177" height="75" fill="#a63d40" fill-opacity=".1"/><rect x="187" y="28" width="177" height="75" fill="#875a12" fill-opacity=".1"/><rect x="364" y="28" width="226" height="75" fill="#28744b" fill-opacity=".1"/>
+            <path d="M10 88H150C245 88 255 43 405 43H590" fill="none" stroke="#275ca8" stroke-width="3"/>
+            <g text-anchor="middle" font-family="Georgia,serif" font-size="23" fill="#1d1a16"><text x="98" y="21">Stopband</text><text x="275" y="21">Transition</text><text x="477" y="21">Passband</text></g>
+            <g text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#625c51"><text x="98" y="132">Suppress</text><text x="275" y="132">Change gradually</text><text x="477" y="132">Retain</text></g>
+          </svg>
+          <figcaption>Passband: frequencies we aim to retain. Stopband: frequencies we aim to suppress. A real filter needs a transition between them.</figcaption>
+        </figure>
+      </section>
+      <section aria-labelledby="iir">
+        <h2 id="iir">Five Classical IIR Families</h2>
+        <p>These are <strong>IIR</strong> designs: their recursive calculation uses earlier outputs as well as inputs. Their response to a brief impulse can, mathematically, continue indefinitely.</p>
+        <dl class="family-list">
+          <div><dt>Butterworth</dt><dd>Smooth amplitude response, without ripples. It gives up some transition sharpness to achieve that smoothness.</dd></div>
+          <div><dt>Chebyshev Type I</dt><dd>Allows ripples in the <strong>passband</strong> for a sharper transition: frequencies we retain are attenuated slightly unevenly.</dd></div>
+          <div><dt>Chebyshev Type II</dt><dd>Keeps a smooth passband and allows ripples in the <strong>stopband</strong>: suppression varies across rejected frequencies.</dd></div>
+          <div><dt>Elliptic / Cauer</dt><dd>Allows ripples in <strong>both bands</strong>, achieving a narrow transition with relatively low order for given ripple and suppression limits.</dd></div>
+          <div><dt>Bessel / Thomson</dt><dd>Starts from a prototype designed for uniform delay, with gentler frequency separation. Check the actual delay response: that timing advantage does not transfer unchanged to every digital or high-pass implementation.</dd></div>
+        </dl>
+        <p><strong>Ripple</strong> here means small variations in the frequency-response curve. It is different from <em>ringing</em>, which is oscillation in the filtered signal around a transient.</p>
+        <div class="hp-widget" id="family-lab">
+          <div class="hp-controls"><label for="family">Design family<select id="family"><option value="butter">Butterworth</option><option value="cheby1">Chebyshev I</option><option value="cheby2">Chebyshev II</option><option value="ellip">Elliptic</option><option value="bessel">Bessel</option></select></label>
+          <label for="family-order">Order<select id="family-order"><option value="2">Second</option><option value="4" selected>Fourth</option><option value="8">Eighth</option></select></label></div>
+          <label class="family-check"><input type="checkbox" id="overlay" checked> Compare all five</label>
+          <fieldset><legend>View</legend><label><input type="radio" name="family-view" value="full" checked> Full response</label><label><input type="radio" name="family-view" value="zoom"> Passband detail</label></fieldset>
+          <svg class="hp-plot" id="family-response" role="img" aria-label="Filter-family frequency-response comparison"></svg>
+          <div class="family-legend" id="family-legend" aria-label="Curve legend"></div>
+          <label for="family-probe">Inspect frequency <output for="family-probe" id="family-probe-value">1.00 Hz</output></label>
+          <input type="range" id="family-probe" min="-1.3" max="1.3" step="0.01" value="0" />
+          <p class="hp-read" id="family-read" role="status"></p>
+          <p class="hp-caption">One-pass digital high-pass filters at 500 Hz. Each curve is adjusted to retain 70.7% amplitude (−3.01 dB) at 1 Hz. Orders match, but passband and stopband requirements do not. The full view clips responses below −80 dB. Chebyshev I and elliptic use 1 dB passband ripple; Chebyshev II and elliptic use 40 dB stopband attenuation.</p>
+        </div>
+        <p>The vertical axis is in <strong>decibels (dB)</strong>: 0 dB means unchanged amplitude, −20 dB means 10% remains, and −40 dB means 1%. The passband view reveals ripples that are hard to see on the full scale.</p>
+      </section>
+      <section aria-labelledby="requirements">
+        <h2 id="requirements">Same Requirements, Different Orders</h2>
+        <p>A second comparison fixes what the filter must achieve, then finds the minimum order for each family. Here we retain at least <strong>89.1% amplitude above 2 Hz</strong> (at most 1 dB loss) and suppress frequencies at or below <strong>0.5 Hz</strong>.</p>
+        <div class="hp-widget" id="order-lab">
+          <label for="suppression">Required stopband attenuation<select id="suppression"><option value="20">20 dB — at most 10% amplitude remains</option><option value="40" selected>40 dB — at most 1% remains</option><option value="60">60 dB — at most 0.1% remains</option></select></label>
+          <svg class="hp-plot" id="required-orders" role="img" aria-label="Minimum orders needed to meet the same high-pass requirements"></svg>
+          <p class="hp-read" id="order-read" role="status"></p>
+          <p class="hp-caption">Minimum orders for these classical design methods, calculated from the same band edges and amplitude limits. Bessel is omitted because this optimisation compares amplitude specifications, rather than its prototype&rsquo;s delay objective.</p>
+        </div>
+        <p>Lower order can make implementation simpler. It does not by itself establish which filter best preserves the signal features you need.</p>
+      </section>
+      <section aria-labelledby="fir">
+        <h2 id="fir">Where Does FIR Fit?</h2>
+        <p><strong>FIR</strong> is another category, not a family alongside Butterworth. An FIR filter combines a finite set of input samples without feeding earlier outputs back into the calculation. Its impulse response ends after a finite number of samples.</p>
+        <ul>
+          <li><strong>Windowed FIR:</strong> shapes a truncated ideal response with a window such as Hamming or Kaiser.</li>
+          <li><strong>Equiripple FIR:</strong> balances the largest weighted errors across the specified bands.</li>
+          <li><strong>Least-squares FIR:</strong> minimises the integrated weighted squared error.</li>
+        </ul>
+        <p>FIR filters can be designed with <strong>linear phase</strong>: frequency components share a constant delay, which can be compensated offline. A narrow transition, especially at low frequencies, often needs many coefficients. FIR filters can still distort transients and have edge effects.</p>
+      </section>
+      <section aria-labelledby="selection">
+        <h2 id="selection">Choosing a Design</h2>
+        <p>Specify the frequencies to retain and suppress, the permitted amplitude changes, and the timing or transient features that matter. Then inspect both frequency and time responses. A family name alone does not settle those choices.</p>
+        <p>All comparisons above show <strong>one pass</strong>. Forward-and-backward filtering squares the amplitude response, changing attenuation and ripple as well as phase. <a href="eeg-high-pass-filter.html">Explore that on the High-Pass Filter page</a>.</p>
+      </section>
+      <p class="hp-source">References: <a href="https://www.mathworks.com/help/signal/ug/iir-filter-design.html">IIR design families</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.bessel.html">Bessel normalisation and digital limitations</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.iirdesign.html">Minimum-order designs</a> · <a href="https://www.mathworks.com/help/signal/ug/fir-filter-design.html">FIR design methods</a>.</p>
+      <nav class="foot-nav" aria-label="Page navigation"><a href="eeg-preprocessing.html">← Preprocessing</a><a href="eeg-high-pass-filter.html">High-Pass Filter →</a></nav>
+    </main>
+  </div>
+  <script src="eeg/preprocessing/filter-families-data.js"></script>
+  <script src="eeg/preprocessing/filter-families.js"></script>
+</body>
+</html>
