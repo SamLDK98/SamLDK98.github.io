@@ -1,0 +1,258 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Study design logic</title><style>
+:root{--bg:#f7f6f2;--card:#ffffff;--ink:#1d2b2a;--muted:#5d6b69;--line:#c9d3d0;--accent:#1f6f5f;--accent-soft:#e6f0ec;--concl:#d9ebe4;--concl-line:#7fb3a2;--chip:#eef2f0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141a19;--card:#1c2523;--ink:#e4ece9;--muted:#9fb0ac;--line:#34423f;--accent:#7cc8b3;--accent-soft:#1f2d2a;--concl:#21352f;--concl-line:#3f7d6b;--chip:#22302d}}
+:root[data-theme="dark"]{--bg:#141a19;--card:#1c2523;--ink:#e4ece9;--muted:#9fb0ac;--line:#34423f;--accent:#7cc8b3;--accent-soft:#1f2d2a;--concl:#21352f;--concl-line:#3f7d6b;--chip:#22302d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 16px 80px}
+header.top h1{font:600 34px/1.15 Georgia,"Times New Roman",serif;margin:0 0 6px}
+header.top .sub{color:var(--muted);margin:0 0 14px}
+.intro p{margin:6px 0}
+nav.toc{margin:22px 0 10px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+nav.toc h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:10px 0 4px}
+nav.toc h2:first-child{margin-top:0}
+nav.toc a{color:var(--ink);text-decoration:none;display:inline-block;margin:2px 14px 2px 0}
+nav.toc a:hover{color:var(--accent);text-decoration:underline}
+.part{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:56px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+section.fig{margin:28px 0 0;padding:22px 18px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.figid{font-size:12px;letter-spacing:.08em;color:var(--muted)}
+section.fig h3{font:600 24px/1.2 Georgia,"Times New Roman",serif;margin:2px 0 10px}
+.from{font-size:13px;color:var(--muted);margin:0 0 18px;padding:8px 10px;background:var(--chip);border-radius:8px}
+.from b{color:var(--accent)}
+.from a{color:var(--accent)}
+.row{display:flex;gap:10px;justify-content:center}
+.node{flex:1 1 0;max-width:560px;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+.node .t{font-weight:650;margin-bottom:3px}
+.node .b{font-size:13.5px;color:var(--muted)}
+.row.last .node{background:var(--concl);border-color:var(--concl-line)}
+.conn{display:flex;flex-direction:column;align-items:center;margin:4px 0;color:var(--accent);font-size:13px;text-align:center}
+.conn .stem{width:1.5px;height:12px;background:var(--accent)}
+.conn .arrow{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--accent);margin-bottom:2px}
+.notes{margin-top:14px;font-size:12.5px;color:var(--muted)}
+.notes p{margin:4px 0}
+section.text{margin:28px 0 0;padding:20px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+section.text h3{font:600 22px/1.2 Georgia,serif;margin:0 0 10px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-top:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--accent);font-weight:600}
+ul{padding-left:20px}
+@media (max-width:640px){.row{flex-direction:column;align-items:stretch}.node{max-width:none}header.top h1{font-size:28px}}
+@media print{body{background:#fff}section.fig,section.text{break-inside:avoid;page-break-inside:avoid}}
+</style></head><body><div class='wrap'><p style='margin:0 0 18px'><a href='index.html#random' style='color:var(--accent);text-decoration:none'>&larr; Random</a></p>
+<header class='top'><h1>Study design logic</h1><p class='sub'>An EEG study of CASK and zolpidem</p><div class='intro'><p><strong>Question:</strong> Does CASK alter acute brain activity or reported experience, and what could explain the effects we observe?</p></div></header>
+<nav class='toc'>
+<h2>Why this study</h2>
+<a href='#F01'>F01 · Why test CASK?</a>
+<a href='#F02'>F02 · What can EEG establish?</a>
+<a href='#F03'>F03 · Why three visits?</a>
+<a href='#F04'>F04 · When should the study measure?</a>
+<h2>What each measure adds</h2>
+<a href='#F05'>F05 · Why make eyes-closed alpha primary?</a>
+<a href='#F06'>F06 · What does the prepulse change?</a>
+<a href='#F07'>F07 · What does rhythmic drive change?</a>
+<a href='#F08'>F08 · What should oddball test?</a>
+<a href='#F09'>F09 · Did experience change in the intended way?</a>
+<h2>What the results support</h2>
+<a href='#F10'>F10 · What effect is the analysis estimating?</a>
+<a href='#F11'>F11 · When does modelling add an explanation?</a>
+<a href='#F12'>F12 · What would the results let us say?</a>
+<h2>Design record</h2>
+<a href='#r1-design-decisions'>R1 · Design decisions</a>
+<a href='#r2-what-must-be-settled-before-collection'>R2 · What must be settled before collection</a>
+<a href='#r3-source-notes'>R3 · Source notes</a>
+</nav>
+<div class='part'>Why this study</div>
+<section class='fig' id='F01'><div class='figid'>F01</div><h3>Why test CASK?</h3>
+<div class='row'><div class='node'><div class='t'>CASK is positioned as an alcohol alternative</div><div class='b'>The proposed benefit is relaxation and social ease with fewer unwanted effects.</div></div></div>
+<div class='conn'><div class='stem'></div><div>which leaves two questions</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Does it change how people feel?</div><div class='b'>Relaxation, sleepiness and social motivation are distinct.</div></div><div class='node'><div class='t'>Does it change brain activity?</div><div class='b'>Ingredient findings motivate a candidate mechanism for the finished drink.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so start with the product itself</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Compare the finished drink with a matched placebo</div><div class='b'>Ask what changes acutely in healthy adults at the tested serving and times.</div></div></div>
+<div class='conn'><div class='stem'></div><div>which defines the scope</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>The study measures acute experience and EEG</div><div class='b'>Alcohol substitution, social behaviour and impairment would require other measures and comparisons.</div></div></div>
+<div class='notes'><p><em>Sources: July Figs. 1–2 · Report D01–D02, D30 · December §§1–2</em></p></div>
+</section>
+<section class='fig' id='F02'><div class='figid'>F02</div><h3>What can EEG establish?</h3>
+<div class='from'><b>From <a href='#F01'>F01</a></b> · The study measures acute experience and EEG</div>
+<div class='row'><div class='node'><div class='t'>The proposed GABA mechanism starts at receptors</div><div class='b'>Receptor action changes cells, then circuits, then population activity. Circuit wiring can turn cellular inhibition into suppression, disinhibition or changes in timing.</div></div></div>
+<div class='conn'><div class='stem'></div><div>but several routes can produce the same signal</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Scalp EEG measures population activity</div><div class='b'>A change can establish an EEG effect under the design. Receptor engagement remains open.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so design the study in three steps</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Detect an effect</div><div class='b'>Estimate CASK versus placebo at one defined resting endpoint.</div></div><div class='node'><div class='t'>Characterise responses to controlled inputs</div><div class='b'>Test how recent stimulus history, rhythmic drive and repeated tones change responses. Keep reports of experience separate.</div></div><div class='node'><div class='t'>Test explanations</div><div class='b'>Compare forward models only where the data can distinguish them.</div></div></div>
+<div class='conn'><div class='stem'></div><div>which raises two different comparison questions</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Use placebo to estimate the CASK effect</div><div class='b'>An active reference is worth adding only if the reference and between-active comparisons answer useful questions.</div></div></div>
+<div class='notes'><p><em>Sources: July Figs. 2–9 · Report D01, D04, D16, D22–D23 · December §§1.3–1.6</em></p></div>
+</section>
+<section class='fig' id='F03'><div class='figid'>F03</div><h3>Why three visits?</h3>
+<div class='from'><b>From <a href='#F02'>F02</a></b> · Use placebo to estimate the CASK effect</div>
+<div class='row'><div class='node'><div class='t'>CASK versus placebo</div><div class='b'>Tests the effect of assignment to the drink.</div></div><div class='node'><div class='t'>Zolpidem versus placebo</div><div class='b'>Does the alpha endpoint register a known GABA-A modulator? Which candidate model explains a characterised drug change?</div></div><div class='node'><div class='t'>CASK versus zolpidem</div><div class='b'>How does reported sedation compare at the tested doses?</div></div></div>
+<div class='conn'><div class='stem'></div><div>to compare the same people across conditions</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Use a randomised double-dummy crossover</div><div class='b'>Counterbalance treatment sequences. Match visit procedures and assess masking after the outcomes.</div></div></div>
+<div class='conn'><div class='stem'></div><div>which trades between-person variation for visit-to-visit assumptions</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Separate visits with a justified washout</div><div class='b'>Adjust for period and examine treatment history. Placebo EEG is the reference visit because no pre-dose EEG is planned.</div></div></div>
+<div class='conn'><div class='stem'></div><div>and the extra visit must earn its exposure</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Retain zolpidem only if it earns its exposure</div><div class='b'>Before recruitment, set the precision required for the sedation contrasts and the minimum usable reference yield. If those aren&#x27;t met, amend to CASK versus placebo.</div></div></div>
+<div class='notes'><p><em>Sources: July Fig. 13 · Report D03–D09, D24–D25, D28–D32 · December §§3, 6–7</em></p></div>
+</section>
+<section class='fig' id='F04'><div class='figid'>F04</div><h3>When should the study measure?</h3>
+<div class='from'><b>From <a href='#F03'>F03</a></b> · Retain zolpidem only if it earns its exposure</div>
+<div class='row'><div class='node'><div class='t'>Schedule the three comparisons at defined exposures</div><div class='b'>The alpha sensitivity check and direct sedation comparison require specified doses and sampling times. Use CASK 200 mL and zolpidem 5 mg; preserve awake acquisition for the task and modelling comparisons.</div></div></div>
+<div class='conn'><div class='stem'></div><div>because each effect is tied to a sampling window</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Keep the original eyes-closed block</div><div class='b'>It starts at capsule T+50 min and runs for five minutes.</div></div><div class='node'><div class='t'>Use the earlier drink as the working schedule</div><div class='b'>If first sip coincides with capsule dosing, alpha is 50–55 min after first sip, compared with 25–30 min in November. Subtract any actual first-sip delay.</div></div></div>
+<div class='conn'><div class='stem'></div><div>which shifts every drink-relative measurement</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Earlier drinking moves alpha beyond the reported onset estimate</div><div class='b'>It puts later tasks farther from first sip. The onset estimate comes from the manufacturer. Peak and duration are unknown.</div></div></div>
+<div class='conn'><div class='stem'></div><div>because task position also determines exposure time</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Balance auditory task order across participants</div><div class='b'>Each participant keeps one order across visits, allocated independently of treatment sequence. Task effects then average over battery positions.</div></div></div>
+<div class='notes'><p><em>Note: Rehearse both clocks, food conditions, transitions and ratings together.</em></p><p><em>Sources: Report D05–D06, D09, D15, D24, D28–D30 · December §§3–4</em></p></div>
+</section>
+<div class='part'>What each measure adds</div>
+<section class='fig' id='F05'><div class='figid'>F05</div><h3>Why make eyes-closed alpha primary?</h3>
+<div class='from'><b>From <a href='#F02'>F02</a>, <a href='#F03'>F03</a></b> · Detect an effect</div>
+<div class='row'><div class='node'><div class='t'>Choose a resting outcome that requires no task performance</div><div class='b'>Eyes-closed rest supplies a fixed, low-burden recording. Prior zolpidem results give alpha a reference expectation.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so specify one band-power measurement</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Use fixed-band eyes-closed alpha</div><div class='b'>Express power in dB from a fixed spatial and spectral summary. The measure includes periodic and aperiodic contributions.</div></div></div>
+<div class='conn'><div class='stem'></div><div>then assign each contrast its role</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Test CASK versus placebo once</div><div class='b'>Use a two-sided confirmatory test at α = .05.</div></div><div class='node'><div class='t'>Check zolpidem alpha separately</div><div class='b'>The expected reduction informs sensitivity on this endpoint. The oral 5 mg precedent used six people and a different recording setup.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so keep the two results interpretable independently</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Zolpidem does not gate the CASK test</div><div class='b'>An imprecise reference result limits what it can tell us about sensitivity.</div></div></div>
+<div class='notes'><p><em>Sources: Report D10, D16, D18–D20 · December §§2.1, 3.4, 5.1 · Patat et al. · Donoghue et al.</em></p></div>
+</section>
+<section class='fig' id='F06'><div class='figid'>F06</div><h3>What does the prepulse change?</h3>
+<div class='from'><b>From <a href='#F02'>F02</a></b> · Characterise responses to controlled inputs</div>
+<div class='row'><div class='node'><div class='t'>A test sound evokes a cortical response</div><div class='b'>Compare it alone and when preceded by a prepulse 50 ms earlier.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so the observable is a relationship between responses</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Estimate test-alone minus conditioned-test amplitude</div><div class='b'>Check waveform overlap and the prepulse-alone subtraction using all four recorded trial types.</div></div></div>
+<div class='conn'><div class='stem'></div><div>but a change in the difference has several explanations</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Inspect amplitudes, the treatment-by-conditioning interaction and latency</div><div class='b'>Even a common proportional change in amplitude can move the difference. Adaptation and timing are other explanations.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so keep the claim at the tested interval</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Use PPI to test stimulus-history dependence at 50 ms</div><div class='b'>The unadjusted contrast comes first. Test-alone adjustment answers a conditional question. If subtraction fails its checks, describe the constituent responses.</div></div></div>
+<div class='notes'><p><em>Sources: July Fig. 10 · Report D11 · December §§3.4, 5.3 · Inui et al. (2024)</em></p></div>
+</section>
+<section class='fig' id='F07'><div class='figid'>F07</div><h3>What does rhythmic drive change?</h3>
+<div class='from'><b>From <a href='#F02'>F02</a></b> · Characterise responses to controlled inputs</div>
+<div class='row'><div class='node'><div class='t'>Periodic sound supplies an external clock</div><div class='b'>In ASSR, measure EEG against the verified delivered modulation envelope.</div></div></div>
+<div class='conn'><div class='stem'></div><div>which lets us separate features of the driven response</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Power</div><div class='b'>Evoked power uses the average response. Single-trial total power includes other activity.</div></div><div class='node'><div class='t'>Phase consistency</div><div class='b'>Interpret trial-to-trial phase consistency alongside power, noise and retained trials.</div></div><div class='node'><div class='t'>Relative phase and build-up</div><div class='b'>Characterise timing on the cycle and development of the driven response.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so retain the specified-rate question</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Keep 40 Hz to measure the driven response</div><div class='b'>Estimate strength, consistency and timing at 40 Hz. Require adequate usable trials and a clean stimulus-pickup check.</div></div></div>
+<div class='notes'><p><em>Sources: July Fig. 11 · Report D12–D13 · December §§3.4, 5.3 · Toso et al. (2024) · Picton et al. (2003)</em></p></div>
+</section>
+<section class='fig' id='F08'><div class='figid'>F08</div><h3>What should oddball test?</h3>
+<div class='from'><b>From <a href='#F02'>F02</a></b> · Characterise responses to controlled inputs</div>
+<div class='row'><div class='node'><div class='t'>Modelling needs a response trajectory</div><div class='b'>Competing explanations must predict responses across repetitions, rather than one deviant–standard difference. The fifteen-minute oddball slot must supply that trajectory without requiring counting under zolpidem.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so choose a task that supplies repeated observations</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Local–global: sequence context</div><div class='b'>The planned counting instruction adds attention and working-memory demands. This tests sequence context rather than the repetition trajectory selected for modelling.</div></div><div class='node'><div class='t'>Roving: repetition trajectory</div><div class='b'>Responses from a change through repeated presentations trace a curve that a model must fit as a whole.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so use roving in the existing fifteen minutes</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Roving oddball, passive listening</div><div class='b'>Estimate position-specific responses using balanced tone identities and recorded transition histories. The trajectory across repetitions is the modelling target.</div></div></div>
+<div class='conn'><div class='stem'></div><div>and check it can do that job before collection</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Recovery decides whether roving is collected</div><div class='b'>Test the exact fifteen-minute schedule before recruitment. If no modelling target passes after revision, choose the fifteen-minute task again for a descriptive question, or drop it.</div></div></div>
+<div class='notes'><p><em>Sources: July Fig. 12 · Report D14, D22–D23 · December §§3.4, 5.3–5.4 · Bekinschtein et al. (2009) · Garrido et al. (2009)</em></p></div>
+</section>
+<section class='fig' id='F09'><div class='figid'>F09</div><h3>Did experience change in the intended way?</h3>
+<div class='from'><b>From <a href='#F01'>F01</a></b> · The study measures acute experience and EEG</div>
+<div class='row'><div class='node'><div class='t'>Reported effects answer a different question from EEG</div><div class='b'>The product claim concerns experience as well as changes in brain activity.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so distinguish the desired effect from its costs</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Relaxation</div><div class='b'>Estimate CASK versus placebo as the key secondary contrast.</div></div><div class='node'><div class='t'>Sleepiness and sedation</div><div class='b'>Compare CASK directly with zolpidem. Report both active–placebo effects.</div></div><div class='node'><div class='t'>Social motivation and drug effects</div><div class='b'>Summarise separately. Motivation ratings do not measure actual interaction.</div></div></div>
+<div class='conn'><div class='stem'></div><div>and define what each estimate averages</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Estimate the mean across two planned post-dose ratings</div><div class='b'>Weight the occasions equally and adjust for pre-dose ratings. The result describes those two samples.</div></div></div>
+<div class='notes'><p><em>Sources: July Fig. 14 · Report D15, D17, D20–D21 · December §§2.1, 3.4, 5.3</em></p></div>
+</section>
+<div class='part'>What the results support</div>
+<section class='fig' id='F10'><div class='figid'>F10</div><h3>What effect is the analysis estimating?</h3>
+<div class='from'><b>From <a href='#F05'>F05</a>, <a href='#F04'>F04</a>, <a href='#F09'>F09</a></b> · Zolpidem does not gate the CASK test</div>
+<div class='row'><div class='node'><div class='t'>Estimate the assigned-condition contrasts</div><div class='b'>Estimate CASK–placebo alpha in dB using condition, period and participant. Estimate subjective contrasts using F09’s baseline-adjusted, equally weighted average.</div></div></div>
+<div class='conn'><div class='stem'></div><div>but treatment can prevent the scheduled measurement</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Specify the hypothetical awake-alpha question</div><div class='b'>What difference would be seen if the scheduled awake block were obtainable under each assignment and the standard visit procedures?</div></div></div>
+<div class='conn'><div class='stem'></div><div>which requires assumptions about recordings we never observed</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Show how much the result depends on missing outcomes</div><div class='b'>The primary model assumes missing at random. Separate unavailable awake data from technical loss. Report availability by assignment and test plausible departures from that assumption.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so report effects alongside their observability</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Report estimates, availability and sensitivity together</div><div class='b'>Report alpha and subjective contrasts with intervals, condition-specific availability and prespecified missing-outcome sensitivities. Preserve scheduled rating weights when observations are missing. Show whether conclusions change across scenarios.</div></div></div>
+<div class='notes'><p><em>Sources: Report D18–D21, D26–D27 · December §5 · ICH E9(R1)</em></p></div>
+</section>
+<section class='fig' id='F11'><div class='figid'>F11</div><h3>When does modelling add an explanation?</h3>
+<div class='from'><b>From <a href='#F08'>F08</a>, <a href='#F10'>F10</a></b> · Recovery decides whether roving is collected</div>
+<div class='row'><div class='node'><div class='t'>Several processes can explain the same EEG contrast</div><div class='b'>Start from competing candidate circuit, input and measurement explanations.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so ask the models to predict the same observations</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Choose an implementable target and a common model space</div><div class='b'>Fix the observed response, observation model and rivals. Compare active–placebo changes, including combined and no-neural-change explanations.</div></div></div>
+<div class='conn'><div class='stem'></div><div>because a good fit alone can favour the wrong explanation</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>Simulate recovery before acquisition</div><div class='b'>Simulate treatment contrasts at the planned sample and retained trials. Vary neural parameters, input strength, latency variability, session mixing and observation gain. Require neural change to be distinguishable from nuisance-only change.</div></div></div>
+<div class='conn'><div class='stem'></div><div>then require adequacy and discrimination in the acquired data</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Report explanations only when all three tests pass</div><div class='b'>Require successful simulated recovery, accurate prediction of position-specific waveforms with uncertainty, and acquired-data discrimination against no neural change and rival explanations. Report only the model-family or parameter contrasts that pass.</div></div><div class='node'><div class='t'>Any requirement fails</div><div class='b'>Report measured EEG contrasts and leave mechanism unresolved.</div></div></div>
+<div class='notes'><p><em>Sources: July Figs. 9, 12–14 · Report D22–D23, D27, D32 · December §5.4 · Garrido et al. (2009)</em></p></div>
+</section>
+<section class='fig' id='F12'><div class='figid'>F12</div><h3>What would the results let us say?</h3>
+<div class='from'><b>From <a href='#F06'>F06</a>, <a href='#F07'>F07</a>, <a href='#F11'>F11</a></b> · Report explanations only when all three tests pass</div>
+<div class='row'><div class='node'><div class='t'>Read each result against its own contrast and uncertainty</div><div class='b'>Use the registered outcome, sampled times and represented participants.</div></div></div>
+<div class='conn'><div class='stem'></div><div>and ask three questions that can coexist</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>What is the CASK effect estimate?</div><div class='b'>Report direction, size and interval. Auditory treatment-effect claims require missing-outcome sensitivity analyses; otherwise describe retained awake responses.</div></div><div class='node'><div class='t'>How informative is a CASK null?</div><div class='b'>Report the effects still compatible with the data. Zolpidem can contextualise sensitivity for the same outcome.</div></div><div class='node'><div class='t'>How do the active conditions compare?</div><div class='b'>Estimate their difference directly. EEG profile separation can reflect scale as well as pattern.</div></div></div>
+<div class='conn'><div class='stem'></div><div>and experience can diverge from recorded EEG</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row'><div class='node'><div class='t'>A reported effect can stand with an uncertain EEG result</div><div class='b'>The combination leaves the neural explanation open. It does not isolate expectancy.</div></div></div>
+<div class='conn'><div class='stem'></div><div>so end at the level the evidence supports</div><div class='stem'></div><div class='arrow'></div></div>
+<div class='row last'><div class='node'><div class='t'>Describe effects and explanations that passed their tests</div><div class='b'>Report measured acute effects. Report candidate circuit explanations only after recovery, predictive adequacy and acquired-data discrimination pass. Otherwise leave mechanism unresolved. Receptor engagement and alcohol substitution require dedicated evidence; equivalence requires a prespecified justified margin.</div></div></div>
+<div class='notes'><p><em>Sources: July Fig. 14 · Report §5 and D04, D17, D21–D23 · December §8</em></p></div>
+</section>
+<div class='part'>Design record</div>
+<section class='text' id='r1-design-decisions'><h3>R1 · Design decisions</h3><p>December changes from November are recorded below alongside this revision&#x27;s changes from December. S = supervisor sign-off; A = protocol amendment. Requirements remain outstanding until documented.</p>
+<div class="tablewrap"><table><thead><tr><th>Decision</th><th>One-line reason</th><th>Figure</th><th>Requirement</th></tr></thead><tbody>
+<tr><td>December: separate detection, characterisation and mechanism</td><td>Bound receptor, substitution and combined-active claims.</td><td>F01–F02</td><td>S/A</td></tr>
+<tr><td>December: qualify zolpidem reference; retain 5 mg</td><td>Match claims to dose, preparation and outcome.</td><td>F03</td><td>S/A</td></tr>
+<tr><td>December: earlier drink, dual clocks and timestamps</td><td>Preserve capsule-relative alpha; document exposure.</td><td>F04</td><td>S/A</td></tr>
+<tr><td>December: justify washout; retain no pre-dose EEG</td><td>Address carryover and placebo-reference assumptions.</td><td>F03</td><td>S/A</td></tr>
+<tr><td>December: standardise matching, roles, prompts and masking assessments</td><td>Preserve comparable procedures and diagnose masking.</td><td>F03</td><td>S/A</td></tr>
+<tr><td>December: fix band-alpha primary and periodic-alpha fit rules</td><td>Prevent endpoint substitution.</td><td>F05</td><td>S/A</td></tr>
+<tr><td>December: principal unadjusted PPI, constituents and adjusted sensitivity</td><td>Separate unconditional and conditional questions.</td><td>F06</td><td>S/A</td></tr>
+<tr><td>December: verify ASSR delivery, phase and complementary power; correct lorazepam terminology</td><td>Separate power from phase consistency.</td><td>F07</td><td>S/A</td></tr>
+<tr><td>Keep 40 Hz ASSR in the core</td><td>Driven response at one rate; claim limited to that rate.</td><td>F07</td><td>No change</td></tr>
+<tr><td>December: local–global budgets, counterbalancing, contrasts and active instructions</td><td>Preserve crossed-cell interpretation; superseded below.</td><td>F08</td><td>Superseded</td></tr>
+<tr><td>Replace local–global with passive roving within fifteen minutes; specify and validate its schedule</td><td>Serves modelling; balances tone identity across positions; loses global-context comparison.</td><td>F08</td><td>S/A</td></tr>
+<tr><td>Roving family: six tests; lock prototype summaries before recruitment</td><td>Three pairwise contrasts each for deviant response and repetition slope; replaces the local–global family.</td><td>F08</td><td>S/A</td></tr>
+<tr><td>Balance auditory task order</td><td>Average over positions; retain individual order across visits; rehearse usable trials.</td><td>F04</td><td>S/A</td></tr>
+<tr><td>December: equal-weight, baseline-adjusted subjective average; separate trajectories</td><td>Define the sampled subjective effect.</td><td>F09</td><td>S/A</td></tr>
+<tr><td>December: sole confirmatory CASK alpha, no zolpidem gate; retain relaxation secondary</td><td>Separate detection from reference sensitivity.</td><td>F05</td><td>S/A</td></tr>
+<tr><td>December: five-component H3 and eight-feature profiles with constrained validation</td><td>Define partial support and valid separation.</td><td>F09</td><td>Superseded</td></tr>
+<tr><td>Subjective family: four tests</td><td>Both active–placebo relaxation contrasts and direct CASK–zolpidem KSS and B-BAES sedation; BH q=.05; whole-H3 support retired; classification outside this family.</td><td>F09</td><td>S/A</td></tr>
+<tr><td>Exploratory EEG profile from retained tasks</td><td>Features: eyes-closed alpha and beta, PPI conditioning effect, 40 Hz ITPC and evoked power, roving deviant response and repetition slope. Classification stays exploratory. Paired active-minus-placebo vectors from participants with all three conditions; shrinkage LDA; participant-held-out validation; training-only scaling; allocation-constrained permutations. Otherwise descriptive profiles only.</td><td>F09</td><td>S/A</td></tr>
+<tr><td>December: feasibility sample, families, FDR, small-sample fallbacks and classifier upper-tail exception</td><td>Bound precision and multiplicity claims.</td><td>F10</td><td>S/A</td></tr>
+<tr><td>Define the feasibility target as 30 randomised participants</td><td>Fix recruitment independently of post-dose EEG availability; assess power and precision across plausible complete-pair counts.</td><td>F10</td><td>S/A</td></tr>
+<tr><td>December: awake estimand, availability, MAR and MNAR sensitivity</td><td>Separate effects from measurement availability.</td><td>F10</td><td>S/A</td></tr>
+<tr><td>Extend availability records and bounded pattern-mixture sensitivity to relaxation, KSS and B-BAES ratings</td><td>Address sedation-related loss in both active–placebo relaxation and direct sedation contrasts without compromising clinical cessation rules.</td><td>F09–F10</td><td>S/A</td></tr>
+<tr><td>Extend availability and missing-outcome sensitivity rules to principal PPI, ASSR and roving summaries</td><td>Address treatment-dependent participant and trial loss before interpreting auditory contrasts as treatment effects.</td><td>F06–F08, F12</td><td>S/A</td></tr>
+<tr><td>December: common model spaces, combined/no-change rivals; remove predetermined winner</td><td>Compare explanations of treatment differences.</td><td>F11</td><td>S/A</td></tr>
+<tr><td>December: implementation, inputs, recovery, dated fallback; geometry and sensor fallback</td><td>Prevent unsupported mechanism claims.</td><td>F11</td><td>S/A</td></tr>
+<tr><td>Require recovery against neural and nuisance changes, predictive adequacy and acquired-data discrimination</td><td>Challenge measurement changes and data loss; prevent unsupported model ranking.</td><td>F11</td><td>S/A</td></tr>
+<tr><td>Require recovery before recruitment; reselect for a descriptive question or drop the task if revision fails</td><td>Make acquisition depend on its stated purpose.</td><td>F08</td><td>S/A</td></tr>
+<tr><td>December: strengthen monitoring, suspension/restart, recovery-dependent discharge, adult support and hazardous-activity restrictions</td><td>Preserve clinical safety.</td><td>F03</td><td>S/A</td></tr>
+<tr><td>December: interventional-research checks, psychiatric screening, alcohol dependence/withdrawal and breath checks, hepatic review and delayed-event ascertainment</td><td>Strengthen eligibility and clinical oversight.</td><td>F03</td><td>S/A</td></tr>
+<tr><td>December: review actives/placebos, formulation, quality, food, fluids and restrictions</td><td>Ensure safe, reproducible exposure.</td><td>F04</td><td>S/A</td></tr>
+<tr><td>December: event classification, withdrawal/data rights and incidental-findings pathway</td><td>Protect participants and clarify follow-up.</td><td>F03</td><td>S/A</td></tr>
+<tr><td>December: readiness deadlines, registration, closure/reporting, risk assessment, monitoring, source access and breach process</td><td>Establish recruitment and governance requirements.</td><td>F03</td><td>S/A</td></tr>
+<tr><td>December: privacy, commercial independence, publication control and poster reconciliation</td><td>Align consent, accountability and recruitment.</td><td>F03</td><td>S/A</td></tr>
+<tr><td>December: passive PPI/ASSR settings, audio-chain documentation and pickup checks</td><td>Preserve interpretable acquisition.</td><td>F06–F07</td><td>S/A</td></tr>
+<tr><td>December: incremental third-visit review; now require precision and awake-yield thresholds with assured exposure, with amendment to CASK versus placebo if unmet</td><td>Make additional exposure depend on adequate sedation precision and usable reference yield.</td><td>F03–F04</td><td>S; A if dropped</td></tr>
+</tbody></table></div></section>
+<section class='text' id='r2-what-must-be-settled-before-collection'><h3>R2 · What must be settled before collection</h3><p>These checks determine whether the arrows in the argument are supported by the data. Use the revised protocol for clinical, ethics and operational requirements.</p>
+<div class="tablewrap"><table><thead><tr><th>Check</th><th>Detail</th><th>Figure</th></tr></thead><tbody>
+<tr><td>Record what the primary alpha effect means</td><td>Fix the EEG band, spatial summary, PSD settings, dB calculation and minimum usable awake duration before collecting confirmatory data. Specify which participants and scheduled block the effect refers to, and define what would count as a meaningful effect if the team wants to interpret a sufficiently precise near-zero estimate.</td><td>F05</td></tr>
+<tr><td>Fix recruitment and assess primary precision</td><td>Recruit 30 randomised participants without replacement based on post-dose EEG availability. Before recruitment, tabulate power and interval precision across plausible numbers of complete CASK–placebo pairs. A paired approximation with 30 complete pairs gives 80% power at d_z ≈ 0.53.</td><td>F10</td></tr>
+<tr><td>Demonstrate that each measurement is obtainable</td><td>Rehearse the complete timed visit. Check calibrated sound, event timing, stimulus pickup in EEG, and usable trials for each PPI trial type, ASSR window and roving repetition position. Retain geometry and registration where source inference is proposed. Prespecify instructions, wake and engagement records, and fallback summaries.</td><td>F10</td></tr>
+<tr><td>Specify the roving schedule</td><td>Prototype train lengths, onset spacing, tone set and transition sizes within fifteen minutes, balancing tone identity across positions. Set minimum usable trials per position and test recovery on this exact schedule before adoption. Example: 270 trains of 4, 6 or 8 tones at 500 ms spacing (13.5 min).</td><td>F08</td></tr>
+<tr><td>Define roving summaries</td><td>Prototype definitions: Use frontocentral mean voltage at 100–250 ms. Define deviant response as position 1 minus position 4 within trains; define repetition slope across positions 2–4. Balance tone identities and transition histories across train lengths. Retain positions 1–8 for waveform modelling. Lock the sensor set, signed contrasts and trial-weighting rule before recruitment.</td><td>F08</td></tr>
+<tr><td>Preserve the distinction between the effect and whether it can be measured</td><td>Keep availability and reasons by condition. State the model assumptions for missing awake recordings and specify plausible departures before unblinding. Check the result across those scenarios. Lock contrast families, covariance and fallbacks without access to condition effects. Record rating availability and reasons by condition and occasion. Retain equal scheduled weights. Prespecify bounded pattern-mixture sensitivity analyses for sedation-related missing relaxation, KSS and B-BAES ratings; report whether both active–placebo relaxation contrasts and the direct sedation contrasts change across those scenarios. Preserve clinical cessation rules and leave ratings missing when participants cannot safely complete them. For principal PPI, ASSR and roving summaries, define scheduled awake-response estimands, report condition-dependent participant and trial availability and reasons for loss, and require prespecified missing-outcome sensitivity analyses for treatment-effect claims; otherwise describe retained awake responses.</td><td>F06–F10, F12</td></tr>
+<tr><td>Name the modelling target and the fallback</td><td>Before recruitment, simulate candidate treatment changes using the exact planned stimuli, trial budget and plausible noise. Compare rival recovery. Include mixed and omitted mechanisms, realistic cap-registration variation and condition-dependent trial loss in the recovery grid. Revise failed targets or tasks within 45 recorded minutes and retest. If no modelling target passes after revision, choose the fifteen-minute task again for a descriptive question, or drop it. Validate again against acquired-data noise before mechanistic inference. Freeze predictive discrepancy measures and pass/fail rules before unblinding; failures found in acquired data trigger descriptive fallback. Report availability by condition, task position and repetition position. Explanatory reporting requires the treatment contrast to survive the simulated and observed loss checks; otherwise report retained-data summaries.</td><td>F11</td></tr>
+<tr><td>Confirm what the third visit contributes</td><td>Record the reference visit&#x27;s outcome-specific role alongside the risk and burden review. Follow the protocol&#x27;s approval, preparation, clinical supervision, recovery and discharge arrangements throughout. Before recruitment, set the precision required for the CASK–zolpidem sleepiness and sedation contrasts and the minimum usable reference yield. Use the pharmacy-assured capsule and the physician-approved meal, fluid and drink schedule for the timed rehearsal and the reference-yield estimate before applying the retain/drop rule. Estimate both, then make the retain/drop decision after modelling readiness is assessed. If the thresholds are not met, amend to CASK versus placebo.</td><td>F03</td></tr>
+</tbody></table></div></section>
+<section class='text' id='r3-source-notes'><h3>R3 · Source notes</h3><ul>
+<li><strong>Study Design Logic 2.pdf</strong> — July argument diagrams, including the broader tuning and repetition-history alternatives.</li>
+<li><strong>Study 1 Logic Flow Framework.md</strong> — Decision register (D01–D32) and interpretation map. Read against the November protocol and December revision.</li>
+<li><strong>November protocol</strong> — Original hierarchy, fixed task order and later drink timing.</li>
+<li><strong>December revision</strong> — Working baseline for the redesigned argument.</li>
+<li><strong>Patat et al. (1994)</strong> — Zolpidem EEG reference study, including the small oral 5 mg sample.</li>
+<li><strong>Donoghue et al. (2020)</strong> — Separation of periodic and aperiodic spectral structure.</li>
+<li><strong>Inui et al. (2024)</strong> — Auditory cortical conditioning and prepulse inhibition in healthy adults, including the 50 ms experiment.</li>
+<li><strong>Toso et al. (2024) and Picton et al. (2003)</strong> — Toso et al. distinguished effects of lorazepam on 40 Hz ASSR total power and phase consistency. Picton et al., PMID 12790346, reviews human auditory steady-state responses across stimulation rates.</li>
+<li><strong>Bekinschtein et al. (2009)</strong> — Local and global auditory regularities.</li>
+<li><strong>Garrido et al. (2009)</strong> — Model comparison of adaptation and connectivity explanations for frequency-deviant responses.</li>
+<li><strong>ICH E9(R1)</strong> — Framework for specifying the target effect, intercurrent events and sensitivity analyses.</li>
+</ul></section>
+</div></body></html>
