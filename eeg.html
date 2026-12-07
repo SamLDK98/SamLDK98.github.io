@@ -167,6 +167,7 @@
         <li><button class="nav-item" type="button" data-open-level="basics" data-emblem="eeg">Basics</button></li>
         <li><a class="nav-item" href="eeg-preprocessing.html" data-emblem="preprocessing">Preprocessing</a></li>
         <li><a class="nav-item" href="eeg-analyses.html" data-emblem="analyses">Analyses</a></li>
+        <li><a class="nav-item" href="eeg-tasks-and-paradigms.html" data-emblem="tasks">Tasks and Paradigms</a></li>
       </ul>
       <ul class="nav-level" data-level="basics" hidden>
         <li><a class="nav-item" href="eeg-amplitude-and-power.html">Power</a></li>
@@ -239,6 +240,13 @@
         analyses() {
           const g = (x) => 235 - 150 * Math.exp(-(x - 40) / 70) - 70 * Math.exp(-((x - 150) ** 2) / 300);
           return [faint(line([[35, 250], [280, 250]])), faint(line([[35, 250], [35, 40]])), curve(g, 40, 275, 200)];
+        },
+        // a train of clicks above the rhythm it drives
+        tasks() {
+          const out = [faint(line([[30, 110], [270, 110]]))];
+          for (let x = 40; x <= 260; x += 22) out.push(line([[x, 110], [x, 78]]));
+          out.push(curve((x) => 200 - 28 * (1 - Math.exp(-(x - 30) / 40)) * Math.sin((x - 34) / 22 * TAU), 30, 270, 300));
+          return out;
         },
         math() {
           const a = 0.85, cx = 80, cy = 150, r = 55;

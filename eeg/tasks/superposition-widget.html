@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Overlapping responses to a train of clicks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .base { stroke: var(--faint); stroke-width: 1; }
+  .click { stroke: var(--amp); stroke-width: 1.6; }
+  .copy { fill: none; stroke: var(--ink); stroke-opacity: 0.32; stroke-width: 1.1; }
+  .copy.lit { stroke: var(--freq); stroke-opacity: 1; stroke-width: 1.8; }
+  .sum { fill: none; stroke: var(--pow); stroke-width: 2; }
+  .bar { fill: var(--pow); fill-opacity: 0.3; }
+  .bar.on { fill-opacity: 1; }
+  text.lab { font-size: 11px; fill: var(--dim); }
+  text.sl { fill: var(--pow); }
+  text.cl { fill: var(--amp); }
+  text.bl { text-anchor: middle; font-size: 10px; }
+  text.bl.on { fill: var(--ink); }
+  .lab { text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--dim); margin-top: 0.6rem; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 380" role="img"></svg>
+  <div class="lab">clicks per second</div>
+  <div class="choices" role="group" aria-label="Clicks per second">
+    <button type="button" data-r="20" aria-pressed="false">20</button>
+    <button type="button" data-r="30" aria-pressed="false">30</button>
+    <button type="button" data-r="40" aria-pressed="true">40</button>
+    <button type="button" data-r="60" aria-pressed="false">60</button>
+    <button type="button" data-r="80" aria-pressed="false">80</button>
+  </div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // A model of the superposition account. Each click evokes the same brief response (a stylised
+  // middle-latency response, peaks about 12 ms apart, lasting about 80 ms). Clicks arrive faster than
+  // one response ends, so the responses overlap; the recording is their sum. When the gap between clicks
+  // matches the spacing of the response's own peaks (about 25 ms, so 40 per second), peaks land on peaks
+  // and the sum is large. At other rates peaks land on troughs and cancel.
+  // The bars below give the size of the summed oscillation in this model at every rate from 10 to 100.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const L = 20, R = 580, W = 200;                     // a 200 ms window, well into the train
+  const tx = t => L + t / W * (R - L);
+  const g = (t, m, s) => Math.exp(-0.5 * ((t - m) / s) ** 2);
+  const h = t => t < 0 || t > 95 ? 0 : 0.25 * g(t, 6, 1) - 0.6 * g(t, 16, 3.2) + g(t, 27.5, 4.5) - 0.9 * g(t, 40, 4.5) + 0.6 * g(t, 52, 5.5) - 0.25 * g(t, 64, 6.5);
+  // the summed response at time t, for clicks every T ms since long before the window
+  const sum = (t, T) => { let s = 0; for (let k = Math.floor(t / T); k * T > t - 100; k--) s += h(t - k * T); return s; };
+  const size = rate => { const T = 1000 / rate; let lo = Infinity, hi = -Infinity; for (let t = 300; t < 300 + T; t += 0.2) { const v = sum(t, T); lo = Math.min(lo, v); hi = Math.max(hi, v); } return hi - lo; };
+  const RATES = Array.from({ length: 19 }, (_, i) => 10 + 5 * i), SIZES = RATES.map(size), BIG = Math.max(...SIZES);
+  let rate = 40;
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  const line = pts => "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+
+  function draw() {
+    const T = 1000 / rate, off = 300;                 // the window starts 300 ms into the train
+    svg.innerHTML = "";
+    // the clicks
+    el("text", { class: "lab cl", x: L, y: 14 }, "clicks");
+    el("line", { class: "base", x1: L, x2: R, y1: 40, y2: 40 });
+    for (let k = Math.ceil(off / T); k * T <= off + W; k++) el("line", { class: "click", x1: tx(k * T - off), x2: tx(k * T - off), y1: 40, y2: 22 });
+    // each click's response, overlapping; one is picked out
+    el("text", { class: "lab", x: L, y: 70 }, "the response to each click");
+    el("line", { class: "base", x1: L, x2: R, y1: 110, y2: 110 });
+    const first = Math.floor((off - 100) / T) + 1, last = Math.floor((off + W) / T), lit = Math.ceil((off + 20) / T);
+    for (let k = first; k <= last; k++) {
+      const pts = [];
+      for (let t = 0; t <= W; t += 0.5) { const u = t + off - k * T; if (u >= 0 && u <= 95) pts.push([tx(t), 110 - 28 * h(u)]); }
+      if (pts.length > 1) el("path", { class: "copy" + (k === lit ? " lit" : ""), d: line(pts) });
+    }
+    // their sum
+    el("text", { class: "lab sl", x: L, y: 160 }, "what the electrode records: the sum");
+    el("line", { class: "base", x1: L, x2: R, y1: 215, y2: 215 });
+    const pts = [];
+    for (let t = 0; t <= W; t += 0.5) pts.push([tx(t), 215 - 28 * sum(t + off, T)]);
+    el("path", { class: "sum", d: line(pts) });
+    [0, 50, 100, 150, 200].forEach(t => el("text", { class: "tl", x: tx(t), y: 262, "text-anchor": "middle" }, t + (t === 200 ? " ms" : "")));
+    // the size of the sum at every rate
+    el("text", { class: "lab", x: L, y: 292 }, "size of the summed oscillation, by clicks per second");
+    const bw = (R - L) / RATES.length;
+    RATES.forEach((r, i) => {
+      const hgt = SIZES[i] / BIG * 52, x = L + i * bw, on = r === rate;
+      el("rect", { class: "bar" + (on ? " on" : ""), x: x + 3, y: 356 - hgt, width: bw - 6, height: hgt });
+      if (r % 20 === 0 || on) el("text", { class: "bl" + (on ? " on" : ""), x: x + bw / 2, y: 372 }, r);
+    });
+    svg.setAttribute("aria-label", `Clicks at ${rate} per second. Each click's response overlaps the next; their sum is ${Math.round(size(rate) / BIG * 100)}% of the largest possible in this model, which occurs near 40 per second.`);
+  }
+  document.querySelectorAll(".choices button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".choices button").forEach(c => c.setAttribute("aria-pressed", c === b));
+    rate = +b.dataset.r; draw();
+  }));
+  draw();
+</script>
+</body>
+</html>
