@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>High-Pass Filter | Preprocessing | EEG | Sam Kirwan</title>
-  <meta name="description" content="Explore high-pass cutoff, Butterworth filter order and zero-phase filtering with minimal interactive waveforms and frequency-response diagrams." />
+  <meta name="description" content="A practical researcher's guide to EEG high-pass filtering: cutoff frequency, design family, filter order, zero-phase application, and recording boundaries." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -53,8 +53,8 @@
       <h1>High-Pass Filter</h1>
     </header>
     <main>
-      <section aria-labelledby="drift">
-        <h2 id="drift">Slow and Fast Waves</h2>
+      <section aria-labelledby="why">
+        <h2 id="why">What a High-Pass Filter Removes</h2>
         <p>When a large slow wave and a small fast wave are added, the fast ripples ride along the slow wave&rsquo;s path&mdash;the slow wave becomes their moving <strong>centre line</strong>.</p>
         <figure class="hp-fig" id="drift-lab">
           <svg id="drift-waves" class="hp-plot" role="img" aria-label="Fast ripples riding on a slowly rising and falling baseline"></svg>
@@ -65,11 +65,7 @@
             </div>
           </div>
         </figure>
-      </section>
-
-      <section aria-labelledby="complex-drift">
-        <h2 id="complex-drift">In a Complex Signal</h2>
-        <p>Real EEG mixes many frequencies, yet the same happens: irregular faster fluctuations ride on a slowly shifting baseline.</p>
+        <p>Real EEG mixes many frequencies, yet the same happens: irregular faster activity rides on a slowly shifting baseline.</p>
         <figure class="hp-fig" id="complex-drift-lab">
           <svg id="complex-drift-waves" class="hp-plot" role="img" aria-label="Irregular faster fluctuations riding on a slowly changing baseline"></svg>
           <div class="hp-bar">
@@ -79,12 +75,29 @@
             </div>
           </div>
         </figure>
-        <p>Slow fluctuations can be genuine brain activity or artefacts from sweating, movement and electrode drift. <strong>Speed alone cannot tell them apart.</strong></p>
+        <p>A <strong>high-pass filter</strong> attenuates slow fluctuations while retaining faster ones. Because it acts only on frequency, it cannot tell sweat or electrode drift apart from slow brain activity&mdash;every setting is a trade-off between removing drift and distorting the signal you care about.</p>
       </section>
 
-      <section aria-labelledby="meaning">
-        <h2 id="meaning">High-Pass Filtering</h2>
-        <p>A <strong>high-pass filter</strong> attenuates slow fluctuations and retains faster ones. Because it acts only on frequency, it attenuates slow brain activity and slow drift alike.</p>
+      <section aria-labelledby="choices">
+        <h2 id="choices">Five Decisions</h2>
+        <p>Running a high-pass filter means committing to five choices:</p>
+        <table class="hp-table">
+          <thead>
+            <tr><th>Choice</th><th>What it decides</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="#cutoff-freq">Cutoff frequency</a></td><td>How much slow activity is attenuated&mdash;0.1, 0.5, or 1 Hz.</td></tr>
+            <tr><td><a href="#design">Design family</a></td><td>Why Butterworth, and how other IIR or FIR designs trade ripple, sharpness and delay.</td></tr>
+            <tr><td><a href="#order">Order</a></td><td>How steeply the filter transitions from suppressed to retained frequencies.</td></tr>
+            <tr><td><a href="#application">Application</a></td><td>Whether to run one causal pass or forward-and-backward zero-phase filtering.</td></tr>
+            <tr><td><a href="#boundaries">Recording boundaries</a></td><td>How to handle separate continuous segments, edges and abrupt steps.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="cutoff-freq">
+        <h2 id="cutoff-freq">1. Cutoff Frequency</h2>
+        <p>The cutoff sets where attenuation takes hold. Drag it below to see how a 0.25 Hz drift and a 6 Hz rhythm respond as the cutoff moves.</p>
         <figure class="hp-fig" id="wave-lab">
           <svg id="waves" class="hp-plot" role="img" aria-label="A 0.25 Hz wave and a 6 Hz wave before and after high-pass filtering"></svg>
           <div class="hp-slider-row">
@@ -95,11 +108,89 @@
             <input type="range" id="wave-cutoff" min="0.1" max="3" step="0.1" value="1" />
           </div>
         </figure>
+        <p>A cutoff is a gradual transition, not a wall: a 1 Hz cutoff still attenuates frequencies just above 1 Hz and lets some activity below 1 Hz through. Choose it by asking what is the slowest genuine brain signal your analysis needs to preserve.</p>
+        <table class="hp-table">
+          <thead>
+            <tr><th>Cutoff</th><th>What it keeps &amp; removes</th><th>Typical use</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">0.1 Hz</td>
+              <td>Removes very slow DC drift while preserving slow ERPs (P300, N400, LPP) and delta power. Leaves moderate drift intact and needs longer clean edges.</td>
+              <td>ERP analyses, slow cortical potentials, delta-band spectra.</td>
+            </tr>
+            <tr>
+              <td class="mono">0.5 Hz</td>
+              <td>Stronger drift reduction, but already attenuates slow ERP waves and the lower edge of delta.</td>
+              <td>Resting-state analyses above delta; moderate-drift recordings.</td>
+            </tr>
+            <tr>
+              <td class="mono">1.0 Hz</td>
+              <td>Removes almost all slow drift. Too aggressive for slow ERPs&mdash;can create artificial opposite-polarity dips around large slow peaks.</td>
+              <td>Training ICA weights; diagnostic quality audits (variance, channel correlations, PSD checks).</td>
+            </tr>
+          </tbody>
+        </table>
+        <figure class="hp-fig">
+          <svg class="hp-plot" viewBox="0 0 600 154" role="img" aria-label="A slow positive ERP wave filtered at 0.1 Hz versus 1.0 Hz, showing how 1.0 Hz shrinks the peak and creates artificial negative dips before and after it">
+            <line x1="20" y1="112" x2="580" y2="112" stroke="rgba(29,26,22,.16)" stroke-width="1" />
+            <path d="M20.0 112.0 L27.0 112.0 L34.0 112.0 L41.0 112.0 L48.0 112.0 L55.0 112.0 L62.0 112.0 L69.0 112.0 L76.0 112.0 L83.0 112.0 L90.0 112.0 L97.0 112.0 L104.0 112.0 L111.0 112.0 L118.0 112.0 L125.0 112.0 L132.0 111.9 L139.0 111.9 L146.0 111.8 L153.0 111.6 L160.0 111.4 L167.0 111.0 L174.0 110.4 L181.0 109.6 L188.0 108.4 L195.0 106.7 L202.0 104.5 L209.0 101.6 L216.0 97.9 L223.0 93.3 L230.0 87.8 L237.0 81.5 L244.0 74.5 L251.0 66.9 L258.0 59.2 L265.0 51.6 L272.0 44.5 L279.0 38.5 L286.0 33.9 L293.0 31.0 L300.0 30.0 L307.0 31.0 L314.0 33.9 L321.0 38.5 L328.0 44.5 L335.0 51.6 L342.0 59.2 L349.0 66.9 L356.0 74.5 L363.0 81.5 L370.0 87.8 L377.0 93.3 L384.0 97.9 L391.0 101.6 L398.0 104.5 L405.0 106.7 L412.0 108.4 L419.0 109.6 L426.0 110.4 L433.0 111.0 L440.0 111.4 L447.0 111.6 L454.0 111.8 L461.0 111.9 L468.0 111.9 L475.0 112.0 L482.0 112.0 L489.0 112.0 L496.0 112.0 L503.0 112.0 L510.0 112.0 L517.0 112.0 L524.0 112.0 L531.0 112.0 L538.0 112.0 L545.0 112.0 L552.0 112.0 L559.0 112.0 L566.0 112.0 L573.0 112.0 L580.0 112.0" fill="none" stroke="rgba(29,26,22,.32)" stroke-width="1.4" stroke-dasharray="4 4" />
+            <path d="M20.0 118.2 L27.0 118.3 L34.0 118.3 L41.0 118.4 L48.0 118.4 L55.0 118.4 L62.0 118.5 L69.0 118.5 L76.0 118.6 L83.0 118.6 L90.0 118.6 L97.0 118.7 L104.0 118.7 L111.0 118.7 L118.0 118.8 L125.0 118.8 L132.0 118.8 L139.0 118.8 L146.0 118.7 L153.0 118.6 L160.0 118.4 L167.0 118.0 L174.0 117.5 L181.0 116.6 L188.0 115.5 L195.0 113.8 L202.0 111.6 L209.0 108.7 L216.0 105.0 L223.0 100.5 L230.0 95.0 L237.0 88.7 L244.0 81.7 L251.0 74.1 L258.0 66.4 L265.0 58.8 L272.0 51.8 L279.0 45.8 L286.0 41.2 L293.0 38.3 L300.0 37.3 L307.0 38.3 L314.0 41.2 L321.0 45.8 L328.0 51.8 L335.0 58.8 L342.0 66.4 L349.0 74.1 L356.0 81.7 L363.0 88.7 L370.0 95.0 L377.0 100.5 L384.0 105.0 L391.0 108.7 L398.0 111.6 L405.0 113.8 L412.0 115.5 L419.0 116.6 L426.0 117.5 L433.0 118.0 L440.0 118.4 L447.0 118.6 L454.0 118.7 L461.0 118.8 L468.0 118.8 L475.0 118.8 L482.0 118.8 L489.0 118.7 L496.0 118.7 L503.0 118.7 L510.0 118.6 L517.0 118.6 L524.0 118.6 L531.0 118.5 L538.0 118.5 L545.0 118.4 L552.0 118.4 L559.0 118.4 L566.0 118.3 L573.0 118.3 L580.0 118.2" fill="none" stroke="#275ca8" stroke-width="2" stroke-linecap="round" />
+            <path d="M20.0 110.8 L27.0 110.6 L34.0 110.5 L41.0 110.4 L48.0 110.3 L55.0 110.2 L62.0 110.1 L69.0 110.1 L76.0 110.1 L83.0 110.2 L90.0 110.3 L97.0 110.5 L104.0 110.9 L111.0 111.3 L118.0 111.8 L125.0 112.5 L132.0 113.3 L139.0 114.3 L146.0 115.4 L153.0 116.7 L160.0 118.1 L167.0 119.6 L174.0 121.1 L181.0 122.5 L188.0 123.9 L195.0 125.0 L202.0 125.7 L209.0 125.8 L216.0 125.4 L223.0 124.1 L230.0 122.0 L237.0 119.0 L244.0 115.2 L251.0 110.8 L258.0 105.9 L265.0 100.9 L272.0 96.0 L279.0 91.8 L286.0 88.5 L293.0 86.4 L300.0 85.7 L307.0 86.4 L314.0 88.5 L321.0 91.8 L328.0 96.0 L335.0 100.9 L342.0 105.9 L349.0 110.8 L356.0 115.2 L363.0 119.0 L370.0 122.0 L377.0 124.1 L384.0 125.4 L391.0 125.8 L398.0 125.7 L405.0 125.0 L412.0 123.9 L419.0 122.5 L426.0 121.1 L433.0 119.6 L440.0 118.1 L447.0 116.7 L454.0 115.4 L461.0 114.3 L468.0 113.3 L475.0 112.5 L482.0 111.8 L489.0 111.3 L496.0 110.9 L503.0 110.5 L510.0 110.3 L517.0 110.2 L524.0 110.1 L531.0 110.1 L538.0 110.1 L545.0 110.2 L552.0 110.3 L559.0 110.4 L566.0 110.5 L573.0 110.6 L580.0 110.8" fill="none" stroke="#a63d40" stroke-width="2" stroke-linecap="round" />
+            <circle cx="207.6" cy="125.9" r="3" fill="#a63d40" />
+            <circle cx="392.4" cy="125.9" r="3" fill="#a63d40" />
+            <g font-family="'IBM Plex Mono',monospace" font-size="11">
+              <text x="300" y="20" text-anchor="middle" fill="rgba(29,26,22,.56)">original slow ERP</text>
+              <text x="415" y="54" text-anchor="start" fill="#275ca8">0.1 Hz (preserved)</text>
+              <text x="415" y="88" text-anchor="start" fill="#a63d40">1.0 Hz (shrunken)</text>
+              <text x="207.6" y="145" text-anchor="middle" fill="#a63d40">artificial dip</text>
+              <text x="392.4" y="145" text-anchor="middle" fill="#a63d40">artificial dip</text>
+            </g>
+          </svg>
+        </figure>
+        <p><strong>You do not have to pick one cutoff for everything.</strong> A standard workflow is to run ICA or quality checks on a temporary 1 Hz copy, then apply the resulting ICA weights or final analyses to a gentler 0.1 Hz copy.</p>
       </section>
 
-      <section aria-labelledby="cutoff">
-        <h2 id="cutoff">Cutoff and Order</h2>
-        <p>A 1 Hz cutoff is a gradual transition, not a wall&mdash;frequencies near it are also attenuated. For Butterworth filters, a higher <strong>order</strong> makes the transition steeper.</p>
+      <section aria-labelledby="design">
+        <h2 id="design">2. Design Family</h2>
+        <p>Two broad filter architectures exist: <strong>IIR</strong> (recursive, compact, fast at low cutoffs) and <strong>FIR</strong> (non-recursive, inherently stable, exact linear phase, but requires long kernels at 0.1&ndash;1 Hz). Within IIR, the design family sets the shape of the transition.</p>
+        <table class="hp-table">
+          <thead>
+            <tr><th>Family</th><th>Passband</th><th>Transition &amp; time response</th><th>When to use</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Butterworth</td>
+              <td>Smooth, no ripple</td>
+              <td>Gentle roll-off, modest ringing</td>
+              <td>Default choice for most EEG high-pass filtering.</td>
+            </tr>
+            <tr>
+              <td>Chebyshev / Elliptic</td>
+              <td>Ripple (passband or stopband)</td>
+              <td>Steeper roll-off at lower order, stronger ringing</td>
+              <td>Only when a very narrow transition is essential and ripple is acceptable.</td>
+            </tr>
+            <tr>
+              <td>Bessel</td>
+              <td>Smooth</td>
+              <td>Very gentle roll-off, uniform delay</td>
+              <td>When preserving exact waveform timing matters more than sharp frequency separation.</td>
+            </tr>
+            <tr>
+              <td>Linear-phase FIR</td>
+              <td>Smooth (windowed)</td>
+              <td>Constant phase delay, long kernel at low cutoffs</td>
+              <td>Offline pipelines (e.g. MNE, EEGLAB) when recordings are long enough to absorb wider edge effects.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Butterworth is widely used for EEG high-pass filtering because its passband is completely flat&mdash;frequencies you intend to keep are not unevenly scaled. <a href="eeg-filter-design-families.html">Compare filter design families in detail</a>.</p>
+      </section>
+
+      <section aria-labelledby="order">
+        <h2 id="order">3. Filter Order</h2>
+        <p>For a given design and cutoff, a higher <strong>order</strong> makes the transition steeper: frequencies below the cutoff are suppressed more strongly, and frequencies above it reach full amplitude sooner. Hover or drag across the curve to inspect any frequency.</p>
         <figure class="hp-fig" id="response-lab">
           <svg id="response" class="hp-plot hp-interactive" role="img" aria-label="Amplitude retained versus frequency for the selected Butterworth high-pass filter"></svg>
           <div class="hp-bar">
@@ -129,18 +220,39 @@
             </div>
           </div>
         </figure>
-        <p><strong>Butterworth</strong> filters keep the passband smooth, without ripples. <a href="eeg-filter-design-families.html">Other design families</a> make different trade-offs.</p>
+        <p>Steeper is not automatically better. Higher orders create longer, stronger ringing around abrupt changes and can become numerically unstable when the cutoff is very low relative to the sampling rate (always implement IIR filters as cascaded second-order sections). In practice, <strong>2nd to 4th order</strong> Butterworth is the sweet spot for most EEG work.</p>
       </section>
 
-      <section aria-labelledby="twice">
-        <h2 id="twice">Forward and Backward</h2>
-        <p>One pass shifts the phase of each frequency, which can alter event timing. Filtering forward and then backward cancels those phase shifts&mdash;<strong>zero-phase filtering</strong>&mdash;at the cost of needing the full recording offline.</p>
-        <p>Two passes also square the amplitude response: at the design cutoff, amplitude drops from <strong>71%</strong> (one pass) to <strong>50%</strong> (two passes), and power from 50% to 25%. The effective order doubles, but this is not the same as a single Butterworth filter of twice the order.</p>
+      <section aria-labelledby="application">
+        <h2 id="application">4. Application: One Pass vs Forward + Backward</h2>
+        <p>A <strong>one-pass (causal)</strong> IIR filter uses only past samples. It is required for real-time applications (BCI, neurofeedback) and whenever post-event activity must never leak backward in time, but it shifts the phase of each frequency differently, delaying and reshaping waveforms.</p>
+        <p><strong>Forward-and-backward (zero-phase)</strong> filtering runs the filter forward, reverses the signal, and runs it again. Phase shifts cancel completely so peaks stay aligned in time, at three costs:</p>
+        <ul>
+          <li><strong>Offline only</strong>&mdash;it needs samples after each time point.</li>
+          <li><strong>Squared attenuation</strong>&mdash;at the design cutoff, amplitude drops from <strong>71%</strong> (one pass) to <strong>50%</strong> (two passes), and power from 50% to 25%. The effective order doubles, though the cutoff attenuation differs from a single filter of twice the order.</li>
+          <li><strong>Pre-event leakage</strong>&mdash;abrupt changes can produce deflections <em>before</em> they actually occurred, which matters if you are measuring exact ERP onset latencies.</li>
+        </ul>
+        <figure class="hp-fig">
+          <svg class="hp-plot" viewBox="0 0 600 150" role="img" aria-label="Comparison of an original peak, a one-pass causal filter that shifts the peak in time, and a forward-and-backward zero-phase filter that keeps the peak aligned">
+            <line x1="20" y1="106" x2="580" y2="106" stroke="rgba(29,26,22,.16)" stroke-width="1" />
+            <line x1="268.9" y1="18" x2="268.9" y2="132" stroke="rgba(29,26,22,.22)" stroke-width="1" stroke-dasharray="3 4" />
+            <path d="M18.4 106.0 L26.2 106.0 L34.0 106.0 L41.8 106.0 L49.6 106.0 L57.3 106.0 L65.1 106.0 L72.9 106.0 L80.7 106.0 L88.4 106.0 L96.2 106.0 L104.0 105.9 L111.8 105.9 L119.6 105.8 L127.3 105.6 L135.1 105.3 L142.9 104.8 L150.7 104.1 L158.4 102.9 L166.2 101.3 L174.0 98.9 L181.8 95.7 L189.6 91.5 L197.3 86.3 L205.1 80.0 L212.9 72.7 L220.7 64.8 L228.4 56.6 L236.2 48.6 L244.0 41.4 L251.8 35.6 L259.6 31.7 L267.3 30.0 L275.1 30.8 L282.9 33.8 L290.7 38.9 L298.4 45.6 L306.2 53.4 L314.0 61.5 L321.8 69.6 L329.6 77.2 L337.3 83.9 L345.1 89.6 L352.9 94.2 L360.7 97.7 L368.4 100.4 L376.2 102.4 L384.0 103.7 L391.8 104.6 L399.6 105.2 L407.3 105.5 L415.1 105.7 L422.9 105.9 L430.7 105.9 L438.4 106.0 L446.2 106.0 L454.0 106.0 L461.8 106.0 L469.6 106.0 L477.3 106.0 L485.1 106.0 L492.9 106.0 L500.7 106.0 L508.4 106.0 L516.2 106.0 L524.0 106.0 L531.8 106.0 L539.6 106.0 L547.3 106.0 L555.1 106.0 L562.9 106.0 L570.7 106.0 L578.4 106.0" fill="none" stroke="rgba(29,26,22,.32)" stroke-width="1.4" stroke-dasharray="4 4" />
+            <path d="M18.4 106.0 L26.2 106.0 L34.0 106.0 L41.8 106.0 L49.6 106.0 L57.3 106.0 L65.1 106.0 L72.9 106.0 L80.7 106.0 L88.4 106.0 L96.2 106.0 L104.0 106.0 L111.8 105.9 L119.6 105.8 L127.3 105.7 L135.1 105.5 L142.9 105.2 L150.7 104.6 L158.4 103.8 L166.2 102.7 L174.0 101.2 L181.8 99.3 L189.6 96.8 L197.3 93.9 L205.1 90.7 L212.9 87.4 L220.7 84.3 L228.4 81.7 L236.2 80.1 L244.0 79.9 L251.8 81.4 L259.6 84.7 L267.3 89.8 L275.1 96.6 L282.9 104.5 L290.7 113.0 L298.4 121.4 L306.2 129.3 L314.0 135.9 L321.8 140.9 L329.6 144.1 L337.3 145.4 L345.1 145.0 L352.9 143.1 L360.7 140.1 L368.4 136.3 L376.2 131.9 L384.0 127.3 L391.8 122.8 L399.6 118.5 L407.3 114.5 L415.1 110.9 L422.9 107.7 L430.7 105.0 L438.4 102.7 L446.2 100.8 L454.0 99.3 L461.8 98.1 L469.6 97.3 L477.3 96.6 L485.1 96.3 L492.9 96.1 L500.7 96.1 L508.4 96.2 L516.2 96.5 L524.0 96.9 L531.8 97.3 L539.6 97.8 L547.3 98.3 L555.1 98.8 L562.9 99.4 L570.7 100.0 L578.4 100.5" fill="none" stroke="#875a12" stroke-width="2" stroke-linecap="round" />
+            <path d="M18.4 105.0 L26.2 105.3 L34.0 105.6 L41.8 106.0 L49.6 106.5 L57.3 107.1 L65.1 107.8 L72.9 108.5 L80.7 109.4 L88.4 110.4 L96.2 111.5 L104.0 112.7 L111.8 113.9 L119.6 115.3 L127.3 116.7 L135.1 118.1 L142.9 119.4 L150.7 120.6 L158.4 121.4 L166.2 121.8 L174.0 121.6 L181.8 120.5 L189.6 118.5 L197.3 115.3 L205.1 111.1 L212.9 105.7 L220.7 99.6 L228.4 93.0 L236.2 86.4 L244.0 80.3 L251.8 75.4 L259.6 72.0 L267.3 70.5 L275.1 71.2 L282.9 73.8 L290.7 78.2 L298.4 83.9 L306.2 90.3 L314.0 97.0 L321.8 103.4 L329.6 109.0 L337.3 113.8 L345.1 117.3 L352.9 119.8 L360.7 121.3 L368.4 121.8 L376.2 121.7 L384.0 121.0 L391.8 119.9 L399.6 118.7 L407.3 117.3 L415.1 115.9 L422.9 114.5 L430.7 113.2 L438.4 111.9 L446.2 110.8 L454.0 109.8 L461.8 108.9 L469.6 108.1 L477.3 107.4 L485.1 106.8 L492.9 106.2 L500.7 105.8 L508.4 105.4 L516.2 105.1 L524.0 104.9 L531.8 104.7 L539.6 104.6 L547.3 104.5 L555.1 104.4 L562.9 104.4 L570.7 104.4 L578.4 104.4" fill="none" stroke="#275ca8" stroke-width="2" stroke-linecap="round" />
+            <circle cx="240.9" cy="79.8" r="3.5" fill="#875a12" />
+            <circle cx="268.9" cy="70.5" r="3.5" fill="#275ca8" />
+            <g font-family="'IBM Plex Mono',monospace" font-size="11">
+              <text x="268.9" y="13" text-anchor="middle" fill="rgba(29,26,22,.56)">true peak</text>
+              <text x="195" y="70" text-anchor="end" fill="#875a12">one pass (shifted)</text>
+              <text x="360" y="62" text-anchor="start" fill="#275ca8">forward + backward (aligned)</text>
+            </g>
+          </svg>
+        </figure>
       </section>
 
-      <section aria-labelledby="events">
-        <h2 id="events">Abrupt Changes</h2>
-        <p>Sharper frequency separation alters the time response. A sudden step can overshoot or ring; zero phase cancels phase lag, not waveform distortion.</p>
+      <section aria-labelledby="boundaries">
+        <h2 id="boundaries">5. Recording Boundaries and Abrupt Changes</h2>
+        <p>Sharp frequency separation alters the time response. Switch orders and pass modes below to see how an abrupt step produces overshoots, ringing, and&mdash;in zero-phase mode&mdash;activity before the step itself.</p>
         <figure class="hp-fig" id="step-lab">
           <svg id="step" class="hp-plot" role="img" aria-label="An abrupt unit step and its filtered response"></svg>
           <div class="hp-bar">
@@ -161,15 +273,76 @@
             </div>
           </div>
         </figure>
-        <p>With forward-and-backward filtering, the output shifts <em>before</em> the step&mdash;later samples leaking backward, not an earlier onset. Filter each continuous segment separately so discontinuities do not spread across breaks.</p>
+        <ul>
+          <li><strong>Filter continuous segments separately.</strong> Never filter across a recording pause or concatenated break&mdash;any jump in voltage rings into clean data on both sides.</li>
+          <li><strong>Filter before epoching.</strong> Cutting data into short epochs first forces every single epoch to carry start and end edge artefacts.</li>
+          <li><strong>Allow margin at segment edges.</strong> Lower cutoffs have longer impulse responses; a 0.1 Hz filter can affect several seconds at the start and end of a segment even with mirror padding.</li>
+          <li><strong>Watch large steps and electrode pops.</strong> A high-pass filter does not erase a huge transient&mdash;it turns it into a ringing wave that spreads across nearby samples.</li>
+        </ul>
+        <figure class="hp-fig">
+          <svg class="hp-plot" viewBox="0 0 600 148" role="img" aria-label="Filtering across a recording break spreads a ringing artefact into both segments, whereas filtering each continuous segment separately keeps the interior clean">
+            <g font-family="'IBM Plex Mono',monospace" font-size="11">
+              <text x="16" y="16" fill="#a63d40">across a break (avoid)</text>
+              <rect x="16" y="24" width="248" height="32" rx="2" fill="rgba(29,26,22,.05)" stroke="rgba(29,26,22,.2)" />
+              <rect x="336" y="24" width="248" height="32" rx="2" fill="rgba(29,26,22,.05)" stroke="rgba(29,26,22,.2)" />
+              <line x1="264" y1="40" x2="336" y2="40" stroke="rgba(29,26,22,.3)" stroke-dasharray="3 3" />
+              <text x="300" y="34" text-anchor="middle" fill="rgba(29,26,22,.52)">pause</text>
+              <path d="M210 40 Q222 36 230 44 T248 30 T264 52 M336 28 Q346 52 356 34 T376 44 T394 40" fill="none" stroke="#a63d40" stroke-width="2" stroke-linecap="round" />
+              <text x="300" y="68" text-anchor="middle" fill="#a63d40">jump rings into both sides</text>
+
+              <text x="16" y="96" fill="#28744b">per continuous segment</text>
+              <rect x="16" y="104" width="248" height="32" rx="2" fill="rgba(40,116,75,.07)" stroke="rgba(40,116,75,.35)" />
+              <rect x="336" y="104" width="248" height="32" rx="2" fill="rgba(40,116,75,.07)" stroke="rgba(40,116,75,.35)" />
+              <rect x="16" y="104" width="22" height="32" fill="rgba(135,90,18,.18)" />
+              <rect x="242" y="104" width="22" height="32" fill="rgba(135,90,18,.18)" />
+              <rect x="336" y="104" width="22" height="32" fill="rgba(135,90,18,.18)" />
+              <rect x="562" y="104" width="22" height="32" fill="rgba(135,90,18,.18)" />
+              <text x="140" y="124" text-anchor="middle" fill="#28744b">segment 1 (clean interior)</text>
+              <text x="460" y="124" text-anchor="middle" fill="#28744b">segment 2 (clean interior)</text>
+              <text x="584" y="96" text-anchor="end" fill="#875a12">shaded: edge margin</text>
+            </g>
+          </svg>
+        </figure>
+      </section>
+
+      <section aria-labelledby="practice">
+        <h2 id="practice">Choosing Settings in Practice</h2>
+        <p>Start from the slowest brain activity you need to preserve, then pick the gentlest filter that controls your drift:</p>
+        <table class="hp-table">
+          <thead>
+            <tr><th>Goal</th><th>Typical starting point</th><th>Why</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Slow ERPs / delta power</td>
+              <td class="mono">0.1 Hz · 2nd–4th · zero-phase</td>
+              <td>Preserves slow waves; check onset latencies with a causal filter if timing is critical.</td>
+            </tr>
+            <tr>
+              <td>Resting-state spectra (&ge; 1 Hz)</td>
+              <td class="mono">0.5 Hz · 2nd–4th · zero-phase</td>
+              <td>Clears drift cleanly while leaving theta, alpha, beta and gamma untouched.</td>
+            </tr>
+            <tr>
+              <td>ICA decomposition copy</td>
+              <td class="mono">1.0 Hz · 2nd–4th · zero-phase</td>
+              <td>Stabilises ICA unmixing; apply the learned weights back to a 0.1 Hz copy.</td>
+            </tr>
+            <tr>
+              <td>Online / real-time EEG</td>
+              <td class="mono">0.5–1 Hz · 2nd · one pass</td>
+              <td>Causal only; low order keeps group delay small.</td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
       <section aria-labelledby="audit">
         <h2 id="audit">The Audit&rsquo;s Settings</h2>
-        <p>The audit uses a <strong>second-order Butterworth high-pass filter at 1 Hz, applied forward and backward within each continuous segment</strong>, on a temporary copy. The original stays intact, and a separate 0.1 Hz copy flags slow widespread drift. <a href="eeg-decisions-and-rationale.html">Decisions and rationale</a>.</p>
+        <p>The initial audit uses a <strong>second-order Butterworth high-pass filter at 1 Hz, applied forward and backward within each continuous segment</strong>, on a temporary copy. The original recording stays untouched, and a separate 0.1 Hz copy flags slow widespread drift. <a href="eeg-decisions-and-rationale.html">Decisions and rationale</a>.</p>
       </section>
 
-      <p class="hp-source">References: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html">Butterworth design</a> · <a href="https://www.mathworks.com/help/signal/ref/filtfilt.html">Zero-phase filtering</a> · <a href="https://mne.tools/stable/auto_tutorials/preprocessing/25_background_filtering.html">EEG filtering</a>.</p>
+      <p class="hp-source">References: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html">Butterworth design</a> · <a href="https://www.mathworks.com/help/signal/ref/filtfilt.html">Zero-phase filtering</a> · <a href="https://mne.tools/stable/auto_tutorials/preprocessing/25_background_filtering.html">EEG filtering (MNE)</a> · <a href="https://doi.org/10.1016/j.jneumeth.2014.08.002">Widmann, Schröger &amp; Maess (2015)</a>.</p>
       <nav class="foot-nav" aria-label="Page navigation"><a href="eeg-preprocessing.html">← Preprocessing</a><a href="eeg-initial-audit.html">Initial Audit →</a></nav>
     </main>
   </div>
