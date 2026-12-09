@@ -7,549 +7,227 @@
   <title>Keyboard Fluency Trainer | Apps | Sam Kirwan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..800;1,400&family=Alegreya+SC:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400..800&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --beige: #e8dcc6;
-      --beige-deep: #ddcfb5;
-      --ink: #1d1a16;
-      --ink-deep: #0b0907;
-      --ink-soft: rgba(29, 26, 22, 0.6);
-      --rule: rgba(29, 26, 22, 0.16);
-      --black: #121110;
-      --cream: #efe6d6;
-      --cream-soft: rgba(239, 230, 214, 0.62);
-      --gold: #d9a441;
-      --gold-deep: #b5852b;
-      --rust: #a8462c;
-      --green: #4f7a4a;
-    }
-
-    html { min-height: 100%; }
+    :root { --bg: #000; --fg: #efe6d6; --dim: rgba(239, 230, 214, 0.28); --green: #5fbf6a; --red: #e5534b; }
+    html, body { height: 100%; background: var(--bg); color: var(--fg); }
     body {
-      min-height: 100svh;
-      background: radial-gradient(ellipse 90% 80% at 50% 40%, var(--beige) 0%, var(--beige-deep) 100%);
-      color: var(--ink);
-      font-family: "Alegreya", Georgia, serif;
-      -webkit-font-smoothing: antialiased;
-      position: relative;
-    }
-    body::after {
-      content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+      min-height: 100svh; display: grid; place-items: center; overflow: hidden;
+      font-family: "Alegreya", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      user-select: none;
     }
 
-    .shell { position: relative; z-index: 1; width: min(100%, 860px); margin: 0 auto; padding: 1rem 16px 3rem; }
+    .target { text-align: center; }
+    .glyph { font-size: clamp(8rem, 30vmin, 18rem); line-height: 1; font-weight: 500; transition: color 120ms ease; }
+    .side { height: 1.5rem; margin-top: 1rem; font-size: 1.2rem; letter-spacing: 0.08em; color: var(--dim); }
+    .pressed { height: 4rem; margin-top: 0.6rem; font-size: 3rem; line-height: 4rem; color: #fff; }
+    .glyph.right { color: var(--green); }
+    .glyph.wrong { color: var(--red); animation: shake 280ms ease; }
+    @keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 
-    .topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.4rem; }
-    .topbar a { color: var(--ink-soft); text-decoration: none; font-size: 1.05rem; transition: color 200ms ease; }
-    .topbar a:hover, .topbar a:focus-visible { color: var(--ink-deep); outline: none; }
-    .topbar .crumbs a + a { margin-left: 1rem; }
-    .topbar .name { font-family: "Alegreya SC", Georgia, serif; font-weight: 700; letter-spacing: 0.06em; color: var(--gold-deep); font-size: 0.95rem; text-align: right; }
-
-    /* the matte black card that holds the prompt */
-    .stage {
-      position: relative; overflow: hidden;
-      background: var(--black); color: var(--cream);
-      border-radius: 10px;
-      box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.7);
-      padding: clamp(1.6rem, 5vw, 2.6rem) clamp(1.2rem, 5vw, 2.8rem);
-      min-height: 19rem;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    .menu { position: fixed; top: 16px; right: 16px; text-align: right; }
+    .menu-btn {
+      font: inherit; font-size: 1.05rem; color: rgba(239, 230, 214, 0.5);
+      background: none; border: 0; cursor: pointer; padding: 0.3rem 0.2rem;
+      transition: color 200ms ease;
     }
-    .stage::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.05; mix-blend-mode: screen;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    .menu-btn:hover, .menu-btn:focus-visible, .menu-btn[aria-expanded="true"] { color: var(--fg); outline: none; }
+    .panel {
+      margin-top: 0.4rem; padding: 0.5rem 0.4rem; min-width: 12rem;
+      background: #121110; border: 1px solid rgba(239, 230, 214, 0.12); border-radius: 8px; text-align: left;
     }
-    .stage > * { position: relative; z-index: 1; }
-    .kicker { font-family: "Alegreya SC", Georgia, serif; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.06em; color: var(--gold); }
-    .stage h1 { font-weight: 500; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.12; margin: 0.4rem 0 1rem; }
-    .stage p { font-size: clamp(1.05rem, 2vw, 1.2rem); line-height: 1.55; color: var(--cream-soft); max-width: 34rem; }
-    .stage p + p { margin-top: 0.7rem; }
-    .stage p strong { color: var(--cream); font-weight: 600; }
-
-    .glyph {
-      font-family: "Alegreya", -apple-system, system-ui, sans-serif;
-      font-size: clamp(5.5rem, 18vw, 9rem); line-height: 1; font-weight: 500; color: var(--cream);
-      min-height: 1em;
+    .opt {
+      display: flex; justify-content: space-between; gap: 1.5rem; width: 100%;
+      font: inherit; font-size: 1.05rem; color: var(--fg);
+      background: none; border: 0; border-radius: 5px; cursor: pointer; padding: 0.35rem 0.6rem;
     }
-    .glyph.pop { animation: pop 260ms cubic-bezier(.3, 1.5, .5, 1); }
-    @keyframes pop { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
-    .glyph.shake { animation: shake 300ms ease; }
-    @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-    .glyph-name { margin-top: 0.7rem; min-height: 1.4em; font-family: "Alegreya SC", Georgia, serif; font-weight: 500; letter-spacing: 0.05em; color: var(--gold); font-size: 1.1rem; }
-    .feedback { margin-top: 0.5rem; min-height: 1.5em; color: var(--cream-soft); font-size: 1.05rem; }
-    .feedback .bad { color: #e08a6f; }
-
-    .pause {
-      position: absolute; inset: 0; z-index: 3; border: 0; cursor: pointer;
-      background: rgba(18, 17, 16, 0.86); color: var(--cream);
-      font: inherit; font-size: 1.25rem;
-    }
-    .pause[hidden] { display: none; }
-
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 1.1rem 0 0.4rem; text-align: center; }
-    .stat b { display: block; font-size: clamp(1.35rem, 3.5vw, 1.7rem); font-weight: 600; font-variant-numeric: tabular-nums; }
-    .stat span { font-family: "Alegreya SC", Georgia, serif; font-size: 0.85rem; letter-spacing: 0.04em; color: var(--ink-soft); }
-
-    .kb-wrap { margin-top: 1rem; }
-    .kb-wrap[hidden] { display: none; }
-    svg.kb { display: block; width: 100%; height: auto; }
-    .kb .k rect, .kb .k path { fill: rgba(255, 253, 247, 0.55); stroke: rgba(29, 26, 22, 0.28); stroke-width: 1; transition: fill 160ms ease; }
-    .kb .k text { fill: var(--ink); font-family: "Alegreya", -apple-system, system-ui, sans-serif; font-size: 13px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-    .kb .k.small text { font-size: 10px; }
-    .kb .k.inert rect, .kb .k.inert path { fill: rgba(29, 26, 22, 0.06); }
-    .kb .k.inert text { fill: var(--ink-soft); }
-    .kb .k.home rect { stroke-width: 1.6; stroke: rgba(29, 26, 22, 0.5); }
-    .kb .k.target rect, .kb .k.target path { fill: var(--gold); stroke: var(--gold-deep); }
-    .kb .k.wrong rect, .kb .k.wrong path { fill: var(--rust); stroke: var(--rust); }
-    .kb .k.wrong text { fill: var(--cream); }
-    .kb-caption { margin-top: 0.4rem; font-size: 0.98rem; color: var(--ink-soft); text-align: center; }
-    .swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; vertical-align: -0.05em; margin: 0 0.25rem 0 0.7rem; }
-
-    .controls { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.4rem; justify-content: center; }
-    .controls .sep { width: 100%; height: 0; }
-    .chip {
-      font: inherit; font-size: 1rem; cursor: pointer;
-      padding: 0.3rem 0.85rem; border-radius: 999px;
-      border: 1px solid var(--rule); background: rgba(255, 253, 247, 0.35); color: var(--ink-soft);
-      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
-    }
-    .chip:hover, .chip:focus-visible { color: var(--ink-deep); border-color: rgba(29, 26, 22, 0.4); outline: none; }
-    .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
-    .chip.plain { background: none; }
-
-    .setup-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 1.4rem; }
-    .setup-actions .chip { color: var(--cream-soft); border-color: rgba(239, 230, 214, 0.25); background: none; }
-    .setup-actions .chip:hover, .setup-actions .chip:focus-visible { color: var(--cream); border-color: var(--gold); }
-    .notice { margin-top: 1rem; color: var(--gold) !important; }
-
-    .map-list { margin-top: 0.8rem; text-align: center; color: var(--ink-soft); font-size: 1.02rem; }
-    .about-text { margin-top: 2.2rem; color: var(--ink-soft); font-size: 1.02rem; line-height: 1.6; }
-    .about-text p + p { margin-top: 0.6rem; }
-
+    .opt:hover, .opt:focus-visible { background: rgba(239, 230, 214, 0.08); outline: none; }
+    .opt .state { color: var(--dim); }
+    .opt[aria-checked="true"] .state { color: var(--green); }
     [hidden] { display: none !important; }
 
-    @media (max-width: 560px) {
-      .stats { grid-template-columns: repeat(2, 1fr); row-gap: 0.8rem; }
-      .topbar .name { display: none; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .glyph.pop, .glyph.shake { animation: none; }
-    }
+    @media (prefers-reduced-motion: reduce) { .glyph.wrong { animation: none; } .glyph { transition: none; } }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <nav class="topbar" aria-label="App navigation">
-      <div class="crumbs"><a href="../apps.html">Apps</a><a href="../index.html">Home</a></div>
-      <div class="name">Keyboard Fluency Trainer</div>
-    </nav>
-
-    <!-- setup: find out the physical shape of the keyboard -->
-    <section id="setup" class="stage" aria-labelledby="setup-title">
-      <div class="kicker">Keyboard Fluency Trainer</div>
-      <h1 id="setup-title">Learn your keyboard by feel</h1>
-      <p>A key appears, and you press it without looking down. Over time this builds a map of the keyboard in your fingers, and the app shows you the keys you're slower on more often.</p>
-      <p>First, the shape of your keyboard. <strong>Without looking, press the key directly to the left of Z.</strong></p>
-      <p id="setupMsg" class="notice" aria-live="polite"></p>
-      <div class="setup-actions">
-        <button class="chip" type="button" data-kind="ansi">US layout (ANSI)</button>
-        <button class="chip" type="button" data-kind="iso">UK / European layout (ISO)</button>
-      </div>
-    </section>
-
-    <!-- training -->
-    <section id="train" hidden aria-label="Training">
-      <div class="stage">
-        <div id="glyph" class="glyph" aria-live="polite"></div>
-        <div id="glyphName" class="glyph-name"></div>
-        <div id="feedback" class="feedback" aria-live="polite"></div>
-        <button id="pause" class="pause" type="button" hidden>Paused. Click here to carry on.</button>
-      </div>
-
-      <div class="stats" aria-label="This session">
-        <div class="stat"><b id="sStreak">0</b><span>streak</span></div>
-        <div class="stat"><b id="sAcc">–</b><span>first-try accuracy</span></div>
-        <div class="stat"><b id="sTime">–</b><span>median time</span></div>
-        <div class="stat"><b id="sCount">0</b><span>keys this session</span></div>
-      </div>
-
-      <div id="kbWrap" class="kb-wrap" hidden>
-        <svg id="kb" class="kb" role="img" aria-label="Keyboard diagram"></svg>
-        <div id="kbCaption" class="kb-caption"></div>
-        <div id="mapList" class="map-list" hidden></div>
-      </div>
-
-      <div class="controls" aria-label="Settings">
-        <button class="chip" type="button" data-set="letters">Letters</button>
-        <button class="chip" type="button" data-set="numbers">Numbers</button>
-        <button class="chip" type="button" data-set="symbols">Symbols</button>
-        <button class="chip" type="button" data-set="controls">Control keys</button>
-        <span class="sep"></span>
-        <button id="showKb" class="chip plain" type="button" aria-pressed="false">Always show keyboard</button>
-        <button id="mapBtn" class="chip plain" type="button" aria-pressed="false">Progress map</button>
-        <button id="redetect" class="chip plain" type="button">Change keyboard</button>
-        <button id="reset" class="chip plain" type="button">Reset progress</button>
-      </div>
-
-      <div class="about-text">
-        <p>Rest your fingers on the home row (the small bumps on F and J tell you where) and keep your eyes on the screen. After a miss, the keyboard appears with the key you wanted in gold and the key you pressed in rust. The same key then stays up until you find it.</p>
-        <p id="layoutNote"></p>
-      </div>
-    </section>
+  <main class="target" aria-live="polite">
+    <div id="glyph" class="glyph"></div>
+    <div id="side" class="side"></div>
+    <div id="pressed" class="pressed"></div>
+  </main>
+  <div class="menu">
+    <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="panel">menu</button>
+    <div id="panel" class="panel" hidden>
+      <button class="opt" type="button" role="switch" data-opt="letters">Letters <span class="state"></span></button>
+      <button class="opt" type="button" role="switch" data-opt="arrows">Arrow keys <span class="state"></span></button>
+      <button class="opt" type="button" role="switch" data-opt="enter">Enter <span class="state"></span></button>
+    </div>
   </div>
 
   <script>
   (() => {
     const $ = (s) => document.querySelector(s);
-    const STORE = "keyboard-fluency-trainer:v1";
+    const STORE = "keyboard-fluency-trainer:v2";
 
-    /* ---------- saved state (progress lives only in this browser) ---------- */
-    const defaults = () => ({
-      kind: null, isoTop: "IntlBackslash", isoZ: "Backquote",
-      sets: { letters: true, numbers: true, symbols: true, controls: false },
-      showKb: false, stats: {}, learned: {},
-    });
-    let S = defaults();
+    // progress is kept quietly in this browser, so weak or slow keys come up more often
+    let S = { letters: true, arrows: true, enter: true, stats: {}, learned: {} };
     try { S = { ...S, ...JSON.parse(localStorage.getItem(STORE) || "{}") }; } catch (_) {}
     const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} };
 
-    /* ---------- keys ---------- */
     const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c) => "Key" + c);
     const DIGITS = [..."1234567890"].map((d) => "Digit" + d);
-    const PUNCT = ["Minus", "Equal", "BracketLeft", "BracketRight", "Backslash", "Semicolon", "Quote", "Comma", "Period", "Slash"];
-    const CONTROLS = ["Tab", "Backspace", "Enter", "Space", "ShiftLeft", "ShiftRight", "ControlLeft", "AltLeft", "AltRight",
-      "MetaLeft", "MetaRight", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+    const PUNCT = ["Backquote", "IntlBackslash", "Minus", "Equal", "BracketLeft", "BracketRight", "Backslash",
+      "Semicolon", "Quote", "Comma", "Period", "Slash"];
+    const SPECIAL = {
+      Tab: ["⇥", ""], Backspace: ["⌫", ""], Enter: ["↩", ""], Space: ["␣", ""],
+      ShiftLeft: ["⇧", "left"], ShiftRight: ["⇧", "right"], ControlLeft: ["⌃", ""],
+      AltLeft: ["⌥", "left"], AltRight: ["⌥", "right"], MetaLeft: ["⌘", "left"], MetaRight: ["⌘", "right"],
+      ArrowUp: ["↑", ""], ArrowDown: ["↓", ""], ArrowLeft: ["←", ""], ArrowRight: ["→", ""],
+    };
     const MODS = new Set(["ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight"]);
-
-    const US = { Backquote: "`", IntlBackslash: "§", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\",
+    const US = { Backquote: "`", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\",
       Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/" };
     LETTERS.forEach((c) => (US[c] = c.slice(3).toLowerCase()));
     DIGITS.forEach((c) => (US[c] = c.slice(5)));
 
-    const SPECIAL = {
-      Backspace: ["⌫", "delete"], Tab: ["⇥", "tab"], Enter: ["↩", "return"], CapsLock: ["⇪", "caps lock"],
-      ShiftLeft: ["⇧", "left shift"], ShiftRight: ["⇧", "right shift"], ControlLeft: ["⌃", "control"],
-      AltLeft: ["⌥", "left option"], AltRight: ["⌥", "right option"], MetaLeft: ["⌘", "left command"], MetaRight: ["⌘", "right command"],
-      Space: ["␣", "space bar"], ArrowUp: ["↑", "up arrow"], ArrowDown: ["↓", "down arrow"], ArrowLeft: ["←", "left arrow"],
-      ArrowRight: ["→", "right arrow"], Fn: ["fn", "fn / globe"],
-    };
-    const CHAR_NAMES = { "`": "backtick", "-": "minus", "=": "equals", "[": "left bracket", "]": "right bracket", "\\": "backslash",
-      ";": "semicolon", "'": "apostrophe", ",": "comma", ".": "full stop", "/": "slash", "§": "section sign", "±": "plus-minus",
-      "#": "hash", "<": "less than", ">": "greater than", "´": "acute accent", "^": "caret" };
-
-    /* what each physical key types on this person's layout: the browser's layout map where it has one
-       (Chrome, Edge), otherwise what we've seen them type, otherwise the US label */
+    // what each physical key types on this person's setup: what they've actually been seen to type first,
+    // then the browser's layout map (Chrome, Edge; unreliable for the two keys beside 1 and Z on UK Macs),
+    // then the US label
     let layoutMap = null;
     async function readLayout() {
       try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) layoutMap = await navigator.keyboard.getLayoutMap(); } catch (_) {}
-      if (layoutMap && layoutMap.size === 0) layoutMap = null;
+      if (layoutMap && !layoutMap.size) layoutMap = null;
     }
     const isChar = (code) => !(code in SPECIAL);
-    function charLabel(code) {
-      if (layoutMap && layoutMap.has(code)) return layoutMap.get(code);
+    function label(code) {
       if (code in S.learned) return S.learned[code];
+      if (layoutMap && layoutMap.has(code)) return layoutMap.get(code);
       return US[code] ?? null;
     }
-    function display(code) {
-      if (!isChar(code)) return { big: SPECIAL[code][0], name: SPECIAL[code][1] };
-      const c = charLabel(code) || "?";
-      return { big: /\p{L}/u.test(c) ? c.toLocaleUpperCase() : c, name: CHAR_NAMES[c] || "" };
-    }
 
-    /* ---------- the MacBook keyboard, in key-width units ---------- */
-    function buildKeys() {
-      const iso = S.kind === "iso", keys = [];
-      let y = 0;
-      const row = (items) => { let x = 0; items.forEach((it) => { const [code, w = 1, extra = {}] = Array.isArray(it) ? it : [it];
-        keys.push({ code, x, y, w, h: 1, ...extra }); x += w; }); y++; };
-      row([iso ? S.isoTop : "Backquote", ...DIGITS, "Minus", "Equal", ["Backspace", 1.5]]);
-      row([["Tab", 1.5], ..."QWERTYUIOP".split("").map((c) => "Key" + c), "BracketLeft", "BracketRight",
-        iso ? ["Enter", 1, { isoEnter: true }] : "Backslash"]);
-      row([["CapsLock", 1.75, { inert: true }], ..."ASDFGHJKL".split("").map((c) => "Key" + c), "Semicolon", "Quote",
-        ...(iso ? ["Backslash"] : [["Enter", 1.75]])]);
-      row(iso ? [["ShiftLeft", 1.25], S.isoZ, ..."ZXCVBNM".split("").map((c) => "Key" + c), "Comma", "Period", "Slash", ["ShiftRight", 2.25]]
-              : [["ShiftLeft", 2.25], ..."ZXCVBNM".split("").map((c) => "Key" + c), "Comma", "Period", "Slash", ["ShiftRight", 2.25]]);
-      row([["Fn", 1, { inert: true }], "ControlLeft", "AltLeft", ["MetaLeft", 1.25], ["Space", 5], ["MetaRight", 1.25], "AltRight"]);
-      keys.push({ code: "ArrowLeft", x: 11.5, y: 4.5, w: 1, h: 0.5 }, { code: "ArrowUp", x: 12.5, y: 4, w: 1, h: 0.5 },
-        { code: "ArrowDown", x: 12.5, y: 4.5, w: 1, h: 0.5 }, { code: "ArrowRight", x: 13.5, y: 4.5, w: 1, h: 0.5 });
-      return keys;
-    }
-
-    const U = 40, G = 4;
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    function drawKeyboard() {
-      const svg = $("#kb");
-      svg.setAttribute("viewBox", `0 0 ${14.5 * U} ${5 * U}`);
-      svg.innerHTML = buildKeys().map((k) => {
-        let shape, cx, cy;
-        if (k.isoEnter) {
-          const a = 13.5 * U + G / 2, b = 14.5 * U - G / 2, c = 13.75 * U + G / 2, t = U + G / 2, m = 2 * U - G / 2, bot = 3 * U - G / 2;
-          shape = `<path d="M${a} ${t} H${b} V${bot} H${c} V${m} H${a} Z"/>`;
-          cx = 14.1 * U; cy = 1.95 * U;
-        } else {
-          shape = `<rect x="${k.x * U + G / 2}" y="${k.y * U + G / 2}" width="${k.w * U - G}" height="${k.h * U - G}" rx="${k.h < 1 ? 4 : 6}"/>`;
-          cx = (k.x + k.w / 2) * U; cy = (k.y + k.h / 2) * U;
-        }
-        const d = display(k.code);
-        const named = !isChar(k.code) && k.w >= 1.5 && k.code !== "Space";
-        const small = k.h < 1 || named;
-        let label = d.big;
-        if (named) label = `${d.big} ${d.name.replace(/^(left|right) /, "")}`;
-        if (k.code === "Space") label = "";
-        const cls = ["k", small ? "small" : "", k.inert ? "inert" : "", (k.code === "KeyF" || k.code === "KeyJ") ? "home" : ""].join(" ");
-        return `<g class="${cls}" data-code="${k.code}">${shape}<text x="${cx}" y="${cy}">${esc(label)}</text><title>${esc(d.name || d.big)}</title></g>`;
-      }).join("");
-    }
-    const keyEls = (code) => [...document.querySelectorAll(`#kb .k[data-code="${code}"]`)];
-    function clearMarks() {
-      document.querySelectorAll("#kb .k").forEach((g) => { g.classList.remove("target", "wrong"); g.querySelectorAll("rect,path").forEach((s) => (s.style.fill = "")); });
-    }
-
-    /* ---------- choosing what to practise next ---------- */
     function pool() {
-      const p = [];
-      if (S.sets.letters) p.push(...LETTERS);
-      if (S.sets.numbers) p.push(...DIGITS);
-      if (S.sets.symbols) p.push(...PUNCT, ...(S.kind === "iso" ? [S.isoTop, S.isoZ] : ["Backquote"]));
-      if (S.sets.controls) p.push(...CONTROLS);
-      return [...new Set(p)].filter((c) => !isChar(c) || charLabel(c));
+      const p = [...DIGITS, ...PUNCT, ...Object.keys(SPECIAL)];
+      if (S.letters) p.push(...LETTERS);
+      const labels = new Set();
+      return p.filter((c) => {
+        if (!S.arrows && c.startsWith("Arrow")) return false;
+        if (!S.enter && c === "Enter") return false;
+        // the extra key on UK/European keyboards only once it's been pressed, so US keyboards never get asked for it
+        if (c === "IntlBackslash" && !S.hasIntl) return false;
+        if (!isChar(c)) return true;
+        const l = label(c);
+        if (!l || labels.has(l)) return false;                    // unknown, or another key already shows this character
+        labels.add(l);
+        return true;
+      });
     }
     function weight(code) {
       const s = S.stats[code];
-      if (!s || !s.n) return 4;                                     // not tried yet: bring it in soon
+      if (!s || !s.n) return 4;
       const acc = (s.hits + 1) / (s.n + 2);
       const slow = s.t == null ? 1.5 : Math.min(2.5, Math.max(0, (s.t - 700) / 500));
-      return 0.4 + 4 * (1 - acc) + slow;                            // weak or slow keys come up more often
+      return 0.4 + 4 * (1 - acc) + slow;
     }
     const recent = [];
     function pick() {
-      const p = pool();
-      if (!p.length) return null;
-      let cands = p.filter((c) => !recent.includes(c));
-      if (!cands.length) cands = p;
-      const ws = cands.map(weight), total = ws.reduce((a, b) => a + b, 0);
-      let r = Math.random() * total;
-      for (let i = 0; i < cands.length; i++) { r -= ws[i]; if (r <= 0) return cands[i]; }
-      return cands[cands.length - 1];
+      const p = pool().filter((c) => !recent.includes(c));
+      const ws = p.map(weight);
+      let r = Math.random() * ws.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < p.length; i++) { r -= ws[i]; if (r <= 0) return p[i]; }
+      return p[p.length - 1];
     }
-
-    /* ---------- a session ---------- */
-    let screen = "setup", target = null, missed = false, shownAt = 0, streak = 0;
-    const session = { n: 0, hits: 0, times: [] };
-
     function record(code, ok, dt) {
       const s = (S.stats[code] ||= { n: 0, hits: 0, t: null });
       s.n++;
-      if (ok) { s.hits++; dt = Math.min(dt, 5000); s.t = s.t == null ? dt : Math.round(s.t * 0.7 + dt * 0.3); }
+      if (ok) { s.hits++; dt = Math.min(dt, 5000); s.t = s.t == null ? Math.round(dt) : Math.round(s.t * 0.7 + dt * 0.3); }
       save();
     }
 
-    function renderStats() {
-      $("#sStreak").textContent = streak;
-      $("#sAcc").textContent = session.n ? Math.round(100 * session.hits / session.n) + "%" : "–";
-      const t = [...session.times].sort((a, b) => a - b);
-      $("#sTime").textContent = t.length ? (t[Math.floor(t.length / 2)] / 1000).toFixed(2) + " s" : "–";
-      $("#sCount").textContent = session.n;
-    }
+    const glyph = $("#glyph"), side = $("#side"), pressed = $("#pressed");
 
-    function showTarget() {
-      const g = $("#glyph");
-      if (!target) { g.textContent = ""; $("#glyphName").textContent = "Pick at least one set of keys below."; return; }
-      const d = display(target);
-      g.textContent = d.big;
-      $("#glyphName").textContent = d.name;
-      g.classList.remove("pop", "shake"); void g.offsetWidth; g.classList.add("pop");
+    // how to write any key: its character, or its symbol (with left/right where it matters)
+    function nameOf(code, key) {
+      if (!isChar(code)) return [SPECIAL[code][0], SPECIAL[code][1]].filter(Boolean).join(" ");
+      const c = label(code) || key;
+      return /\p{L}/u.test(c) && c.length === 1 ? c.toLocaleUpperCase() : c;
     }
+    let target = null, missed = false, shownAt = 0, locked = false;
 
-    function next() {
+    function show() {
       target = pick();
-      if (target) { recent.push(target); if (recent.length > 2) recent.shift(); }
+      recent.push(target); if (recent.length > 2) recent.shift();
       missed = false;
+      pressed.textContent = "";
+      glyph.className = "glyph";
+      if (isChar(target)) {
+        const c = label(target);
+        glyph.textContent = /\p{L}/u.test(c) ? c.toLocaleUpperCase() : c;
+        side.textContent = "";
+      } else {
+        glyph.textContent = SPECIAL[target][0];
+        side.textContent = SPECIAL[target][1];
+      }
       shownAt = performance.now();
-      $("#feedback").textContent = "";
-      if (!mapOpen) { clearMarks(); $("#kbWrap").hidden = !S.showKb; $("#kbCaption").textContent = ""; }
-      showTarget();
     }
 
-    function judge(e) {
-      const lbl = isChar(target) ? charLabel(target) : null;
-      let hit = null;
-      if (e.code === target) hit = target;
-      else if (!layoutMap && lbl && e.key.length === 1 && e.key.toLowerCase() === lbl.toLowerCase()) {
-        // without a layout map we guessed this key's label; the character actually lives on the key they pressed
-        S.learned[e.code] = lbl;
-        S.learned[target] = null;
-        hit = e.code;
-        save();
+    function answer(e) {
+      let hit = e.code === target ? target : null;
+      const l = isChar(target) ? label(target) : null;
+      if (!hit && l && e.key.length === 1 && e.key.toLowerCase() === l.toLowerCase()) {
+        // they typed the character shown, just on a different key than we thought: it lives there
+        S.learned[e.code] = l;
+        S.learned[target] = null;                                    // unknown until they press that key
+        hit = e.code; save();
       }
-
       if (hit) {
-        if (!missed) {
-          const dt = performance.now() - shownAt;
-          record(hit, true, dt);
-          session.n++; session.hits++; session.times.push(dt); streak++;
-        }
-        renderStats();
-        next();
-        return;
+        if (!missed) record(hit, true, performance.now() - shownAt);
+        locked = true;
+        glyph.className = "glyph right";
+        setTimeout(() => { locked = false; show(); }, 220);
+      } else {
+        if (!missed) { missed = true; record(target, false); }
+        pressed.textContent = nameOf(e.code, e.key);
+        glyph.className = "glyph"; void glyph.offsetWidth; glyph.className = "glyph wrong";
       }
-
-      // a miss: the first one counts against this key, then the key stays up until it's found
-      if (!missed) { missed = true; record(target, false); session.n++; streak = 0; renderStats(); }
-      const g = $("#glyph"); g.classList.remove("pop", "shake"); void g.offsetWidth; g.classList.add("shake");
-      const pressed = isChar(e.code) ? (charLabel(e.code) || e.key) : (SPECIAL[e.code] ? SPECIAL[e.code][1] : e.code);
-      $("#feedback").innerHTML = `<span class="bad">That was ${esc(/\p{L}/u.test(pressed) && pressed.length === 1 ? pressed.toLocaleUpperCase() : pressed)}.</span> Try again.`;
-      if (mapOpen) closeMap();
-      clearMarks();
-      keyEls(target).forEach((k) => k.classList.add("target"));
-      keyEls(e.code).forEach((k) => k.classList.add("wrong"));
-      $("#kbCaption").innerHTML = `<span class="swatch" style="background:var(--gold)"></span>wanted<span class="swatch" style="background:var(--rust)"></span>pressed`;
-      $("#kbWrap").hidden = false;
-    }
-
-    /* ---------- progress map ---------- */
-    let mapOpen = false;
-    function mastery(code) {
-      const s = S.stats[code];
-      if (!s || !s.n) return null;
-      const speed = s.t == null ? 0 : Math.min(1, Math.max(0, (1600 - s.t) / 1100));
-      return (s.hits / s.n) * (0.35 + 0.65 * speed);
-    }
-    const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-    function colour(m) {
-      const rust = [168, 70, 44], gold = [217, 164, 65], green = [79, 122, 74];
-      const c = m < 0.5 ? mix(rust, gold, m / 0.5) : mix(gold, green, (m - 0.5) / 0.5);
-      return `rgb(${c.join(",")})`;
-    }
-    function openMap() {
-      mapOpen = true;
-      $("#mapBtn").setAttribute("aria-pressed", "true");
-      clearMarks();
-      document.querySelectorAll("#kb .k").forEach((g) => {
-        const m = mastery(g.dataset.code);
-        if (m != null) g.querySelectorAll("rect,path").forEach((s) => (s.style.fill = colour(m)));
-      });
-      $("#kbCaption").innerHTML = `<span class="swatch" style="background:${colour(0)}"></span>weak<span class="swatch" style="background:${colour(0.5)}"></span>getting there<span class="swatch" style="background:${colour(1)}"></span>fluent · pale keys not practised yet`;
-      const tried = Object.keys(S.stats).filter((c) => mastery(c) != null && pool().includes(c));
-      const weakest = tried.sort((a, b) => mastery(a) - mastery(b)).slice(0, 5);
-      const list = $("#mapList");
-      list.hidden = !weakest.length;
-      list.textContent = weakest.length ? "Weakest right now: " + weakest.map((c) => {
-        const s = S.stats[c]; return `${display(c).big} (${Math.round(100 * s.hits / s.n)}%${s.t ? ", " + (s.t / 1000).toFixed(2) + " s" : ""})`;
-      }).join(" · ") : "";
-      $("#kbWrap").hidden = false;
-    }
-    function closeMap() {
-      mapOpen = false;
-      $("#mapBtn").setAttribute("aria-pressed", "false");
-      $("#mapList").hidden = true;
-      clearMarks();
-      $("#kbCaption").textContent = "";
-      $("#kbWrap").hidden = !S.showKb;
-    }
-
-    /* ---------- screens ---------- */
-    function startTraining() {
-      screen = "train";
-      $("#setup").hidden = true;
-      $("#train").hidden = false;
-      document.querySelectorAll("[data-set]").forEach((b) => b.setAttribute("aria-pressed", String(!!S.sets[b.dataset.set])));
-      $("#showKb").setAttribute("aria-pressed", String(S.showKb));
-      $("#layoutNote").textContent = (S.kind === "iso" ? "Keyboard: ISO (UK / European shape). " : "Keyboard: ANSI (US shape). ") +
-        (layoutMap ? "Key labels come from your keyboard settings." :
-          "This browser can't read your keyboard settings, so labels start as US ones and correct themselves as you type. In Chrome or Edge they're read straight from your settings.");
-      drawKeyboard();
-      next();
-      renderStats();
-    }
-    function chooseKind(kind, zCode) {
-      S.kind = kind;
-      if (kind === "iso") {
-        S.isoZ = zCode || "Backquote";
-        S.isoTop = S.isoZ === "Backquote" ? "IntlBackslash" : "Backquote";
-      }
-      save();
-      startTraining();
-    }
-    function showSetup() {
-      screen = "setup";
-      closeMap();
-      $("#train").hidden = true;
-      $("#setup").hidden = false;
-      $("#setupMsg").textContent = matchMedia("(hover: none) and (pointer: coarse)").matches
-        ? "This needs a physical keyboard, so it works best on a laptop or desktop." : "";
-    }
-
-    function setupKey(e) {
-      if (e.repeat || e.metaKey || e.ctrlKey) return;
-      if (e.code === "ShiftLeft") return chooseKind("ansi");
-      if (e.code === "IntlBackslash" || e.code === "Backquote") return chooseKind("iso", e.code);
-      if (e.code === "IntlRo" || e.code === "IntlYen") { $("#setupMsg").textContent = "That looks like a Japanese (JIS) keyboard, which isn't supported yet. You can pick the closest shape below."; return; }
-      if (e.code === "Tab" || e.code === "Enter" || e.code === "Space") return;  // let people use the buttons
-      $("#setupMsg").textContent = "Not quite. Feel for Z on the bottom row, then press the key just to its left.";
     }
 
     addEventListener("keydown", (e) => {
-      if (screen === "setup") return setupKey(e);
-      if (!target || !$("#pause").hidden) return;
-      if (e.metaKey && !e.code.startsWith("Meta")) return;          // leave Cmd shortcuts alone
+      if (e.metaKey && !e.code.startsWith("Meta")) return;          // leave Cmd shortcuts to the browser
       if (e.ctrlKey && !e.code.startsWith("Control")) return;
       if (e.code === "Escape" || e.code === "CapsLock" || /^F\d+$/.test(e.code) || !e.code || e.code === "Unidentified") return;
-      e.preventDefault();                                              // stop space scrolling, tab moving focus, etc.
-      if (e.repeat) return;
-      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-
-      // remember what this key types, for browsers without a layout map
-      if (!layoutMap && isChar(e.code) && e.key.length === 1 && e.key !== " " && !e.shiftKey && !e.altKey) {
-        if (S.learned[e.code] !== e.key) { S.learned[e.code] = e.key; save(); }
+      e.preventDefault();                                             // no scrolling, no focus moving, no button presses
+      if (e.code === "IntlBackslash" && !S.hasIntl) { S.hasIntl = true; save(); }
+      if (e.repeat || locked || !target) return;
+      if (document.activeElement !== document.body) document.activeElement.blur();
+      if (isChar(e.code) && e.key.length === 1 && e.key !== " " && !e.shiftKey && !e.altKey && S.learned[e.code] !== e.key) {
+        S.learned[e.code] = e.key; save();
       }
       if (MODS.has(e.code) && !MODS.has(target)) return;              // a modifier on its own isn't an answer
-      judge(e);
+      answer(e);
     });
+    addEventListener("focus", () => { readLayout(); shownAt = performance.now(); });
 
-    // pause when the page loses focus, so the timer stays fair
-    addEventListener("blur", () => { if (screen === "train") $("#pause").hidden = false; });
-    addEventListener("focus", async () => {
-      await readLayout();
-      if (screen === "train") { shownAt = performance.now(); }
+    /* ---------- menu ---------- */
+    const menuBtn = $("#menuBtn"), panel = $("#panel"), opts = [...document.querySelectorAll("[data-opt]")];
+    const paint = () => opts.forEach((o) => {
+      const on = !!S[o.dataset.opt];
+      o.setAttribute("aria-checked", String(on));
+      o.querySelector(".state").textContent = on ? "on" : "off";
     });
-    $("#pause").addEventListener("click", () => { $("#pause").hidden = true; $("#pause").blur(); shownAt = performance.now(); });
-
-    document.querySelectorAll("[data-kind]").forEach((b) => b.addEventListener("click", () => chooseKind(b.dataset.kind)));
-    document.querySelectorAll("[data-set]").forEach((b) => b.addEventListener("click", () => {
-      S.sets[b.dataset.set] = !S.sets[b.dataset.set];
-      b.setAttribute("aria-pressed", String(S.sets[b.dataset.set]));
-      b.blur(); save(); recent.length = 0;
-      if (mapOpen) openMap();
-      next();
+    const setMenu = (open) => { panel.hidden = !open; menuBtn.setAttribute("aria-expanded", String(open)); };
+    menuBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(panel.hidden); menuBtn.blur(); });
+    opts.forEach((o) => o.addEventListener("click", (e) => {
+      e.stopPropagation();
+      S[o.dataset.opt] = !S[o.dataset.opt]; save(); paint(); o.blur();
+      recent.length = 0;
+      if (!pool().includes(target)) show();                       // the current key was just switched off
     }));
-    $("#showKb").addEventListener("click", (e) => {
-      S.showKb = !S.showKb; save();
-      e.currentTarget.setAttribute("aria-pressed", String(S.showKb)); e.currentTarget.blur();
-      if (!mapOpen && !missed) $("#kbWrap").hidden = !S.showKb;
-    });
-    $("#mapBtn").addEventListener("click", (e) => { e.currentTarget.blur(); mapOpen ? closeMap() : openMap(); });
-    $("#redetect").addEventListener("click", (e) => { e.currentTarget.blur(); showSetup(); });
-    $("#reset").addEventListener("click", (e) => {
-      e.currentTarget.blur();
-      const btn = e.currentTarget;
-      if (btn.dataset.armed) {
-        S.stats = {}; S.learned = {}; save();
-        session.n = session.hits = 0; session.times = []; streak = 0;
-        delete btn.dataset.armed; btn.textContent = "Reset progress";
-        if (mapOpen) openMap();
-        renderStats(); drawKeyboard(); next();
-      } else {
-        btn.dataset.armed = "1"; btn.textContent = "Click again to wipe all progress";
-        setTimeout(() => { delete btn.dataset.armed; btn.textContent = "Reset progress"; }, 3500);
-      }
-    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) setMenu(false); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+    paint();
 
-    readLayout().then(() => (S.kind ? startTraining() : showSetup()));
+    readLayout().then(show);
   })();
   </script>
 </body>

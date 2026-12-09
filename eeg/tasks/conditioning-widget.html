@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The conditioning effect and its reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  svg text { font-family: "Spectral", Georgia, serif; font-size: 15px; fill: var(--dim); }
+  svg text.lab { fill: var(--ink); text-anchor: middle; }
+  svg text.val { text-anchor: middle; fill: var(--ink); font-size: 14px; }
+  svg text.cv { fill: #f7dc4a; }
+  .base { stroke: var(--faint); stroke-width: 1; }
+  .bar-t { fill: var(--ink); fill-opacity: .85; }
+  .bar-c { fill: var(--freq); }
+  .ref { fill: none; stroke: var(--dim); stroke-width: 1; stroke-dasharray: 4 4; }
+  .gap { fill: #f7dc4a; fill-opacity: .18; stroke: #f7dc4a; stroke-width: 1.2; }
+  .sum { text-align: center; font-family: "Spectral", Georgia, serif; font-size: 1.1rem; color: var(--ink); margin-top: 1.2rem; }
+  .sum b { font-weight: 400; color: #f7dc4a; }
+  .sum .d { color: var(--dim); }
+  /* radio choices, as on the Sinusoidal Waves "Form" page */
+  .modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 1.2rem; }
+  .modes label { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 44px; padding: 0.25rem 0; font-family: "Spectral", Georgia, serif; font-size: clamp(1rem, 2.4vw, 1.15rem); line-height: 1.35; color: var(--dim); cursor: pointer; }
+  .modes input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; flex-shrink: 0; width: 1rem; height: 1rem; margin: 0; border: 1.5px solid var(--dim); border-radius: 50%; background: transparent; cursor: pointer; }
+  .modes input:checked { border-color: var(--ink); background: var(--ink); }
+  .modes input:checked + span { color: #fff; }
+  .modes input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 250" role="img"></svg>
+  <div class="sum" id="sum"></div>
+  <div class="modes" role="radiogroup" aria-label="Which change to apply">
+    <label><input type="radio" name="case" value="ref" checked><span>Reference</span></label>
+    <label><input type="radio" name="case" value="pp"><span>Weaker prepulse effect</span></label>
+    <label><input type="radio" name="case" value="gain"><span>Lower overall responsiveness</span></label>
+  </div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // Response sizes in microvolts. The reference case reduces the response by a quarter.
+  // "Weaker prepulse effect": the test-alone response is unchanged, the conditioned response barely drops.
+  // "Lower overall responsiveness": both responses are halved, so their difference is halved too.
+  const CASES = {
+    ref:  { t: 8, c: 6 },
+    pp:   { t: 8, c: 7 },
+    gain: { t: 4, c: 3 }
+  };
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const Y0 = 212, S = 22, W = 96, XT = 190, XC = 350;   // baseline, px per µV, bar width, bar centres
+  const y = v => Y0 - S * v;
+  let which = "ref";
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+
+  function draw() {
+    const k = CASES[which], r = CASES.ref, C = k.t - k.c;
+    svg.innerHTML = "";
+    el("line", { class: "base", x1: 90, x2: 510, y1: Y0, y2: Y0 });
+    // the two responses
+    el("rect", { class: "bar-t", x: XT - W / 2, y: y(k.t), width: W, height: S * k.t });
+    el("rect", { class: "bar-c", x: XC - W / 2, y: y(k.c), width: W, height: S * k.c });
+    // the conditioning effect: the part of the test-alone response the conditioned one lacks
+    el("rect", { class: "gap", x: XC - W / 2, y: y(k.t), width: W, height: S * C });
+    el("text", { class: "cv", x: XC + W / 2 + 12, y: (y(k.t) + y(k.c)) / 2 + 5 }, "C");
+    // the reference case, as dashed outlines, when another case is shown
+    if (which !== "ref") {
+      el("rect", { class: "ref", x: XT - W / 2, y: y(r.t), width: W, height: S * r.t });
+      el("rect", { class: "ref", x: XC - W / 2, y: y(r.c), width: W, height: S * r.c });
+    }
+    el("text", { class: "val", x: XT, y: y(k.t) - 8 }, k.t.toFixed(1) + " µV");
+    el("text", { class: "val", x: XC, y: y(k.t) - 8 }, k.c.toFixed(1) + " µV");
+    el("text", { class: "lab", x: XT, y: Y0 + 26 }, "test alone");
+    el("text", { class: "lab", x: XC, y: Y0 + 26 }, "conditioned");
+
+    document.getElementById("sum").innerHTML =
+      "<i>C</i> = " + k.t.toFixed(1) + " &minus; " + k.c.toFixed(1) + " = <b>" + C.toFixed(1) + " µV</b>" +
+      (which === "ref" ? "" : " <span class=\"d\">(reference: " + (r.t - r.c).toFixed(1) + " µV)</span>");
+    svg.setAttribute("aria-label", `Test-alone response ${k.t} microvolts, conditioned response ${k.c} microvolts, conditioning effect ${C} microvolts.`);
+  }
+  document.querySelectorAll(".modes input").forEach(r => r.addEventListener("change", () => {
+    if (!r.checked) return;
+    which = r.value; draw(); if (window.postWidgetHeight) postWidgetHeight();
+  }));
+  draw();
+</script>
+  <script src="../../g-nav.js"></script>
+</body>
+</html>

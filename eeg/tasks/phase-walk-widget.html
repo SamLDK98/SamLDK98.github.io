@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Averaging phase arrows by laying them tip to tail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Spectral:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../widget-base.css" />
+<style>
+  .ring { fill: none; stroke: var(--faint); stroke-width: 1; }
+  .ctr { fill: var(--dim); }
+  .arm { stroke: var(--freq); stroke-opacity: 0.55; stroke-width: 1.2; }
+  .step { stroke: var(--freq); stroke-width: 1.6; stroke-linecap: round; }
+  .joint { fill: var(--freq); }
+  .start { fill: var(--ink); }
+  .mean { stroke: #f7dc4a; stroke-width: 3.2; stroke-linecap: round; }
+  .reach { stroke: #f7dc4a; stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .end { fill: #f7dc4a; }
+  text.cap { text-anchor: middle; }
+  text.mv { fill: #f7dc4a; }
+  .lab { text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--dim); margin-top: 0.6rem; }
+  .sum { text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; color: var(--ink); margin-top: 2rem; }
+  .sum b { font-weight: 400; color: #f7dc4a; }
+  /* radio choices, as on the Sinusoidal Waves "Form" page */
+  .modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 1.5rem; }
+  .modes label { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 44px; padding: 0.25rem 0; font-family: "Spectral", Georgia, serif; font-size: clamp(1rem, 2.4vw, 1.15rem); line-height: 1.35; color: var(--dim); cursor: pointer; }
+  .modes input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; flex-shrink: 0; width: 1rem; height: 1rem; margin: 0; border: 1.5px solid var(--dim); border-radius: 50%; background: transparent; cursor: pointer; }
+  .modes input:checked { border-color: var(--freq); background: var(--freq); }
+  .modes input:checked + span { color: #fff; }
+  .modes input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <svg id="plot" viewBox="0 0 600 250" role="img"></svg>
+  <div class="sum" id="sum"></div>
+  <div class="modes" role="radiogroup" aria-label="How much the phases differ between trials">
+    <label><input type="radio" name="spread" value="0"><span>Not at all</span></label>
+    <label><input type="radio" name="spread" value="20" checked><span>A little</span></label>
+    <label><input type="radio" name="spread" value="55"><span>A lot</span></label>
+    <label><input type="radio" name="spread" value="rand"><span>At random</span></label>
+  </div>
+</div>
+
+<script src="../widget-base.js"></script>
+<script>
+  // Ten trials, each reduced to an arrow of length 1 pointing at its phase.
+  // Left: the arrows from the centre of a circle of radius 1, with their average (yellow).
+  // Right: the same arrows laid tip to tail, like ten steps of 1. The straight-line distance
+  // from start to finish, divided by the number of steps, is the length of the average arrow.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("plot");
+  const N = 10, MEAN = 60;                               // the typical phase, in degrees
+  const Z = [0.4, -1.3, 0.9, -0.2, 1.4, -0.8, 0.15, -0.5, 0.6, 0.0];   // fixed spread pattern
+  const RAND = [10, 250, 130, 300, 75, 200, 340, 160, 40, 285];        // fixed scattered phases
+  const CX = 130, CY = 135, CR = 95;                     // the circle (radius = length 1)
+  const PL = 270, PR = 590, PT = 10, PB = 250, U = 27;   // the walk panel; U px per unit step
+  let spread = "20";
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  const rad = d => d * Math.PI / 180;
+
+  function draw() {
+    const ang = spread === "rand" ? RAND : Z.map(z => MEAN + z * +spread);
+    const dx = ang.map(a => Math.cos(rad(a))), dy = ang.map(a => -Math.sin(rad(a)));
+    const sx = dx.reduce((a, b) => a + b, 0), sy = dy.reduce((a, b) => a + b, 0);
+    const dist = Math.hypot(sx, sy), R = dist / N;
+    svg.innerHTML = "";
+
+    // the circle of phases
+    el("circle", { class: "ring", cx: CX, cy: CY, r: CR });
+    dx.forEach((_, i) => el("line", { class: "arm", x1: CX, y1: CY, x2: CX + CR * dx[i], y2: CY + CR * dy[i] }));
+    if (R > 0.02) el("line", { class: "mean", x1: CX, y1: CY, x2: CX + CR * sx / N, y2: CY + CR * sy / N });
+    el("circle", { class: "ctr", cx: CX, cy: CY, r: 2.5 });
+
+    // the walk: arrows tip to tail, centred in its panel
+    let x = 0, y = 0; const pts = [[0, 0]];
+    dx.forEach((_, i) => { x += dx[i]; y += dy[i]; pts.push([x, y]); });
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const ox = (PL + PR) / 2 - U * (Math.min(...xs) + Math.max(...xs)) / 2;
+    const oy = (PT + PB) / 2 - U * (Math.min(...ys) + Math.max(...ys)) / 2;
+    const P = p => [ox + U * p[0], oy + U * p[1]];
+    const s = P(pts[0]), e = P(pts[N]);
+    el("line", { class: "reach", x1: s[0], y1: s[1], x2: e[0], y2: e[1] });
+    for (let i = 0; i < N; i++) { const a = P(pts[i]), b = P(pts[i + 1]); el("line", { class: "step", x1: a[0], y1: a[1], x2: b[0], y2: b[1] }); }
+    for (let i = 1; i < N; i++) { const a = P(pts[i]); el("circle", { class: "joint", cx: a[0], cy: a[1], r: 2 }); }
+    el("circle", { class: "start", cx: s[0], cy: s[1], r: 4 });
+    el("circle", { class: "end", cx: e[0], cy: e[1], r: 4 });
+
+    document.getElementById("sum").innerHTML = "Length of the Average Arrow: <b>" + R.toFixed(2) + "</b>";
+    svg.setAttribute("aria-label", `Ten trial phases that differ ${spread === "rand" ? "at random" : "by about " + spread + " degrees"}. Laid tip to tail they end ${dist.toFixed(1)} steps from the start, so the average arrow is ${R.toFixed(2)} long.`);
+  }
+  document.querySelectorAll(".modes input").forEach(r => r.addEventListener("change", () => {
+    if (!r.checked) return;
+    spread = r.value; draw(); if (window.postWidgetHeight) postWidgetHeight();
+  }));
+  draw();
+</script>
+  <script src="../../g-nav.js"></script>
+</body>
+</html>

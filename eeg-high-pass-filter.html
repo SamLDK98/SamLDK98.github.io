@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>High-Pass Filter | Preprocessing | EEG | Sam Kirwan</title>
-  <meta name="description" content="Explore high-pass cutoff, Butterworth filter order and zero-phase filtering with interactive waveforms and frequency-response diagrams." />
+  <meta name="description" content="Explore high-pass cutoff, Butterworth filter order and zero-phase filtering with minimal interactive waveforms and frequency-response diagrams." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -39,13 +39,10 @@
       background: #121110;
       pointer-events: none;
     }
-    caption { text-align: left; color: var(--dim); margin-bottom: .6rem; }
-    table { max-width: 100%; }
     main a { color: var(--freq); text-underline-offset: .16em; }
     @media (max-width: 600px) {
       :root { --right-column: clamp(1.5rem, 7vw, 3rem); }
     }
-
   </style>
   <link rel="stylesheet" href="eeg/preprocessing/high-pass.css" />
 </head>
@@ -56,69 +53,123 @@
       <h1>High-Pass Filter</h1>
     </header>
     <main>
-      <section aria-labelledby="meaning">
-        <h2 id="meaning">Reduce Slow Fluctuations</h2>
-        <p>A <strong>high-pass filter</strong> reduces slow changes while retaining faster fluctuations more strongly. Think of a fast wave riding on a slowly wandering baseline. Filtering can reduce the wander, but it cannot tell whether a slow fluctuation is drift or genuine brain activity.</p>
-        <figure class="hp-diagram">
-          <svg viewBox="0 0 600 115" role="img" aria-labelledby="flow-title flow-desc">
-            <title id="flow-title">Filtering changes the contribution of different frequencies</title>
-            <desc id="flow-desc">Slow and fast fluctuations combine in the recording. A high-pass filter attenuates the slow component more strongly, rather than identifying it as noise.</desc>
-            <g fill="none" stroke="#1d1a16" stroke-opacity=".3"><rect x="4" y="15" width="160" height="82" rx="6"/><rect x="219" y="15" width="162" height="82" rx="6"/><rect x="436" y="15" width="160" height="82" rx="6"/><path d="M171 56H209l-9-7m9 7-9 7 M388 56H426l-9-7m9 7-9 7"/></g>
-            <g font-family="Georgia,serif" text-anchor="middle" font-size="23" fill="#1d1a16"><text x="84" y="50">Slow + fast</text><text x="300" y="50">High-pass</text><text x="516" y="50">Less slow</text></g>
-            <g font-family="Georgia,serif" text-anchor="middle" font-size="19" fill="#625c51"><text x="84" y="77">input</text><text x="300" y="77">filter</text><text x="516" y="77">output</text></g>
-          </svg>
+      <section aria-labelledby="drift">
+        <h2 id="drift">Slow and Fast Waves</h2>
+        <p>When a large slow wave and a small fast wave are added, the fast ripples ride along the slow wave&rsquo;s path&mdash;the slow wave becomes their moving <strong>centre line</strong>.</p>
+        <figure class="hp-fig" id="drift-lab">
+          <svg id="drift-waves" class="hp-plot" role="img" aria-label="Fast ripples riding on a slowly rising and falling baseline"></svg>
+          <div class="hp-bar">
+            <div class="hp-choices" role="group" aria-label="Drift view">
+              <button type="button" data-drift="0" aria-pressed="true">Combined</button>
+              <button type="button" data-drift="1" aria-pressed="false">Components</button>
+            </div>
+          </div>
         </figure>
-        <div class="hp-widget" id="wave-lab">
-          <label for="wave-cutoff">Cutoff <output id="wave-cutoff-value" for="wave-cutoff">1.0 Hz</output></label>
-          <input type="range" id="wave-cutoff" min="0.1" max="3" step="0.1" value="1" />
-          <svg id="waves" class="hp-plot" role="img" aria-label="A slow 0.25 Hz wave and a faster 6 Hz wave before and after filtering"></svg>
-          <div class="hp-key"><span class="raw-key">Before</span><span class="filtered-key">After</span></div>
-          <p class="hp-read" id="wave-read" role="status"></p>
-          <p class="hp-caption">Synthetic tones, not a recording: 0.25 Hz + 6 Hz. Second-order Butterworth, forward and backward. The steady-state illustration omits recording-edge effects; both traces use the same amplitude scale.</p>
-        </div>
       </section>
+
+      <section aria-labelledby="complex-drift">
+        <h2 id="complex-drift">In a Complex Signal</h2>
+        <p>Real EEG mixes many frequencies, yet the same happens: irregular faster fluctuations ride on a slowly shifting baseline.</p>
+        <figure class="hp-fig" id="complex-drift-lab">
+          <svg id="complex-drift-waves" class="hp-plot" role="img" aria-label="Irregular faster fluctuations riding on a slowly changing baseline"></svg>
+          <div class="hp-bar">
+            <div class="hp-choices" role="group" aria-label="Complex signal view">
+              <button type="button" data-complex="0" aria-pressed="true">Signal</button>
+              <button type="button" data-complex="1" aria-pressed="false">Show slow drift</button>
+            </div>
+          </div>
+        </figure>
+        <p>Slow fluctuations can be genuine brain activity or artefacts from sweating, movement and electrode drift. <strong>Speed alone cannot tell them apart.</strong></p>
+      </section>
+
+      <section aria-labelledby="meaning">
+        <h2 id="meaning">High-Pass Filtering</h2>
+        <p>A <strong>high-pass filter</strong> attenuates slow fluctuations and retains faster ones. Because it acts only on frequency, it attenuates slow brain activity and slow drift alike.</p>
+        <figure class="hp-fig" id="wave-lab">
+          <svg id="waves" class="hp-plot" role="img" aria-label="A 0.25 Hz wave and a 6 Hz wave before and after high-pass filtering"></svg>
+          <div class="hp-slider-row">
+            <div class="hp-slider-head">
+              <label for="wave-cutoff">Cutoff</label>
+              <output id="wave-cutoff-value" for="wave-cutoff">1.0 Hz</output>
+            </div>
+            <input type="range" id="wave-cutoff" min="0.1" max="3" step="0.1" value="1" />
+          </div>
+        </figure>
+      </section>
+
       <section aria-labelledby="cutoff">
-        <h2 id="cutoff">Cutoff Is a Transition, Not a Wall</h2>
-        <p>A 1 Hz cutoff does not erase everything below 1 Hz and leave everything above it untouched. Attenuation changes gradually with frequency, including near the cutoff. The <strong>frequency response</strong> below shows how much of a steady wave&rsquo;s amplitude remains.</p>
-        <h3>Order Changes the Steepness</h3>
-        <p>For Butterworth filters at the same cutoff, a higher <strong>order</strong> makes the transition sharper: it suppresses frequencies below the cutoff more strongly and approaches full transmission faster above it. The order describes the filter&rsquo;s mathematical complexity, not how many times it is applied.</p>
-        <div class="hp-widget" id="response-lab">
-          <div class="hp-controls"><label for="response-cutoff">Design cutoff<select id="response-cutoff"><option value="0.1">0.1 Hz</option><option value="0.5">0.5 Hz</option><option value="1" selected>1 Hz</option><option value="2">2 Hz</option></select></label>
-          <label for="response-order">Butterworth order<select id="response-order"><option value="1">First</option><option value="2" selected>Second</option><option value="4">Fourth</option><option value="8">Eighth</option></select></label></div>
-          <fieldset><legend>Application</legend><label><input type="radio" name="passes" value="1" checked> One pass</label><label><input type="radio" name="passes" value="2"> Forward + backward</label></fieldset>
-          <svg id="response" class="hp-plot" role="img" aria-label="Amplitude retained versus frequency for the selected high-pass filter"></svg>
-          <p class="hp-caption">Solid: selected order. Dashed: first order with the same cutoff and application. The frequency axis is logarithmic: equal distances represent equal frequency ratios.</p>
-          <label for="probe">Inspect frequency <output id="probe-value" for="probe">1.00 Hz</output></label>
-          <input type="range" id="probe" min="-1.3" max="1.3" step="0.01" value="0" />
-          <p class="hp-read" id="response-read" role="status"></p>
-        </div>
-        <p><strong>Butterworth</strong> names the design family: its passband response is smooth, without ripples. <a href="eeg-filter-design-families.html">Other design families</a> make different trade-offs. A higher-order filter is not automatically the better choice.</p>
+        <h2 id="cutoff">Cutoff and Order</h2>
+        <p>A 1 Hz cutoff is a gradual transition, not a wall&mdash;frequencies near it are also attenuated. For Butterworth filters, a higher <strong>order</strong> makes the transition steeper.</p>
+        <figure class="hp-fig" id="response-lab">
+          <svg id="response" class="hp-plot hp-interactive" role="img" aria-label="Amplitude retained versus frequency for the selected Butterworth high-pass filter"></svg>
+          <div class="hp-bar">
+            <div class="hp-group">
+              <span class="hp-group-label">Cutoff</span>
+              <div class="hp-choices" role="group" aria-label="Design cutoff">
+                <button type="button" data-fc="0.1" aria-pressed="false">0.1</button>
+                <button type="button" data-fc="0.5" aria-pressed="false">0.5</button>
+                <button type="button" data-fc="1" aria-pressed="true">1</button>
+                <button type="button" data-fc="2" aria-pressed="false">2 Hz</button>
+              </div>
+            </div>
+            <div class="hp-group">
+              <span class="hp-group-label">Order</span>
+              <div class="hp-choices" role="group" aria-label="Butterworth order">
+                <button type="button" data-order="1" aria-pressed="false">1st</button>
+                <button type="button" data-order="2" aria-pressed="true">2nd</button>
+                <button type="button" data-order="4" aria-pressed="false">4th</button>
+                <button type="button" data-order="8" aria-pressed="false">8th</button>
+              </div>
+            </div>
+            <div class="hp-group">
+              <div class="hp-choices" role="group" aria-label="Passes">
+                <button type="button" data-passes="1" aria-pressed="true">One pass</button>
+                <button type="button" data-passes="2" aria-pressed="false">Forward + backward</button>
+              </div>
+            </div>
+          </div>
+        </figure>
+        <p><strong>Butterworth</strong> filters keep the passband smooth, without ripples. <a href="eeg-filter-design-families.html">Other design families</a> make different trade-offs.</p>
       </section>
+
       <section aria-labelledby="twice">
-        <h2 id="twice">Why Filter Forward and Backward?</h2>
-        <p>A one-pass Butterworth filter changes the phases of frequency components, which can alter their alignment and the shape of events. Filtering forward and then backward cancels that phase response: this is <strong>zero-phase filtering</strong>. It uses samples on both sides of a time point, so it is an offline operation.</p>
-        <p>Two passes also multiply their amplitude responses. At the design cutoff, one pass retains about <strong>71% of amplitude</strong>; forward-and-backward filtering retains <strong>50%</strong>. Those correspond to 50% and 25% of power, respectively.</p>
-        <p>The effective order doubles, but the response is <strong>not the same as a newly designed Butterworth filter of twice the order</strong>. For example, a single fourth-order Butterworth still retains about 71% at its design cutoff.</p>
+        <h2 id="twice">Forward and Backward</h2>
+        <p>One pass shifts the phase of each frequency, which can alter event timing. Filtering forward and then backward cancels those phase shifts&mdash;<strong>zero-phase filtering</strong>&mdash;at the cost of needing the full recording offline.</p>
+        <p>Two passes also square the amplitude response: at the design cutoff, amplitude drops from <strong>71%</strong> (one pass) to <strong>50%</strong> (two passes), and power from 50% to 25%. The effective order doubles, but this is not the same as a single Butterworth filter of twice the order.</p>
       </section>
+
       <section aria-labelledby="events">
-        <h2 id="events">What Happens to an Abrupt Change?</h2>
-        <p>Sharper frequency separation comes with a different time response. Move between orders and applications below. A sudden step can develop overshoots or oscillations; zero phase does not mean the waveform is unchanged.</p>
-        <div class="hp-widget" id="step-lab">
-          <div class="hp-controls"><label for="step-order">Butterworth order<select id="step-order"><option value="1">First</option><option value="2" selected>Second</option><option value="4">Fourth</option><option value="8">Eighth</option></select></label>
-          <label for="step-passes">Application<select id="step-passes"><option value="1">One pass</option><option value="2" selected>Forward + backward</option></select></label></div>
+        <h2 id="events">Abrupt Changes</h2>
+        <p>Sharper frequency separation alters the time response. A sudden step can overshoot or ring; zero phase cancels phase lag, not waveform distortion.</p>
+        <figure class="hp-fig" id="step-lab">
           <svg id="step" class="hp-plot" role="img" aria-label="An abrupt unit step and its filtered response"></svg>
-          <div class="hp-key"><span class="raw-key">Input step</span><span class="filtered-key">Filtered</span></div>
-          <p class="hp-read" id="step-read" role="status"></p>
-          <p class="hp-caption">Numerically filtered unit step; cutoff 1 Hz, sampling rate 500 Hz. The view shows ±3 seconds around a step in the middle of a 30-second signal. It illustrates a discontinuity, not an EEG event.</p>
-        </div>
-        <p>With forward-and-backward filtering, the output can change <em>before</em> the input step. This is the influence of later samples, not evidence that an event began earlier. Filter each uninterrupted recording segment separately: filtering across missing data spreads a false connection across the break. Segment starts and ends still need care.</p>
+          <div class="hp-bar">
+            <div class="hp-group">
+              <span class="hp-group-label">Order</span>
+              <div class="hp-choices" role="group" aria-label="Step filter order">
+                <button type="button" data-step-order="1" aria-pressed="false">1st</button>
+                <button type="button" data-step-order="2" aria-pressed="true">2nd</button>
+                <button type="button" data-step-order="4" aria-pressed="false">4th</button>
+                <button type="button" data-step-order="8" aria-pressed="false">8th</button>
+              </div>
+            </div>
+            <div class="hp-group">
+              <div class="hp-choices" role="group" aria-label="Step filter passes">
+                <button type="button" data-step-passes="1" aria-pressed="false">One pass</button>
+                <button type="button" data-step-passes="2" aria-pressed="true">Forward + backward</button>
+              </div>
+            </div>
+          </div>
+        </figure>
+        <p>With forward-and-backward filtering, the output shifts <em>before</em> the step&mdash;later samples leaking backward, not an earlier onset. Filter each continuous segment separately so discontinuities do not spread across breaks.</p>
       </section>
+
       <section aria-labelledby="audit">
         <h2 id="audit">The Audit&rsquo;s Settings</h2>
-        <p>The audit uses a <strong>second-order Butterworth high-pass filter with a 1 Hz design cutoff, applied forward and backward within each continuous segment</strong>. It measures selected amplitudes, channel-pair relationships and spectra on that temporary copy.</p>
-        <p>The original stays intact. A separate 0.1 Hz copy helps detect slow, widespread disturbances that 1 Hz filtering can weaken. These are diagnostic choices; the final analysis can require different settings. <a href="eeg-decisions-and-rationale.html">See the decisions and rationale</a>.</p>
+        <p>The audit uses a <strong>second-order Butterworth high-pass filter at 1 Hz, applied forward and backward within each continuous segment</strong>, on a temporary copy. The original stays intact, and a separate 0.1 Hz copy flags slow widespread drift. <a href="eeg-decisions-and-rationale.html">Decisions and rationale</a>.</p>
       </section>
-      <p class="hp-source">Technical references: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html">Butterworth design</a> · <a href="https://www.mathworks.com/help/signal/ref/filtfilt.html">Forward-and-backward filtering</a> · <a href="https://mne.tools/stable/auto_tutorials/preprocessing/25_background_filtering.html">EEG filtering and distortion</a>.</p>
+
+      <p class="hp-source">References: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html">Butterworth design</a> · <a href="https://www.mathworks.com/help/signal/ref/filtfilt.html">Zero-phase filtering</a> · <a href="https://mne.tools/stable/auto_tutorials/preprocessing/25_background_filtering.html">EEG filtering</a>.</p>
       <nav class="foot-nav" aria-label="Page navigation"><a href="eeg-preprocessing.html">← Preprocessing</a><a href="eeg-initial-audit.html">Initial Audit →</a></nav>
     </main>
   </div>
