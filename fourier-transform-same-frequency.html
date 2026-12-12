@@ -90,6 +90,16 @@
     .stretch-baseline-widget svg { display: block; width: 100%; touch-action: pan-y; }
     .stretch-baseline-widget .stretch-window { cursor: ew-resize; }
     .flow > details { margin-top: clamp(2.5rem, 6vw, 3.5rem); }
+    .antiphase-sketch svg { display: block; width: min(22rem, 66%); margin: 0 auto; }
+    .flow > .section-break { margin-top: clamp(3.75rem, 10vw, 5.5rem); padding-top: clamp(2rem, 5vw, 2.75rem); border-top: 1px solid var(--hair); }
+    .section-break h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.65rem); font-weight: 400; color: var(--ink); }
+    .flow > .section-break + p { margin-top: clamp(1.75rem, 4.5vw, 2.5rem); }
+    .follows-larger-widget svg { display: block; width: 100%; }
+    .flow > .section-break.first { margin-top: clamp(1.5rem, 4vw, 2.25rem); padding-top: 0; border-top: 0; }
+    .section-break h2.phase-title { font-family: "Spectral", Georgia, serif; font-size: clamp(2rem, 5.2vw, 2.75rem); font-weight: 300; letter-spacing: .02em; color: #ce8fff; text-align: center; }
+    .phase-title .dphi { color: #ce8fff; }
+    .phase-title .dphi i { font-style: italic; padding-left: .04em; }
+    .phase-title .op { color: var(--dim); margin: 0 .2em; }
   </style>
   <script src="motion-shortcut.js"></script>
 </head>
@@ -98,41 +108,50 @@
     <header><h1>Adding Waves: Same Frequency</h1></header>
     <main>
       <div class="flow">
-    <p>A wave&rsquo;s <strong>phase</strong> is where it is in its cycle, which we can show as an angle around a circle. The <strong>phase difference</strong> between two waves is the angle between them (see <a class="inline" href="sinusoidal-waves-phase-difference.html">Phase Difference</a>).</p>
-    <p>Adding waves of the same frequency and phase will only change the amplitude: the two amplitudes add, because positive displacements always line up with positive ones and negative with negative.</p>
+    <div class="section-break first"><h2 id="phase-0" class="phase-title" aria-label="Phase difference equals 0 degrees"><span class="dphi">&Delta;<i>&phi;</i></span> <span class="op">=</span> 0&deg;</h2></div>
+    <p>Adding waves of the same frequency and phase produces a wave of greater amplitude.</p>
+    <p>They rise and fall at the same times.</p>
+    <p>Positives add to positives; negatives add to negatives.</p>
+    <p>We see only reinforcement: the positive and negative curves get bigger.</p>
     <div class="sinusoid-case-widget" data-full-cycle="true">
       <svg viewBox="0 0 640 240" role="img" aria-label="A full cycle of two in-phase sinusoids on a shared reference line: positive plus positive gives positive in the first half, and negative plus negative gives negative in the second half."></svg>
       <input class="workshop-slider" type="range" min="0" max="100" step="1" value="0" autocomplete="off" aria-label="Move the second sinusoid’s displacements onto the ends of the first"/>
       <div class="wave-point-bar"><button type="button" class="wave-point-toggle sinusoid-sum-toggle" aria-pressed="true">Show as points</button></div>
     </div>
-    <p>If the phases are completely misaligned (i.e. the phase difference is 180&deg;) then every positive displacement of one wave lines up with a negative displacement of the other. The sum is still a sinusoid of the same frequency: its amplitude is the difference between the two amplitudes, and it follows the larger wave. If the amplitudes are equal, the waves cancel completely.</p>
-    <div class="fixed-phase-circle" id="phase-180-circle" data-separation="180" data-amplitudes="2,2">
-      <svg viewBox="0 0 300 260" role="group" aria-label="Two radii rotating at the same rate on concentric circles with a constant phase difference of 180 degrees, resizing to match the amplitudes of the selected case below.">
-        <line x1="36" x2="264" y1="130" y2="130" stroke="var(--ink)" stroke-opacity=".22" stroke-width="1"/>
-        <circle class="fixed-ring" cx="150" cy="130" r="60"/>
-        <circle class="fixed-ring-b" cx="150" cy="130" r="60"/>
-        <path class="fixed-sector"/>
-        <line class="fixed-proj" data-fixed-proj="a" stroke-width="1.4" stroke-dasharray="3 3" stroke-opacity=".55"/>
-        <line class="fixed-proj" data-fixed-proj="b" stroke-width="1.4" stroke-dasharray="3 3" stroke-opacity=".55"/>
-        <line class="fixed-arm" data-fixed-arm="a" x1="150" y1="130" stroke-width="3.2"/>
-        <line class="fixed-arm" data-fixed-arm="b" x1="150" y1="130" stroke-width="2"/>
-        <path class="fixed-arc"/>
-        <text class="fixed-angle" text-anchor="middle" dominant-baseline="middle">180°</text>
-        <circle data-fixed-tip="a" r="4.8"/>
-        <circle data-fixed-tip="b" r="4"/>
-        <circle class="fixed-hit" cx="150" cy="130" r="105" role="button" tabindex="0" aria-label="Pause animation"/>
+    <div class="section-break"><h2 id="phase-180" class="phase-title" aria-label="Phase difference equals 180 degrees"><span class="dphi">&Delta;<i>&phi;</i></span> <span class="op">=</span> 180&deg;</h2></div>
+    <p>If the phase difference is 180&deg;, every positive displacement of one wave lines up with a negative displacement of the other. The waves are said to be in <strong>antiphase</strong>, or in opposite phase.</p>
+    <figure class="antiphase-sketch">
+      <svg viewBox="0 0 340 100" role="img" aria-label="Two waves of the same frequency and amplitude in opposite phase: where one is positive, the other is negative.">
+        <line x1="10" x2="330" y1="50" y2="50" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1"/>
+        <path d="M10.0 50.0 L12.7 48.2 L15.3 46.5 L18.0 44.7 L20.7 43.0 L23.3 41.3 L26.0 39.6 L28.7 37.9 L31.3 36.3 L34.0 34.7 L36.7 33.1 L39.3 31.6 L42.0 30.1 L44.7 28.7 L47.3 27.4 L50.0 26.1 L52.7 24.9 L55.3 23.7 L58.0 22.7 L60.7 21.7 L63.3 20.7 L66.0 19.9 L68.7 19.1 L71.3 18.4 L74.0 17.9 L76.7 17.4 L79.3 16.9 L82.0 16.6 L84.7 16.4 L87.3 16.2 L90.0 16.2 L92.7 16.2 L95.3 16.4 L98.0 16.6 L100.7 16.9 L103.3 17.4 L106.0 17.9 L108.7 18.4 L111.3 19.1 L114.0 19.9 L116.7 20.7 L119.3 21.7 L122.0 22.7 L124.7 23.7 L127.3 24.9 L130.0 26.1 L132.7 27.4 L135.3 28.7 L138.0 30.1 L140.7 31.6 L143.3 33.1 L146.0 34.7 L148.7 36.3 L151.3 37.9 L154.0 39.6 L156.7 41.3 L159.3 43.0 L162.0 44.7 L164.7 46.5 L167.3 48.2 L170.0 50.0" fill="none" stroke="#7fcf9a" stroke-width="2" stroke-linecap="round"/><path d="M170.0 50.0 L172.7 51.8 L175.3 53.5 L178.0 55.3 L180.7 57.0 L183.3 58.7 L186.0 60.4 L188.7 62.1 L191.3 63.7 L194.0 65.3 L196.7 66.9 L199.3 68.4 L202.0 69.9 L204.7 71.3 L207.3 72.6 L210.0 73.9 L212.7 75.1 L215.3 76.3 L218.0 77.3 L220.7 78.3 L223.3 79.3 L226.0 80.1 L228.7 80.9 L231.3 81.6 L234.0 82.1 L236.7 82.6 L239.3 83.1 L242.0 83.4 L244.7 83.6 L247.3 83.8 L250.0 83.8 L252.7 83.8 L255.3 83.6 L258.0 83.4 L260.7 83.1 L263.3 82.6 L266.0 82.1 L268.7 81.6 L271.3 80.9 L274.0 80.1 L276.7 79.3 L279.3 78.3 L282.0 77.3 L284.7 76.3 L287.3 75.1 L290.0 73.9 L292.7 72.6 L295.3 71.3 L298.0 69.9 L300.7 68.4 L303.3 66.9 L306.0 65.3 L308.7 63.7 L311.3 62.1 L314.0 60.4 L316.7 58.7 L319.3 57.0 L322.0 55.3 L324.7 53.5 L327.3 51.8 L330.0 50.0" fill="none" stroke="#ff5a5f" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10.0 50.0 L12.7 51.8 L15.3 53.5 L18.0 55.3 L20.7 57.0 L23.3 58.7 L26.0 60.4 L28.7 62.1 L31.3 63.7 L34.0 65.3 L36.7 66.9 L39.3 68.4 L42.0 69.9 L44.7 71.3 L47.3 72.6 L50.0 73.9 L52.7 75.1 L55.3 76.3 L58.0 77.3 L60.7 78.3 L63.3 79.3 L66.0 80.1 L68.7 80.9 L71.3 81.6 L74.0 82.1 L76.7 82.6 L79.3 83.1 L82.0 83.4 L84.7 83.6 L87.3 83.8 L90.0 83.8 L92.7 83.8 L95.3 83.6 L98.0 83.4 L100.7 83.1 L103.3 82.6 L106.0 82.1 L108.7 81.6 L111.3 80.9 L114.0 80.1 L116.7 79.3 L119.3 78.3 L122.0 77.3 L124.7 76.3 L127.3 75.1 L130.0 73.9 L132.7 72.6 L135.3 71.3 L138.0 69.9 L140.7 68.4 L143.3 66.9 L146.0 65.3 L148.7 63.7 L151.3 62.1 L154.0 60.4 L156.7 58.7 L159.3 57.0 L162.0 55.3 L164.7 53.5 L167.3 51.8 L170.0 50.0" fill="none" stroke="#ff5a5f" stroke-width="2" stroke-linecap="round"/><path d="M170.0 50.0 L172.7 48.2 L175.3 46.5 L178.0 44.7 L180.7 43.0 L183.3 41.3 L186.0 39.6 L188.7 37.9 L191.3 36.3 L194.0 34.7 L196.7 33.1 L199.3 31.6 L202.0 30.1 L204.7 28.7 L207.3 27.4 L210.0 26.1 L212.7 24.9 L215.3 23.7 L218.0 22.7 L220.7 21.7 L223.3 20.7 L226.0 19.9 L228.7 19.1 L231.3 18.4 L234.0 17.9 L236.7 17.4 L239.3 16.9 L242.0 16.6 L244.7 16.4 L247.3 16.2 L250.0 16.2 L252.7 16.2 L255.3 16.4 L258.0 16.6 L260.7 16.9 L263.3 17.4 L266.0 17.9 L268.7 18.4 L271.3 19.1 L274.0 19.9 L276.7 20.7 L279.3 21.7 L282.0 22.7 L284.7 23.7 L287.3 24.9 L290.0 26.1 L292.7 27.4 L295.3 28.7 L298.0 30.1 L300.7 31.6 L303.3 33.1 L306.0 34.7 L308.7 36.3 L311.3 37.9 L314.0 39.6 L316.7 41.3 L319.3 43.0 L322.0 44.7 L324.7 46.5 L327.3 48.2 L330.0 50.0" fill="none" stroke="#7fcf9a" stroke-width="2" stroke-linecap="round"/>
       </svg>
-    </div>
-    <div class="sinusoid-case-widget" data-circle="phase-180-circle">
-      <div class="signed-case-choices" role="group" aria-label="Choose an opposite-phase half-cycle sinusoid addition case">
-        <button type="button" data-case="2,-2" aria-pressed="true" aria-label="Equal and opposite displacements cancel to zero">(<span class="case-positive">+</span>) + (<span class="case-negative">−</span>) = 0</button>
-        <button type="button" data-case="3,-2" aria-pressed="false" aria-label="Positive plus negative gives a positive sum">(<span class="case-positive">+</span>) + (<span class="case-negative">−</span>) = (<span class="case-positive">+</span>)</button>
-        <button type="button" data-case="2,-3" aria-pressed="false" aria-label="Positive plus negative gives a negative sum">(<span class="case-positive">+</span>) + (<span class="case-negative">−</span>) = (<span class="case-negative">−</span>)</button>
-      </div>
-      <svg viewBox="0 0 640 220" role="img" aria-label="Two opposite-phase half-cycle sinusoids on a shared reference line; slide to add their displacements and toggle between waves and displacement points."></svg>
+    </figure>
+    <p>If the amplitudes are equal, they will cancel each other completely and the summed wave will be a flat line.</p>
+    <div class="sinusoid-case-widget" data-full-cycle="true" data-pair="2,-2">
+      <svg viewBox="0 0 640 240" role="img" aria-label="A full cycle of two equal-amplitude sinusoids in antiphase on a shared reference line; when added, every displacement cancels and the sum is a flat line."></svg>
       <input class="workshop-slider" type="range" min="0" max="100" step="1" value="0" autocomplete="off" aria-label="Move the second sinusoid’s displacements onto the ends of the first"/>
       <div class="wave-point-bar"><button type="button" class="wave-point-toggle sinusoid-sum-toggle" aria-pressed="true">Show as points</button></div>
     </div>
+    <p>If the amplitudes differ, the summed wave can be thought about from the perspective of the greater or the smaller wave.</p>
+    <p>From the greater wave&rsquo;s perspective, its positive curve shrinks but remains positive, while its negative curve shrinks but remains negative.</p>
+    <p>From the smaller wave&rsquo;s perspective, its positive curve is pushed below the reference line and becomes a negative curve, while its negative curve is brought up to make a positive curve.</p>
+    <div class="sinusoid-case-widget" data-full-cycle="true">
+      <svg viewBox="0 0 640 240" role="img" aria-label="A full cycle of two sinusoids in antiphase with amplitudes 3.5 and 1.5. Choose which wave to move onto the other: moving the greater wave shows it shrinking without changing its signs; moving the smaller wave shows its signs flipping."></svg>
+      <input class="workshop-slider" type="range" min="0" max="100" step="1" value="0" autocomplete="off" aria-label="Move the second sinusoid’s displacements onto the ends of the first"/>
+      <div class="wave-point-bar"><div class="wave-point-choices" role="group" aria-label="Which wave to start from">
+        <button type="button" data-case="-1.5,3.5" aria-pressed="true">Greater wave&rsquo;s view</button>
+        <button type="button" data-case="3.5,-1.5" aria-pressed="false">Smaller wave&rsquo;s view</button>
+      </div></div>
+      <div class="wave-point-bar"><button type="button" class="wave-point-toggle sinusoid-sum-toggle" aria-pressed="true">Show as points</button></div>
+    </div>
+    <p>From the greater wave&rsquo;s view, it keeps all its signs. From the smaller wave&rsquo;s view, all its signs flip. So the sum has the greater wave&rsquo;s signs.</p>
+    <p>The summed wave is still a sinusoid of the same frequency, and it follows the sign of the larger wave (the one with the greater amplitude). Its amplitude is the difference between the two amplitudes. If we imagine increasing the amplitude of the smaller wave, we would see the summed wave&rsquo;s peaks and troughs shrink as the two waves get closer in size. When they are of the same size, the summed wave is a flat line. Then if the previously smaller wave continues increasing in amplitude, the summed wave flips and begins following its peaks and troughs.</p>
+    <figure class="follows-larger-widget" id="follows-larger-lab">
+      <svg id="follows-larger-svg" viewBox="0 0 640 220" role="img" aria-label="Two waves in antiphase and their orange sum. A slider changes the second wave's amplitude; whichever wave is larger is drawn bright, and the sum always shares its signs."></svg>
+      <input id="follows-larger-slider" class="workshop-slider" type="range" min="0" max="50" step="1" value="12" autocomplete="off" aria-label="Amplitude of the second wave"/>
+    </figure>
+    <div class="section-break"><h2 id="phase-between" class="phase-title" aria-label="Phase difference between 0 and 180 degrees">0&deg; <span class="op">&lt;</span> <span class="dphi">&Delta;<i>&phi;</i></span> <span class="op">&lt;</span> 180&deg;</h2></div>
     <p>Between 0&deg; and 180&deg;, the two waves partly reinforce and partly cancel. Yet for any phase difference, adding two waves of the same frequency still produces a sinusoid of that exact same frequency, with only its amplitude and phase changed.</p>
     <figure class="phase-sweep-widget" id="phase-sweep-lab">
       <svg id="phase-sweep-svg" viewBox="0 0 640 220" role="img" aria-label="A phase circle on the left and two equal-amplitude waves of the same frequency on the right with their orange sum; dragging the slider shifts the phase difference from 0 to 360 degrees."></svg>
@@ -199,8 +218,10 @@
       const NS = 'http://www.w3.org/2000/svg';
       const svg = box.querySelector('svg'), slider = box.querySelector('input');
       const fullCycle = box.dataset.fullCycle === 'true';
+      const swapShades = box.dataset.swapShades === 'true';   // starting wave bright, moving wave dark
+      const light1 = swapShades, light2 = !swapShades;
       const buttons = [...box.querySelectorAll('[data-case]')];
-      const cases = fullCycle ? [[2, 3]] : buttons.map(button => button.dataset.case.split(',').map(Number));
+      const cases = fullCycle && !buttons.length ? [(box.dataset.pair || '2,3').split(',').map(Number)] : buttons.map(button => button.dataset.case.split(',').map(Number));
       const toggle = box.querySelector('.sinusoid-sum-toggle');
       const SUM_COLOR = '#e8a33d', L = 24, R = 616;
       const H = fullCycle ? 240 : 220, cy = fullCycle ? 135 : 110, sc = fullCycle ? 17 : 18;
@@ -214,12 +235,28 @@
         parent.appendChild(node);
         return node;
       }
-      function addSignLabel(x, y, sign, col) {
+      // label such as (+) + (−) = (+) for one half-cycle, from the signed values of each wave there
+      function addSignLabel(x, y, values) {
         const text = el('text', { x, y, 'text-anchor': 'middle', fill: 'var(--dim)', 'font-size': 18, 'font-family': '"Spectral", Georgia, serif' });
-        const parts = ['(', sign, ') + (', sign, ') = (', sign, ')'];
-        parts.forEach(part => {
-          const tspan = el('tspan', part === sign ? { fill: col, 'font-size': 22 } : {}, text);
-          tspan.textContent = part;
+        const mark = v => v > 0 ? ['+', '#7fcf9a'] : v < 0 ? ['−', '#ff5a5f'] : ['0', 'var(--ink)'];
+        const [va, vb, vs] = values.map(mark);
+        const parts = [['('], va, [') + ('], vb, [') = ('], vs, [')']];
+        if (values[2] === 0) parts.splice(4, 3, [') = '], vs);
+        parts.forEach(([txt, col]) => {
+          const tspan = el('tspan', col ? { fill: col, 'font-size': 22 } : {}, text);
+          tspan.textContent = txt;
+        });
+      }
+      // full-cycle curves drawn in two halves, each coloured by the sign of that wave's own displacement there
+      function halfCurveD(amp, t0, t1) {
+        return Array.from({ length: 101 }, (_, i) => {
+          const t = t0 + (t1 - t0) * i / 100;
+          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - sc * amp * waveShape(t)).toFixed(1)}`;
+        }).join(' ');
+      }
+      function drawHalves(shapeAmp, ownAmp, light, attrs) {
+        [[0, 0.5, 1], [0.5, 1, -1]].forEach(([t0, t1, sh]) => {
+          el('path', Object.assign({ d: halfCurveD(shapeAmp, t0, t1), fill: 'none', stroke: color(ownAmp * sh, light), 'stroke-linecap': 'round' }, attrs));
         });
       }
       function addFullCycleGradients() {
@@ -243,12 +280,16 @@
         const [a, b] = cases[selected], p = Number(slider.value) / 100;
         svg.replaceChildren();
         if (fullCycle) {
-          addSignLabel(sx(0.25), 24, '+', '#7fcf9a');
-          addSignLabel(sx(0.75), 24, '−', '#ff5a5f');
-          if (asWave) addFullCycleGradients();
+          addSignLabel(sx(0.25), 24, [a, b, a + b]);
+          addSignLabel(sx(0.75), 24, [-a, -b, -(a + b)]);
         }
         el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
-        if (asWave) {
+        if (asWave && fullCycle) {
+          drawHalves(a, a, light1, { 'stroke-width': 2.2, 'stroke-opacity': (swapShades ? 1 - 0.5 * p : 0.65 - 0.25 * p).toFixed(3) });
+          if (p > 0.02) drawHalves(b, b, light2, { 'stroke-width': 1.4, 'stroke-opacity': (0.28 * (1 - 0.5 * p)).toFixed(3), 'stroke-dasharray': '3 4' });
+          if (p < 0.99) drawHalves(p * a + b, b, light2, { 'stroke-width': 2.2, 'stroke-opacity': (1 - p).toFixed(3) });
+          if (p > 0.01) el('path', { d: curveD(p * a + b), fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.5, 'stroke-opacity': p.toFixed(3), 'stroke-linecap': 'round' });
+        } else if (asWave) {
           const stroke1 = fullCycle ? `url(#scw-w1-${widgetIdx})` : color(a, false);
           const stroke2 = fullCycle ? `url(#scw-w2-${widgetIdx})` : color(b, true);
           el('path', { d: curveD(a), fill: 'none', stroke: stroke1, 'stroke-width': 2.2, 'stroke-opacity': (0.65 - 0.25 * p).toFixed(3), 'stroke-linecap': 'round' });
@@ -272,7 +313,7 @@
             const t = i / steps, x = sx(t), sine = waveShape(t);
             if (Math.abs(sine) < 1e-6) continue;
             const first = a * sine, second = b * sine;
-            const fc = color(first, false), scCol = color(second, true);
+            const fc = color(first, light1), scCol = color(second, light2);
             const y1 = cy - sc * first;
             const yTail = cy - sc * (p * first);
             const yTip = cy - sc * (p * first + second);
@@ -974,6 +1015,51 @@
         });
         drawSD();
       }
+    })();
+  </script>
+  <script>
+    (() => {
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.getElementById('follows-larger-svg');
+      const slider = document.getElementById('follows-larger-slider');
+      if (!svg || !slider) return;
+      const L = 24, R = 616, cy = 110, sc = 18, A1 = 3;
+      const sx = t => L + t * (R - L);
+      const shape = t => Math.sin(4 * Math.PI * t);       // two cycles
+      const col = (v, bright) => v > 0 ? (bright ? '#7fcf9a' : '#3b9660') : (bright ? '#ff5a5f' : '#b83d42');
+      function el(tag, attrs) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        svg.appendChild(n); return n;
+      }
+      function seg(amp, t0, t1) {
+        return Array.from({ length: 61 }, (_, i) => {
+          const t = t0 + (t1 - t0) * i / 60;
+          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - sc * amp * shape(t)).toFixed(1)}`;
+        }).join(' ');
+      }
+      // draw a wave as quarter-cycle halves coloured by its own sign
+      function wave(amp, bright, attrs) {
+        if (Math.abs(amp) < 1e-9) return;
+        for (let h = 0; h < 4; h++) {
+          const t0 = h / 4, t1 = (h + 1) / 4, sign = amp * (h % 2 ? -1 : 1);
+          el('path', Object.assign({ d: seg(amp, t0, t1), fill: 'none', stroke: col(sign, bright), 'stroke-linecap': 'round' }, attrs));
+        }
+      }
+      function draw() {
+        const A2 = Number(slider.value) / 10;            // second wave is -A2 * shape
+        svg.replaceChildren();
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
+        const firstLarger = A1 > A2 + 1e-9, secondLarger = A2 > A1 + 1e-9;
+        wave(A1, firstLarger, { 'stroke-width': firstLarger ? 2.4 : 1.6, 'stroke-opacity': firstLarger ? 1 : .55 });
+        wave(-A2, secondLarger, { 'stroke-width': secondLarger ? 2.4 : 1.6, 'stroke-opacity': secondLarger ? 1 : .55 });
+        el('path', { d: seg(A1 - A2, 0, 1), fill: 'none', stroke: '#e8a33d', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        slider.style.setProperty('--position', `${(Number(slider.value) / 50) * 100}%`);
+        slider.setAttribute('aria-valuetext', `Second wave amplitude ${A2.toFixed(1)}, first wave amplitude ${A1}. ` +
+          (firstLarger ? 'The sum follows the first wave.' : secondLarger ? 'The sum follows the second wave.' : 'Equal amplitudes: the sum is flat.'));
+      }
+      slider.addEventListener('input', draw);
+      draw();
     })();
   </script>
   <script src="g-nav.js"></script>
