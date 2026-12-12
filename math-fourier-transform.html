@@ -141,6 +141,15 @@
       .sections { clip-path: polygon(100% 18%, 100% 100%, -45% 100%); }
       .nav-item { font-size: 1.3rem; }
     }
+    /* two columns of pages side by side; stacked on phones */
+    .nav-columns:not([hidden]) { display: flex; align-items: flex-start; gap: clamp(1.5rem, 4vw, 3.5rem); }
+    .nav-columns > li + li { margin-top: 0; }
+    .nav-column { flex: 0 1 19.5rem; }
+    @media (min-width: 761px) { nav { max-width: 36rem; } }
+    @media (max-width: 760px) {
+      .nav-columns:not([hidden]) { flex-direction: column; align-items: flex-end; gap: 1.2rem; }
+      .nav-column { flex: none; }
+    }
   </style>
 </head>
 <body>
@@ -154,8 +163,8 @@
 
   <main class="half sections" aria-label="Sections">
     <nav aria-label="Fourier Transform pages">
-      <ul class="nav-level" data-level="home">
-        <li><a class="nav-item" href="fourier-transform-adding-displacements.html">Adding Displacements</a></li>
+      <ul class="nav-level nav-columns" data-level="home">
+        <li class="nav-column"><ul>
         <li><a class="nav-item" href="fourier-transform-oscillations.html">Oscillations</a></li>
         <li><a class="nav-item" href="fourier-transform-turning-points.html">Turning Points</a></li>
         <li><a class="nav-item" href="fourier-transform-workshop.html">Wave Addition and Reversals</a></li>
@@ -165,6 +174,13 @@
         <li><a class="nav-item" href="fourier-transform-time-scales.html">Superposition and Time Scales</a></li>
         <li><a class="nav-item" href="fourier-transform-zero-average.html">Why Non-Matching Frequencies Average to Zero</a></li>
         <li><a class="nav-item" href="fourier-transform-successive-rates-of-change.html">Successive Rates of Change</a></li>
+        </ul></li>
+        <!-- temporary second column -->
+        <li class="nav-column"><ul>
+          <li><a class="nav-item" href="fourier-transform-displacement.html">Displacement</a></li>
+          <li><a class="nav-item" href="fourier-transform-same-frequency.html">Adding Waves: Same Frequency</a></li>
+          <li><a class="nav-item" href="fourier-transform-different-frequencies.html">Adding Waves: Different Frequencies</a></li>
+        </ul></li>
       </ul>
     </nav>
   </main>
