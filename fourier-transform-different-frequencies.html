@@ -4,32 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Adding Waves: Different Frequencies | Fourier Transform | Sam Kirwan</title>
-  <meta name="description" content="How waves of different frequencies add, and what a baseline is." />
+  <meta name="description" content="Explore how the sum of two waves changes as their frequencies move further apart." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Spectral:ital,wght@0,300;0,400;0,500;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="eeg.css" />
   <style>
-    h1, summary { text-wrap: balance; }
+    h1 { text-wrap: balance; }
     main { padding-bottom: 4rem; }
-    details { border-top: 1px solid var(--hair); }
-    main > details:last-child { border-bottom: 1px solid var(--hair); }
-    details[open] { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
-    details details { margin-top: 2.5rem; }
-    details details[open] { padding-bottom: 0; }
-    summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.4rem .4rem 1.4rem 0; cursor: pointer; list-style: none; }
-    summary::-webkit-details-marker { display: none; }
-    summary h2, summary h3 { margin: 0; }
-    summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border-right: 1px solid var(--dim); border-bottom: 1px solid var(--dim); transform: rotate(-45deg); }
-    details[open] > summary::after { transform: rotate(45deg); }
-    summary:hover::after { border-color: var(--ink); }
-    summary:focus-visible { outline: 1px solid var(--dim); outline-offset: 4px; }
-    details[open] > summary { margin-bottom: .75rem; }
-
-    .flow > figure, .flow > div,
-    details > figure, details > div { margin: clamp(2rem, 5vw, 2.75rem) 0 0; }
-    .flow > figure + p, .flow > div + p,
-    details > figure + p, details > div + p { margin-top: clamp(2.75rem, 7vw, 4rem); }
+    .flow > figure { margin: clamp(2rem, 5vw, 2.75rem) 0 0; }
+    .flow > figure + p { margin-top: clamp(2.75rem, 7vw, 4rem); }
 
     .workshop-slider { appearance: none; -webkit-appearance: none; display: block; width: min(18rem, 85%); height: 32px; padding: 0; margin: 1.25rem auto 0; background: transparent; cursor: pointer; --accent: #e8a33d; }
     .workshop-slider.fast-amplitude { --accent: #7aa7ff; }
@@ -82,12 +66,9 @@
     .fixed-phase-circle .fixed-hit { fill: transparent; cursor: pointer; }
     .fixed-phase-circle .fixed-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
     .phase-sweep-widget svg { display: block; width: 100%; }
-    .offset-sketch svg, .moving-baseline-widget svg, .slow-drift-widget svg { display: block; width: 100%; }
-    .baseline-sketch svg { display: block; width: 100%; }
-    .stretch-baseline-widget svg { display: block; width: 100%; touch-action: pan-y; }
-    .stretch-baseline-widget .stretch-window { cursor: ew-resize; }
-    .diff-freq-intro-widget svg, .freq-gap-widget svg { display: block; width: 100%; }
-    .flow > details { margin-top: clamp(2.5rem, 6vw, 3.5rem); }
+    .diff-freq-intro-widget svg, .weave-sketch svg, .freq-gap-widget svg, .role-flip-widget svg { display: block; width: 100%; }
+    .next-lesson { border-top: 1px solid var(--hair); padding-top: 1.5rem; }
+    .next-lesson a { color: var(--ink); text-underline-offset: .25em; }
   </style>
   <script src="motion-shortcut.js"></script>
 </head>
@@ -103,46 +84,21 @@
     </figure>
     <p>It looks like the centre line has been warped into the shape of the slow wave, with the faster wave oscillating around it.</p>
     <p>At every instant, adding the faster wave means starting at the slower wave&rsquo;s height and stepping upward where the faster wave is positive, downward where it is negative, and landing right on the slower wave whenever the faster wave crosses zero. So each fast cycle weaves once above the slow curve and once below it.</p>
+    <figure class="weave-sketch" id="weave-sketch-fig">
+      <svg id="weave-sketch-svg" viewBox="0 0 640 228" role="img" aria-label="Illustration of two cycles of a 4 Hz wave added to the positive arch of a 1 Hz slow wave: green arrows step upward from the dashed slow curve where the fast wave is positive, red arrows step downward where it is negative, and dots mark where the fast wave crosses zero and the sum lands right on the slow curve."></svg>
+    </figure>
     <p>The reason our eyes see the slower wave as the warped centre line&mdash;and not the reverse&mdash;is timescale. During the short time it takes the faster wave to complete one cycle, the slower wave barely changes, acting almost like a temporary flat offset. The wider the gap in frequency, the less the slower wave moves within each fast cycle, and the clearer that riding effect becomes.</p>
     <figure class="freq-gap-widget" id="freq-gap-lab">
       <svg id="freq-gap-svg" viewBox="0 0 640 240" role="img" aria-label="A 1 Hz slow wave shown dashed with a faster wave of equal amplitude added to it; dragging the slider increases the faster wave's frequency from 2 Hz to 12 Hz, shrinking one fast cycle and making the ripples riding on the slow wave clearer."></svg>
       <input id="freq-gap-slider" class="workshop-slider" type="range" min="20" max="120" step="1" value="20" autocomplete="off" aria-label="Frequency of the faster wave, from 2 Hz to 12 Hz"/>
       <div class="wave-point-bar"><button type="button" id="freq-gap-toggle" class="wave-point-toggle" aria-pressed="true">Show as points</button></div>
     </figure>
-      <details open>
-        <summary><h2 id="what-is-a-baseline">What is a baseline?</h2></summary>
-      <p>The centre line is technically an arbitrary choice. It serves as a reference to measure displacement from. For a sinusoid, setting the centre line to the mean of the wave&rsquo;s displacement makes the centre line divide each cycle into equal parts above and below the centre line.</p>
-      <figure class="baseline-sketch" id="sinusoid-centre-fig">
-        <svg id="sinusoid-centre-svg" viewBox="0 0 640 170" role="img" aria-label="A sinusoid on a centre line at 0; each cycle encloses the same area above the line (green) as below it (red)."></svg>
-      </figure>
-      <p>However, once we start adding waves of different frequencies together, the centre line no longer divides short stretches of the waveform in this way. The mean of the waveform over a short stretch of time now changes as we slide that stretch along the signal. We call this changing local mean the <strong>baseline</strong>, and what it follows depends on how long a stretch we average over.</p>
-      <figure class="stretch-baseline-widget" id="stretch-baseline-lab">
-        <svg id="stretch-baseline-svg" viewBox="0 0 640 210" role="img" aria-label="An irregular signal with an orange baseline computed as the mean over a stretch of chosen length; a shaded stretch can be dragged along the signal."></svg>
-        <div class="wave-point-bar"><div class="wave-point-choices" id="stretch-choices" role="group" aria-label="Length of stretch to average over">
-          <button type="button" data-w="1" aria-pressed="true">Whole signal</button>
-          <button type="button" data-w="0.5" aria-pressed="false">Half</button>
-          <button type="button" data-w="0.1667" aria-pressed="false">Sixth</button>
-          <button type="button" data-w="0.05" aria-pressed="false">Twentieth</button>
-          <button type="button" data-w="0.0125" aria-pressed="false">Eightieth</button>
-        </div></div>
-      </figure>
-      <p>As the stretch shrinks, the baseline follows more and more of the signal until it simply copies it. So which length is right? That depends on which oscillation we treat as riding on top of the baseline. Averaged over exactly one of its cycles, a sinusoid cancels to zero, because each cycle is equal above and below its mean. So if we average over one cycle of the oscillation we want to remove, that oscillation cancels and faster ones largely cancel too, while much slower ones barely change within the stretch and pass through as the baseline. In the widget, a sixth of the signal is one cycle of the slowest ripple, so the ripples average away and the slow drift is left.</p>
-      <p>This works cleanly when there is a gap in timescales, as with waves (seconds) riding on the tide (hours): any stretch between the two gives the same baseline. When frequencies run continuously, as they do in EEG, there is no natural gap, and the stretch length is set by the question being asked. Choosing a stretch of length <em>w</em> is, in effect, choosing a frequency cut-off of roughly 1/<em>w</em>: faster rhythms are averaged away, and slower ones are kept as the baseline.</p>
-      <p>Earlier, the <strong>centre line</strong> meant the fixed horizontal axis at 0 from which every displacement is measured. A <strong>baseline</strong> is the level a faster oscillation is riding on top of. Imagine adding a flat line (a constant displacement, such as +3) to a wave: every point shifts up by the same amount, so the wave now oscillates around +3 instead of around 0. That flat line at +3 is halfway between its peaks and troughs, and it is also the wave&rsquo;s average height.</p>
-      <figure class="offset-sketch" id="constant-offset-fig">
-        <svg id="constant-offset-svg" viewBox="0 0 640 184" role="img" aria-label="A sine wave centred at 0 shifted upward by adding a flat line at +3, so the wave now oscillates around +3."></svg>
-      </figure>
-      <p>Over the brief moment it takes a fast wave to complete a single cycle, a much slower wave barely changes and acts like a temporary constant offset. If you average the signal&rsquo;s heights inside that short window (a <strong>local average</strong>), the fast wave&rsquo;s positive and negative swings cancel out to zero, leaving the slow wave&rsquo;s height behind. Sliding that window across the signal traces out the slow wave as a <strong>moving baseline</strong>, while the fixed centre line at 0 never moves.</p>
-      <figure class="moving-baseline-widget" id="moving-baseline-lab">
-        <svg id="moving-baseline-svg" viewBox="0 0 640 210" role="img" aria-label="Fast ripples riding on a slow rising and falling wave, with a movable one-fast-cycle window showing that the slow baseline barely changes across a single fast cycle."></svg>
-        <input id="moving-baseline-slider" class="workshop-slider" type="range" min="0" max="100" step="1" value="0" autocomplete="off" aria-label="Move the one-fast-cycle window along the slow wave"/>
-      </figure>
-      <p>The reverse does not happen: over one slow cycle, a fast wave flips positive and negative many times and averages back to zero, adding local wiggles without pulling the signal away from zero for long. In a complex signal that mixes many frequencies at once, what counts as the baseline depends on the width of the local window you choose. A wide window averages out faster rhythms and leaves only the slow rising and falling drift driven by low frequencies.</p>
-      <figure class="slow-drift-widget" id="slow-drift-lab">
-        <svg id="slow-drift-svg" viewBox="0 0 640 200" role="img" aria-label="Irregular faster fluctuations riding on a slowly drifting baseline, with a toggle to reveal the slow drift curve."></svg>
-        <div class="wave-point-bar"><button type="button" id="slow-drift-toggle" class="wave-point-toggle" aria-pressed="false">Show slow drift</button></div>
-      </figure>
-      </details>
+    <p>Neither wave is permanently the &ldquo;slow&rdquo; or &ldquo;fast&rdquo; one&mdash;those roles depend only on which frequency is lower. Below, Wave A stays fixed at 3 Hz while you vary Wave B from 9 Hz down to 0.5 Hz. Drag the slider past 3 Hz to watch them meet and trade places.</p>
+    <figure class="role-flip-widget" id="role-flip-lab">
+      <svg id="role-flip-svg" viewBox="0 0 640 240" role="img" aria-label="Wave A fixed at 3 Hz and Wave B adjustable from 0.5 Hz to 9 Hz at equal amplitude. Above 3 Hz, Wave B rides on the dashed 3 Hz wave; at 3 Hz they reinforce into a pure 3 Hz wave; below 3 Hz the roles flip and Wave A rides on Wave B."></svg>
+      <input id="role-flip-slider" class="workshop-slider" type="range" min="5" max="90" step="1" value="60" autocomplete="off" aria-label="Frequency of Wave B, from 0.5 Hz to 9 Hz"/>
+    </figure>
+    <p class="next-lesson"><a id="what-is-a-baseline" href="fourier-transform-baseline.html">Baselines and Drift <span aria-hidden="true">→</span></a></p>
             </div>
     </main>
   </div>
@@ -591,7 +547,7 @@
     (() => {
       function resetSliders() {
         document.querySelectorAll('input.workshop-slider').forEach(slider => {
-          slider.value = slider.min || '0';
+          slider.value = slider.defaultValue || slider.min || '0';
           slider.dispatchEvent(new Event('input'));
         });
       }
@@ -773,163 +729,6 @@
   </script>
   <script>
     (() => {
-      const NS = 'http://www.w3.org/2000/svg';
-      function el(parent, tag, attrs, text) {
-        const node = document.createElementNS(NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        if (text !== undefined) node.textContent = text;
-        parent.appendChild(node);
-        return node;
-      }
-      function pathD(L, R, cy, sc, fn, n = 240, t0 = 0, t1 = 1) {
-        return Array.from({ length: n + 1 }, (_, i) => {
-          const t = t0 + (t1 - t0) * (i / n);
-          const x = L + t * (R - L);
-          return `${i ? 'L' : 'M'}${x.toFixed(1)} ${(cy - sc * fn(t)).toFixed(1)}`;
-        }).join(' ');
-      }
-
-      // 0. Centre line vs baseline sketches
-      function signedFill(svg, id, L, R, y0, sc, fn, n, top, bottom) {
-        const curve = pathD(L, R, y0, sc, fn, n);
-        const area = `${curve} L${R} ${y0} L${L} ${y0} Z`;
-        const defs = el(svg, 'defs', {});
-        const up = el(defs, 'clipPath', { id: `${id}-up` });
-        el(up, 'rect', { x: 0, y: 0, width: 640, height: y0 });
-        const down = el(defs, 'clipPath', { id: `${id}-down` });
-        el(down, 'rect', { x: 0, y: y0, width: 640, height: 400 });
-        el(svg, 'path', { d: area, fill: '#7fcf9a', 'fill-opacity': '.16', 'clip-path': `url(#${id}-up)` });
-        el(svg, 'path', { d: area, fill: '#ff5a5f', 'fill-opacity': '.16', 'clip-path': `url(#${id}-down)` });
-        el(svg, 'line', { x1: L, y1: y0, x2: R, y2: y0, stroke: 'var(--ink)', 'stroke-opacity': '.28', 'stroke-width': 1 });
-        el(svg, 'text', { x: L - 12, y: y0 + 5, 'text-anchor': 'end', fill: 'var(--dim)', 'font-size': 17, 'font-family': '"Spectral", Georgia, serif' }, '0');
-        return curve;
-      }
-      const scSvg = document.getElementById('sinusoid-centre-svg');
-      if (scSvg) {
-        const L = 46, R = 616, y0 = 85, sc = 58, wave = t => Math.sin(6 * Math.PI * t);
-        const d = signedFill(scSvg, 'sc', L, R, y0, sc, wave, 360);
-        el(scSvg, 'path', { d, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-linecap': 'round' });
-      }
-      // 0b. Baseline as the mean over a chosen stretch
-      const sbSvg = document.getElementById('stretch-baseline-svg');
-      const sbChoices = document.getElementById('stretch-choices');
-      if (sbSvg && sbChoices) {
-        const L = 46, R = 616, y0 = 152, sc = 46;
-        // [amplitude, cycles across the view, phase]; constant term handled separately
-        const comps = [[0.8, 0.8, -1.2], [0.3, 1.7, 0.4], [0.35, 6, 0.3], [0.25, 10.5, 1.4], [0.15, 17, 2.2]];
-        const C0 = 0.9;
-        const signal = t => C0 + comps.reduce((a, [A, f, ph]) => a + A * Math.sin(2 * Math.PI * f * t + ph), 0);
-        // exact mean of the signal over [a, b]
-        const meanOver = (a, b) => C0 + comps.reduce((acc, [A, f, ph]) => {
-          const k = 2 * Math.PI * f;
-          return acc - A * (Math.cos(k * b + ph) - Math.cos(k * a + ph)) / (k * (b - a));
-        }, 0);
-        let w = 1, c = 0.5;
-        const sx = t => L + t * (R - L), sy = v => y0 - sc * v;
-        const base = t => w >= 1 ? meanOver(0, 1) : meanOver(t - w / 2, t + w / 2);
-        function drawSB() {
-          sbSvg.replaceChildren();
-          const a = Math.max(0, c - w / 2), b = Math.min(1, c + w / 2);
-          const win = el(sbSvg, 'rect', { class: 'stretch-window', x: sx(a).toFixed(1), y: 8, width: Math.max(2, sx(b) - sx(a)).toFixed(1), height: 194, fill: 'rgba(232, 163, 61, .08)', stroke: 'rgba(232, 163, 61, .3)', 'stroke-width': 1 });
-          el(sbSvg, 'line', { x1: L, y1: y0, x2: R, y2: y0, stroke: 'var(--ink)', 'stroke-opacity': '.28', 'stroke-width': 1 });
-          el(sbSvg, 'text', { x: L - 12, y: y0 + 5, 'text-anchor': 'end', fill: 'var(--dim)', 'font-size': 17, 'font-family': '"Spectral", Georgia, serif' }, '0');
-          el(sbSvg, 'path', { d: pathD(L, R, y0, sc, signal, 600), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.55', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-          el(sbSvg, 'path', { d: pathD(L, R, y0, sc, signal, 120, a, b), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-          el(sbSvg, 'path', { d: pathD(L, R, y0, sc, base, 600), fill: 'none', stroke: '#e8a33d', 'stroke-width': 2.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-          el(sbSvg, 'circle', { cx: sx(c).toFixed(1), cy: sy(base(c)).toFixed(1), r: 4.5, fill: '#e8a33d' });
-          win.style.pointerEvents = 'none';
-        }
-        function toT(e) {
-          const pt = sbSvg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-          const p = pt.matrixTransform(sbSvg.getScreenCTM().inverse());
-          return Math.min(1, Math.max(0, (p.x - L) / (R - L)));
-        }
-        let dragging = false;
-        sbSvg.style.cursor = 'ew-resize';
-        sbSvg.addEventListener('pointerdown', e => { dragging = true; sbSvg.setPointerCapture(e.pointerId); c = toT(e); drawSB(); });
-        sbSvg.addEventListener('pointermove', e => { if (dragging) { c = toT(e); drawSB(); } });
-        sbSvg.addEventListener('pointerup', () => { dragging = false; });
-        sbSvg.addEventListener('pointercancel', () => { dragging = false; });
-        sbChoices.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
-          w = Number(btn.dataset.w);
-          sbChoices.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
-          drawSB();
-        }));
-        drawSB();
-      }
-
-      // 1. Constant +3 offset diagram
-      const offSvg = document.getElementById('constant-offset-svg');
-      if (offSvg) {
-        const L = 46, R = 616, y0 = 136, y3 = 58, amp = 22;
-        const wave = t => Math.sin(8 * Math.PI * t);
-        el(offSvg, 'line', { x1: L, y1: y0, x2: R, y2: y0, stroke: 'var(--ink)', 'stroke-opacity': '.28', 'stroke-width': 1 });
-        el(offSvg, 'line', { x1: L, y1: y3, x2: R, y2: y3, stroke: '#e8a33d', 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'stroke-opacity': '.75' });
-        el(offSvg, 'text', { x: 34, y: y0 + 5, 'text-anchor': 'end', fill: 'var(--dim)', 'font-size': 15, 'font-family': '"IBM Plex Mono", monospace' }, '0');
-        el(offSvg, 'text', { x: 34, y: y3 + 5, 'text-anchor': 'end', fill: '#e8a33d', 'font-size': 15, 'font-family': '"IBM Plex Mono", monospace' }, '+3');
-        el(offSvg, 'path', { d: pathD(L, R, y0, amp, wave), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.32', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' });
-        el(offSvg, 'path', { d: pathD(L, R, y3, amp, wave), fill: 'none', stroke: '#e8a33d', 'stroke-width': 2.1, 'stroke-linecap': 'round' });
-        const mx = (L + R) / 2;
-        el(offSvg, 'line', { x1: mx, y1: y0 - 12, x2: mx, y2: y3 + 14, stroke: '#e8a33d', 'stroke-width': 1.3, 'stroke-opacity': '.65' });
-        el(offSvg, 'path', { d: `M${mx - 4} ${y3 + 20} L${mx} ${y3 + 13} L${mx + 4} ${y3 + 20}`, fill: 'none', stroke: '#e8a33d', 'stroke-width': 1.3, 'stroke-opacity': '.65', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-      }
-
-      // 2. Moving baseline with one-fast-cycle window
-      const mbSvg = document.getElementById('moving-baseline-svg');
-      const mbSlider = document.getElementById('moving-baseline-slider');
-      if (mbSvg && mbSlider) {
-        const L = 42, R = 616, cy = 105, sc = 34, winW = 1 / 12;
-        const slow = t => 1.6 * Math.sin(2 * Math.PI * t);
-        const fast = t => 0.55 * Math.sin(24 * Math.PI * t);
-        const sum = t => slow(t) + fast(t);
-        const sx = t => L + t * (R - L);
-        function drawMB() {
-          const p = Number(mbSlider.value) / 100;
-          const t0 = p * (1 - winW), t1 = t0 + winW;
-          mbSvg.replaceChildren();
-          el(mbSvg, 'line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
-          el(mbSvg, 'text', { x: 30, y: cy + 4, 'text-anchor': 'end', fill: 'var(--dim)', 'font-size': 14, 'font-family': '"IBM Plex Mono", monospace' }, '0');
-          el(mbSvg, 'rect', { x: sx(t0).toFixed(1), y: 12, width: (sx(t1) - sx(t0)).toFixed(1), height: 186, fill: 'rgba(232, 163, 61, .08)', stroke: 'rgba(232, 163, 61, .28)', 'stroke-width': 1 });
-          el(mbSvg, 'path', { d: pathD(L, R, cy, sc, slow, 240), fill: 'none', stroke: '#e8a33d', 'stroke-opacity': '.38', 'stroke-width': 1.4, 'stroke-dasharray': '4 4' });
-          el(mbSvg, 'path', { d: pathD(L, R, cy, sc, sum, 480), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
-          el(mbSvg, 'path', { d: pathD(L, R, cy, sc, slow, 40, t0, t1), fill: 'none', stroke: '#e8a33d', 'stroke-width': 2.3, 'stroke-linecap': 'round' });
-          el(mbSvg, 'path', { d: pathD(L, R, cy, sc, sum, 80, t0, t1), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.3, 'stroke-linecap': 'round' });
-          mbSlider.style.setProperty('--position', `${p * 100}%`);
-        }
-        mbSlider.value = '0';
-        mbSlider.addEventListener('input', drawMB);
-        drawMB();
-      }
-
-      // 3. Slow drift in a mixed signal
-      const sdSvg = document.getElementById('slow-drift-svg');
-      const sdToggle = document.getElementById('slow-drift-toggle');
-      if (sdSvg && sdToggle) {
-        const L = 24, R = 616, cy = 100, sc = 36;
-        const drift = t => 0.9 * Math.sin(2 * Math.PI * 0.7 * t - 0.4) + 0.55 * Math.cos(2 * Math.PI * 0.35 * t + 0.5);
-        const fastMix = t => 0.34 * Math.sin(2 * Math.PI * 5 * t + 0.3) + 0.24 * Math.sin(2 * Math.PI * 8.5 * t + 1.4) + 0.16 * Math.sin(2 * Math.PI * 13 * t + 2.2);
-        const signal = t => drift(t) + fastMix(t);
-        let showDrift = false;
-        function drawSD() {
-          sdSvg.replaceChildren();
-          el(sdSvg, 'line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
-          el(sdSvg, 'path', { d: pathD(L, R, cy, sc, signal, 500), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': showDrift ? '.52' : '.9', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-          if (showDrift) {
-            el(sdSvg, 'path', { d: pathD(L, R, cy, sc, drift, 240), fill: 'none', stroke: '#e8a33d', 'stroke-width': 2.4, 'stroke-linecap': 'round' });
-          }
-        }
-        sdToggle.addEventListener('click', () => {
-          showDrift = !showDrift;
-          sdToggle.setAttribute('aria-pressed', String(showDrift));
-          sdToggle.textContent = showDrift ? 'Hide slow drift' : 'Show slow drift';
-          drawSD();
-        });
-        drawSD();
-      }
-    })();
-  </script>
-  <script>
-    (() => {
       const svg = document.getElementById('diff-freq-intro-svg');
       const toggle = document.getElementById('diff-freq-intro-toggle');
       if (!svg || !toggle) return;
@@ -995,6 +794,167 @@
         toggle.textContent = added ? 'Separate' : 'Add';
         draw();
       });
+      draw();
+    })();
+  </script>
+  <script>
+    (() => {
+      const svg = document.getElementById('weave-sketch-svg');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const POS = '#7fcf9a', NEG = '#ff5a5f';
+      const L = 32, R = 608, cy = 160, amp = 46;
+      const sx = t => L + (t / 0.5) * (R - L);
+      const slow = t => Math.sin(2 * Math.PI * 1 * t);
+      const fast = t => Math.sin(2 * Math.PI * 4 * t);
+      const sum = t => slow(t) + fast(t);
+      function el(tag, attrs, parent = svg) {
+        const node = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        parent.appendChild(node);
+        return node;
+      }
+      function segPath(fn, t0, t1, steps) {
+        return Array.from({ length: steps + 1 }, (_, i) => {
+          const t = t0 + (t1 - t0) * i / steps;
+          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - amp * fn(t)).toFixed(1)}`;
+        }).join(' ');
+      }
+      function drawArrow(x, y0, y1, col, width, op) {
+        const dir = y1 < y0 ? -1 : 1;
+        const head = 5.5;
+        const lineEnd = y1 - dir * 2;
+        el('line', { x1: x.toFixed(1), y1: y0.toFixed(1), x2: x.toFixed(1), y2: lineEnd.toFixed(1), stroke: col, 'stroke-width': width, 'stroke-opacity': op, 'stroke-linecap': 'round' });
+        const pts = `${(x - 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)} ${x.toFixed(1)},${y1.toFixed(1)} ${(x + 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)}`;
+        el('polyline', { points: pts, fill: 'none', stroke: col, 'stroke-width': width, 'stroke-opacity': op, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      }
+
+      // Flat centre line
+      el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.22', 'stroke-width': 1 });
+
+      // Light vertical stems along the two fast cycles to show continuous stepping
+      for (let k = 0; k < 4; k++) {
+        const tStart = k * 0.125;
+        const col = k % 2 === 0 ? POS : NEG;
+        [0.25, 0.75].forEach(frac => {
+          const t = tStart + frac * 0.125;
+          const x = sx(t);
+          const y0 = cy - amp * slow(t), y1 = cy - amp * sum(t);
+          el('line', { x1: x.toFixed(1), y1: y0.toFixed(1), x2: x.toFixed(1), y2: y1.toFixed(1), stroke: col, 'stroke-width': 1.4, 'stroke-opacity': '.35', 'stroke-linecap': 'round' });
+        });
+      }
+
+      // Dashed 1 Hz slow wave (first half-cycle arch)
+      el('path', { d: segPath(slow, 0, 0.5, 160), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.48', 'stroke-width': 1.8, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+
+      // Summed wave coloured green where fast > 0 and red where fast < 0
+      for (let k = 0; k < 4; k++) {
+        const t0 = k * 0.125, t1 = (k + 1) * 0.125;
+        el('path', { d: segPath(sum, t0, t1, 60), fill: 'none', stroke: k % 2 === 0 ? POS : NEG, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      }
+
+      // Prominent upward/downward arrows at each fast peak & trough
+      for (let k = 0; k < 4; k++) {
+        const t = (k + 0.5) * 0.125;
+        const x = sx(t);
+        const y0 = cy - amp * slow(t), y1 = cy - amp * sum(t);
+        drawArrow(x, y0, y1, k % 2 === 0 ? POS : NEG, 1.9, '.9');
+      }
+
+      // Dots at fast zero-crossings where sum lands right on the slow wave
+      for (let k = 0; k <= 4; k++) {
+        const t = k * 0.125;
+        el('circle', { cx: sx(t).toFixed(1), cy: (cy - amp * slow(t)).toFixed(1), r: 3.6, fill: 'var(--ink)' });
+      }
+
+      // Editorial labels
+      const lbl = (x, y, text, col, anchor = 'middle') => {
+        const node = el('text', { x: x.toFixed(1), y: y.toFixed(1), fill: col, 'text-anchor': anchor, 'font-size': 14, 'font-family': '"Spectral", Georgia, serif' });
+        node.textContent = text;
+      };
+      lbl(sx(0.0625), cy - amp * sum(0.0625) - 14, 'steps upward', POS);
+      lbl(sx(0.1875), cy - amp * sum(0.1875) + 22, 'steps downward', NEG);
+
+      // Callout to the middle zero-crossing dot at t = 0.25 (peak of slow arch)
+      const zx = sx(0.25), zy = cy - amp * slow(0.25);
+      el('line', { x1: zx.toFixed(1), y1: (zy - 48).toFixed(1), x2: zx.toFixed(1), y2: (zy - 8).toFixed(1), stroke: 'var(--dim)', 'stroke-opacity': '.55', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
+      lbl(zx, zy - 56, 'fast = 0 (lands on slow wave)', 'var(--dim)');
+
+      // Slow wave label tucked cleanly on the right slope
+      lbl(sx(0.45), cy - amp * slow(0.45) - 14, 'slow wave', 'var(--dim)', 'end');
+    })();
+  </script>
+  <script>
+    (() => {
+      const svg = document.getElementById('role-flip-svg');
+      const slider = document.getElementById('role-flip-slider');
+      if (!svg || !slider) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const POS = '#7fcf9a', NEG = '#ff5a5f', SUM_COLOR = '#e8a33d';
+      const L = 24, R = 616, cy = 132, amp = 42, fA = 3;
+      const sx = t => L + t * (R - L);
+      const waveA = t => Math.sin(2 * Math.PI * fA * t);
+      function el(tag, attrs, parent = svg) {
+        const node = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        parent.appendChild(node);
+        return node;
+      }
+      function segPath(fn, t0, t1, steps) {
+        return Array.from({ length: steps + 1 }, (_, i) => {
+          const t = t0 + (t1 - t0) * i / steps;
+          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - amp * fn(t)).toFixed(1)}`;
+        }).join(' ');
+      }
+      function draw() {
+        const fB = Number(slider.value) / 10;
+        const fBLabel = fB % 1 === 0 ? fB.toFixed(0) : fB.toFixed(1);
+        const waveB = t => Math.sin(2 * Math.PI * fB * t);
+        const sum = t => waveA(t) + waveB(t);
+        const same = Math.abs(fB - fA) < 1e-6;
+        svg.replaceChildren();
+
+        // Top readout
+        const leftText = el('text', { x: L, y: 20, fill: 'var(--dim)', 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
+        leftText.textContent = `Wave A: 3 Hz  ·  Wave B: ${fBLabel} Hz`;
+        const status = same ? 'Same frequency (pure reinforcement)' : (fB > fA ? 'Wave B rides on Wave A' : 'Wave A rides on Wave B');
+        const rightText = el('text', { x: R, y: 20, 'text-anchor': 'end', fill: same ? SUM_COLOR : 'var(--dim)', 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
+        rightText.textContent = status;
+
+        // Flat centre line at 0
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
+
+        if (same) {
+          // Pure reinforcement at 3 Hz
+          el('path', { d: segPath(waveA, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.38', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+          el('path', { d: segPath(sum, 0, 1, 320), fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        } else {
+          // Whichever wave is slower becomes the dashed reference curve; sum weaves green/red by the faster wave's sign
+          const slowFn = fB > fA ? waveA : waveB;
+          const fFast = fB > fA ? fB : fA;
+          el('path', { d: segPath(slowFn, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.44', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+          const halfCycles = Math.ceil(2 * fFast);
+          for (let k = 0; k < halfCycles; k++) {
+            const t0 = k / (2 * fFast);
+            const t1 = Math.min((k + 1) / (2 * fFast), 1);
+            if (t1 - t0 < 1e-6) break;
+            const steps = Math.max(12, Math.ceil((t1 - t0) * 320));
+            el('path', {
+              d: segPath(sum, t0, t1, steps),
+              fill: 'none',
+              stroke: k % 2 === 0 ? POS : NEG,
+              'stroke-width': 2.4,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round'
+            });
+          }
+        }
+
+        const pct = ((Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min))) * 100;
+        slider.style.setProperty('--position', `${pct}%`);
+        slider.setAttribute('aria-valuetext', `Wave A 3 Hz plus Wave B ${fBLabel} Hz. ${status}.`);
+      }
+      slider.addEventListener('input', draw);
       draw();
     })();
   </script>
