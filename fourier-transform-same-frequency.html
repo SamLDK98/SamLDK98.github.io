@@ -89,8 +89,8 @@
     .fixed-phase-circle .fixed-angle { fill: #ce8fff; font: 18px "Spectral", Georgia, serif; }
     .fixed-phase-circle .fixed-hit { fill: transparent; cursor: pointer; }
     .fixed-phase-circle .fixed-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
-    .phase-sweep-widget svg, .between-case-widget svg, .rigid-triangle-widget svg { display: block; width: 100%; }
-    #phase-sweep-lab .wave-point-choices button { color: var(--ink); }
+    .phase-sweep-widget svg, .rigid-triangle-widget svg, .misalign-sweep-widget svg, .arm-stack-strip svg { display: block; width: 100%; }
+    #phase-sweep-lab .wave-point-choices button, #between-game-lab .wave-point-choices button { color: var(--ink); }
     .offset-sketch svg, .moving-baseline-widget svg, .slow-drift-widget svg { display: block; width: 100%; }
     .baseline-sketch svg { display: block; width: 100%; }
     .stretch-baseline-widget svg { display: block; width: 100%; touch-action: pan-y; }
@@ -230,35 +230,33 @@
       </figure>
     </section>
     <div class="section-break"><h2 id="phase-between" class="phase-title" aria-label="Phase difference between 0 and 180 degrees">0&deg; <span class="op">&lt;</span> <span class="dphi">&Delta;<i>&phi;</i></span> <span class="op">&lt;</span> 180&deg;</h2><svg class="phase-mini" id="phase-mini-between" viewBox="0 0 140 140" role="img" aria-label="Two radii of a circle with a 110 degree angle between them"><circle cx="70" cy="70" r="46" fill="none" stroke="var(--dim)" stroke-width="1.2"/><path class="pc-sector" d="M70 70 L88 70 A18 18 0 0 0 63.84 53.09 Z" fill="#ce8fff" fill-opacity=".14"/><path class="pc-arc" d="M88 70 A18 18 0 0 0 63.84 53.09" fill="none" stroke="#ce8fff" stroke-width="1.8"/><line x1="70" y1="70" x2="116" y2="70" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/><circle cx="116" cy="70" r="3.6" fill="var(--ink)"/><line class="pc-r2" x1="70" y1="70" x2="54.27" y2="26.77" stroke="#e2d7c5" stroke-width="2.2" stroke-linecap="round"/><circle class="pc-r2-tip" cx="54.27" cy="26.77" r="3.6" fill="#e2d7c5"/><circle cx="70" cy="70" r="2.6" fill="var(--ink)"/></svg></div>
-    <p>When the phase difference is 0&deg;, we add positives to positives and negatives to negatives, and the two waves sit at the same relative height in their cycles: zeros meet zeros, peaks meet peaks.</p>
-    <p>When the phase difference is 180&deg;, we add positives to negatives and negatives to positives, and the same alignment holds in reverse: zeros meet zeros, peaks meet troughs.</p>
-    <p>However, for everything in between, neither holds.</p>
-    <p>For part of each cycle the displacements share a sign and reinforce each other. For the rest they have opposite signs and cancel.</p>
-    <p>Their peaks and zeros no longer line up either. Below, the second wave is a quarter of a cycle ahead (<span class="phase-sym">&Delta;<i>&phi;</i></span> = 90&deg;), so each wave peaks just as the other passes through zero.</p>
-    <p>It seems the sum ought to come out warped or lopsided.</p>
-    <div class="between-case-widget" id="between-case-lab">
-      <svg viewBox="0 0 640 264" role="img" aria-label="A full cycle of two sinusoids of the same frequency with amplitudes 3 and 2, the second a quarter of a cycle ahead. In two quarters their signs match; in the other two they oppose. Adding them gives an orange sinusoid of the same frequency."></svg>
-      <input class="workshop-slider" type="range" min="0" max="100" step="1" value="0" autocomplete="off" aria-label="Move the second sinusoid’s displacements onto the ends of the first"/>
-      <div class="wave-point-bar"><button type="button" class="wave-point-toggle" aria-pressed="false">Show as points</button></div>
-    </div>
-    <p>Yet the sum is a smooth sinusoid with the exact same frequency. Only its amplitude and phase are new.</p>
-    <p>So how can we make sense of this?</p>
-    <p>A sinusoid can be drawn as an arm turning steadily around a circle: the arm&rsquo;s length is the amplitude, its starting angle is the phase, and the height of its tip at each moment is the wave&rsquo;s displacement.</p>
-    <p>Because the two waves have the same frequency, their arms turn at the same rate, so the angle between them (<span class="phase-sym">&Delta;<i>&phi;</i></span>) never changes.</p>
-    <p>Place the second arm on the end of the first. The height of its tip is now the first arm&rsquo;s height plus the second arm&rsquo;s height: exactly the sum of the two displacements.</p>
-    <p>An orange arm from the centre to that tip closes a triangle.</p>
-    <p>As time moves forward, both arms turn together, so the whole triangle turns as one solid piece. Its shape never changes.</p>
+    <p>When sinusoids are completely in or out of phase, both waves are always at the same fraction of their amplitude at every instant (with the same sign when in phase, and opposite signs when in opposite phase).</p>
+    <p>However, for everything in between, the displacements do not line up so neatly.</p>
+    <figure class="misalign-sweep-widget" id="misalign-sweep-lab">
+      <svg id="misalign-sweep-svg" viewBox="0 0 640 164" role="img" aria-label="Two waves of the same frequency on a shared centre line; dragging the slider shifts their phase difference between 0 and 180 degrees, showing how their peaks and zeros no longer line up in between."></svg>
+      <input id="misalign-sweep-slider" class="workshop-slider" type="range" min="0" max="180" step="1" value="0" autocomplete="off" aria-label="Phase difference between 0 and 180 degrees"/>
+    </figure>
+    <p>Yet the sum of two sinusoids of the same frequency at any phase difference is always another smooth sinusoid of that same frequency (with a different amplitude and phase).</p>
+    <p>The clearest way to understand what&rsquo;s happening is to consider again the circle model of a sinusoidal wave.</p>
+    <p>A sinusoid can be drawn as a radius turning steadily around a circle: the radius&rsquo;s length is the amplitude, its starting angle is the phase, and the height of its tip at each moment is the wave&rsquo;s displacement.</p>
+    <p>Imagine moving one radius to the tip of another without changing its angle. The height of its tip is now the first radius&rsquo;s height plus the second radius&rsquo;s height: exactly the sum of the two displacements at a given moment in time.</p>
+    <figure class="arm-stack-strip" id="arm-stack-fig">
+      <svg id="arm-stack-svg" viewBox="0 0 640 184" role="img" aria-label="Three steps at one moment in time: first, both radii drawn from the centre with their vertical heights; second, the second radius moved to the tip of the first without changing its angle so their vertical heights stack; third, an orange radius from the centre to the tip whose height equals the sum of both displacements."></svg>
+    </figure>
+    <p>Because the two waves have the same frequency, their radii rotate at the same rate. A radius drawn from the centre to the tip of this construction therefore keeps a fixed length as it turns, representing their summed wave.</p>
     <figure class="rigid-triangle-widget" id="rigid-triangle-lab">
-      <svg id="rigid-triangle-svg" viewBox="0 0 640 250" role="img" aria-label="The two waves from above drawn as arms on a circle, the second placed on the end of the first, with an orange arm closing the triangle. The triangle turns as one solid piece, and the height of the orange tip traces the orange summed wave on the right."></svg>
-      <input id="rigid-triangle-slider" class="workshop-slider" type="range" min="0" max="720" step="1" value="0" autocomplete="off" aria-label="Time, as degrees turned by the arms"/>
+      <svg id="rigid-triangle-svg" viewBox="0 0 640 250" role="img" aria-label="Two waves of the same frequency a quarter of a cycle apart drawn as radii on a circle, the second placed on the tip of the first, with an orange radius from the centre to that tip. The whole construction turns as one rigid piece, and the height of the orange tip traces the orange summed wave on the right."></svg>
+      <input id="rigid-triangle-slider" class="workshop-slider" type="range" min="0" max="720" step="1" value="0" autocomplete="off" aria-label="Time, as degrees turned by the radii"/>
       <div class="wave-point-bar"><button type="button" id="rigid-triangle-play" class="wave-point-toggle" aria-pressed="false">Play</button></div>
     </figure>
-    <p>So the orange arm keeps a fixed length and turns at the same rate as the other two.</p>
-    <p>An arm of fixed length turning at a steady rate is exactly what draws a sinusoid. Its height must trace a sinusoid of the same frequency, with the orange arm&rsquo;s length as its amplitude and its angle as its phase.</p>
-    <p>Arms like these are called <strong>phasors</strong>, and placing them end to end is <strong>phasor addition</strong>.</p>
-    <p>The phase difference sets the shape of the triangle, and with it the orange arm&rsquo;s length and angle.</p>
+    <p>Amplitude sets the range of possible heights a radius&rsquo;s tip can reach, while phase sets the specific height within that range at a given moment.</p>
+    <p>So a radius at a phase of 90&deg; is at its peak height, while a radius at 30&deg; or 150&deg; is at half of its peak height.</p>
+    <p>Phase difference fixes how the two heights line up throughout the cycle: whenever one radius is at a given height, the other must be at a specific height determined by the angle between them.</p>
+    <p>For example, with a phase difference of 90&deg;, whenever one radius is at its peak height, the other is at zero. Neither wave is ever at its peak at the same time as the other, so the summed wave can never reach the full combined height of both.</p>
+    <p>Instead, the summed wave reaches its own peak at the moment in the cycle where the two heights together are largest, and that peak height is the length of the orange radius.</p>
+    <p>As the phase difference changes, the angle between the two radii changes, and with it both the length (amplitude) and angle (phase) of the orange radius.</p>
     <figure class="phase-sweep-widget" id="phase-sweep-lab">
-      <svg id="phase-sweep-svg" viewBox="0 0 640 234" role="img" aria-label="A phase circle on the left with the second arm placed on the end of the first and the orange sum arm, and on the right the two waves of the same frequency with their orange sum. The slider sweeps the phase difference from 0 to 360 degrees."></svg>
+      <svg id="phase-sweep-svg" viewBox="0 0 640 234" role="img" aria-label="A phase circle on the left with the second radius placed on the tip of the first and the orange sum radius, and on the right the two waves of the same frequency with their orange sum. The slider sweeps the phase difference from 0 to 360 degrees."></svg>
       <input id="phase-sweep-slider" class="workshop-slider" type="range" min="0" max="360" step="1" value="0" autocomplete="off" aria-label="Phase difference in degrees"/>
       <div class="wave-point-bar"><div class="wave-point-choices" role="group" aria-label="Amplitudes of the two waves">
         <button type="button" data-amps="2.5,2.5" aria-pressed="true">Equal amplitudes</button>
@@ -266,12 +264,29 @@
       </div></div>
       <div class="wave-point-bar"><button type="button" id="phase-sweep-toggle" class="wave-point-toggle" aria-pressed="false">Show as points</button></div>
     </figure>
-    <p>With equal amplitudes, as <span class="phase-sym">&Delta;<i>&phi;</i></span> moves from 0&deg; to 180&deg;, the second arm folds back over the first and the orange arm shrinks smoothly from twice the amplitude (2<i>A</i>) all the way to zero. Past 180&deg; it grows back.</p>
-    <p>Because the two arms are the same length, the triangle is symmetric, and the orange arm always points halfway between them. The sum&rsquo;s peaks fall halfway between the two waves&rsquo; peaks.</p>
-    <p>With different amplitudes, the orange arm never reaches zero. At 180&deg; it shrinks only to the difference between the two amplitudes, just as we found when the phase difference is 180&deg;.</p>
-    <p>The longer arm also pulls the orange arm toward itself, so the sum always stays closer in phase to the larger wave.</p>
-    <p>At 0&deg; and 180&deg;, the triangle flattens into a straight line, which is why those two cases were so simple.</p>
+    <p>With equal amplitudes, as <span class="phase-sym">&Delta;<i>&phi;</i></span> moves from 0&deg; to 180&deg;, the second radius folds back over the first and the orange radius shrinks smoothly from twice the amplitude (2<i>A</i>) all the way to zero. Because the two radii are the same length, the orange radius always points halfway between them, so the sum&rsquo;s peaks fall halfway between the two waves&rsquo; peaks.</p>
+    <p>With different amplitudes, the orange radius never reaches zero: at 180&deg; it shrinks only to the difference between the two amplitudes. The longer radius also pulls the orange radius toward itself, so the sum stays closer in phase to the larger wave.</p>
+    <p>To picture the sum of two equal-amplitude waves directly on the graph: each summed peak falls halfway between the nearest peaks of the two waves (and each trough halfway between their nearest troughs). The closer the two waves&rsquo; peaks are to each other, the taller the sum (up to 2<i>A</i>); the closer one wave&rsquo;s peak gets to the other&rsquo;s trough, the smaller it becomes, flattening to zero when peaks meet troughs.</p>
+    <p>With different amplitudes, each summed peak still falls between the nearest peaks of the two waves (and each trough between their nearest troughs), but pulled toward the larger wave: the bigger the gap in amplitude, the closer the summed peaks sit to the larger wave&rsquo;s peaks. Again, the sum is tallest when the two waves&rsquo; peaks line up (the sum of their amplitudes) and shortest when one wave&rsquo;s peak meets the other&rsquo;s trough (the difference between their amplitudes), never flattening to zero.</p>
+    <p>At 0&deg; and 180&deg;, the two radii lie along the same straight line, which is why those two cases were so simple.</p>
     <p class="key-takeaway"><strong>Any two sinusoids of the same frequency, whatever their amplitudes and phases, add to a single sinusoid of that same frequency. Only the amplitude and phase change.</strong></p>
+    <section class="game-box" aria-label="Practice: phase differences between 0 and 180 degrees">
+      <span class="game-tracker" id="gb-tracker" aria-live="polite">0/6</span>
+      <div class="game-prompt"><p>Two waves of the same frequency are shown below. Inspect the four candidate sums and submit the one that matches.</p></div>
+      <figure class="phase0-game" id="between-game-lab">
+        <svg id="between-game-svg" viewBox="0 0 640 230" role="img" aria-label="Two component waves in light blue and pink on a shared centre line, with the selected candidate summed wave shown in orange."></svg>
+        <div class="wave-point-bar"><div class="wave-point-choices" id="gb-choices" role="group" aria-label="Candidate summed waves">
+          <button type="button" data-opt="0" aria-pressed="false">1</button>
+          <button type="button" data-opt="1" aria-pressed="false">2</button>
+          <button type="button" data-opt="2" aria-pressed="false">3</button>
+          <button type="button" data-opt="3" aria-pressed="false">4</button>
+        </div></div>
+        <div class="game-actions">
+          <button type="button" id="gb-submit-btn" class="wave-point-toggle" aria-pressed="false">Submit</button>
+          <span class="game-status" id="gb-status" aria-live="polite"></span>
+        </div>
+      </figure>
+    </section>
             </div>
     </main>
   </div>
@@ -790,88 +805,6 @@
   </script>
   <script>
     (() => {
-      const NS = 'http://www.w3.org/2000/svg';
-      // 0° < Δφ < 180°, part 1: two waves a quarter cycle apart, stacked to reveal their sum
-      const box = document.getElementById('between-case-lab');
-      if (!box) return;
-      const svg = box.querySelector('svg'), slider = box.querySelector('input'), toggle = box.querySelector('.wave-point-toggle');
-      const ORANGE = '#e8a33d', A1 = 3, A2 = 2, DPHI = Math.PI / 2;
-      const L = 24, R = 616, cy = 158, sc = 22;
-      const sx = t => L + t * (R - L);
-      const w1 = t => A1 * Math.sin(2 * Math.PI * t);
-      const w2 = t => A2 * Math.sin(2 * Math.PI * t + DPHI);
-      const col = (v, bright = true) => v >= 0 ? (bright ? '#7fcf9a' : '#3b9660') : (bright ? '#ff5a5f' : '#b83d42');
-      let asWave = true;
-      function el(tag, attrs, parent = svg) {
-        const node = document.createElementNS(NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        parent.appendChild(node);
-        return node;
-      }
-      function curveD(fn) {
-        return Array.from({ length: 241 }, (_, i) => {
-          const t = i / 240;
-          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - sc * fn(t)).toFixed(1)}`;
-        }).join(' ');
-      }
-      // draw yFn as runs coloured by the sign of signFn
-      function signed(yFn, signFn, attrs) {
-        const N = 360;
-        let run = [], sign = null;
-        const flush = () => { if (run.length > 1) el('path', Object.assign({ d: run.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' '), fill: 'none', stroke: col(sign), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, attrs)); };
-        for (let i = 0; i <= N; i++) {
-          const t = i / N, v = signFn(t), sg = v > 1e-9 ? 1 : v < -1e-9 ? -1 : (sign ?? 1), q = [sx(t), cy - sc * yFn(t)];
-          if (sign !== null && sg !== sign) { run.push(q); flush(); run = [q]; }
-          sign = sg; run.push(q);
-        }
-        flush();
-      }
-      // (+) + (−) = ? style label for one quarter of the cycle
-      function signLabel(x, signs, result) {
-        const text = el('text', { x, y: 24, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
-        const mark = v => v > 0 ? ['+', '#7fcf9a'] : ['−', '#ff5a5f'];
-        const parts = [['('], mark(signs[0]), [') + ('], mark(signs[1]), [')']];
-        if (result) parts.push([' = ('], mark(result), [')']); else parts.push([' = ?']);
-        parts.forEach(([txt, c]) => { const ts = el('tspan', c ? { fill: c, 'font-size': 18 } : {}, text); ts.textContent = txt; });
-      }
-      function draw() {
-        const p = Number(slider.value) / 100;
-        svg.replaceChildren();
-        [[0.125, [1, 1], 1], [0.375, [1, -1], 0], [0.625, [-1, -1], -1], [0.875, [-1, 1], 0]].forEach(([t, s, r]) => signLabel(sx(t), s, r));
-        [0.25, 0.5, 0.75].forEach(t => el('line', { x1: sx(t), y1: 42, x2: sx(t), y2: 252, stroke: 'var(--ink)', 'stroke-opacity': '.1', 'stroke-width': 1 }));
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
-        const moved = t => p * w1(t) + w2(t);
-        if (asWave) {
-          signed(w1, w1, { 'stroke-width': 2.4 });
-          signed(w2, w2, { 'stroke-width': 2.4, 'stroke-dasharray': '1 5' });
-          if (p > 0.01 && p < 0.99) signed(moved, w2, { 'stroke-width': 2.4, 'stroke-dasharray': '1 5', 'stroke-opacity': (1 - p).toFixed(3) });
-          if (p > 0.01) el('path', { d: curveD(moved), fill: 'none', stroke: ORANGE, 'stroke-width': 2.6, 'stroke-opacity': p.toFixed(3), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-        } else {
-          el('path', { d: curveD(w1), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': (0.18 * (1 - 0.5 * p)).toFixed(3), 'stroke-width': 1.2, 'stroke-dasharray': '3 4' });
-          if (p < 0.95) el('path', { d: curveD(w2), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': (0.18 * (1 - p)).toFixed(3), 'stroke-width': 1.2, 'stroke-dasharray': '2 3' });
-          const steps = 28;
-          for (let i = 0; i < steps; i++) {
-            const t = (i + 0.5) / steps, x = sx(t), a = w1(t), b = w2(t);
-            const y1 = cy - sc * a, yTail = cy - sc * p * a, yTip = cy - sc * (p * a + b);
-            el('line', { x1: x, y1: cy, x2: x, y2: y1, stroke: col(a, false), 'stroke-width': 5, 'stroke-opacity': '.45', 'stroke-linecap': 'round' });
-            el('circle', { cx: x, cy: y1, r: 3.2, fill: col(a, false) });
-            el('line', { x1: x, y1: yTail, x2: x, y2: yTip, stroke: col(b), 'stroke-width': 2.2, 'stroke-linecap': 'round' });
-            el('circle', { cx: x, cy: yTip, r: 3.2, fill: p > 0.92 ? ORANGE : col(b) });
-          }
-          if (p > 0.7) el('path', { d: curveD(t => w1(t) + w2(t)), fill: 'none', stroke: ORANGE, 'stroke-width': 2.4, 'stroke-opacity': (((p - 0.7) / 0.3) * 0.95).toFixed(3), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-        }
-        toggle.setAttribute('aria-pressed', String(!asWave));
-        toggle.textContent = asWave ? 'Show as points' : 'Show as waves';
-        slider.style.setProperty('--position', `${p * 100}%`);
-        slider.setAttribute('aria-valuetext', `${Math.round(p * 100)} percent placed end-to-end.${p === 1 ? ' The sum is a sinusoid of the same frequency with amplitude 3.6.' : ''}`);
-      }
-      toggle.addEventListener('click', () => { asWave = !asWave; draw(); });
-      slider.addEventListener('input', draw);
-      draw();
-    })();
-  </script>
-  <script>
-    (() => {
       // 0° < Δφ < 180°, part 2: the rigid triangle. Same waves as above, drawn as arms placed end to end;
       // the triangle turns as one piece and the orange tip's height traces the sum.
       const NS = 'http://www.w3.org/2000/svg';
@@ -961,9 +894,9 @@
         slider.setAttribute('aria-valuetext', `Turned ${Math.round(deg)} degrees. First wave ${w1(deg).toFixed(1)}, second wave ${w2(deg).toFixed(1)}, sum ${sum(deg).toFixed(1)}.`);
       }
 
-      // playback: runs while visible, unless paused here, by the page-wide pause, or by reduced motion
+      // playback: waits for Play, pauses when off-screen or via page-wide pause
       const motion = window.pageMotion;
-      let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let playing = false;
       let visible = false, frame = null, last = null;
       const running = () => playing && !(motion && motion.paused);
       function tick(now) {
@@ -1002,11 +935,10 @@
       const toggle = document.getElementById('phase-sweep-toggle');
       const choices = [...document.querySelectorAll('#phase-sweep-lab [data-amps]')];
       if (!svg || !slider || !toggle) return;
-      const ORANGE = '#e8a33d', PURPLE = '#ce8fff';
+      const ORANGE = '#e8a33d', PURPLE = '#ce8fff', WAVE1 = '#7cc4fa', WAVE2 = '#f48fb1';
       const cx = 80, cy = 106, kc = 12;                  // circle: px per unit amplitude
       const WL = 180, WR = 620, sc = 18;                 // waves: px per unit amplitude
       const sx = t => WL + t * (WR - WL);
-      const col = (v, bright = true) => v >= -1e-9 ? (bright ? '#7fcf9a' : '#3b9660') : (bright ? '#ff5a5f' : '#b83d42');
       let [A1, A2] = (choices.find(b => b.getAttribute('aria-pressed') === 'true') || choices[0]).dataset.amps.split(',').map(Number);
       let asWave = true;
       function el(tag, attrs, parent = svg) {
@@ -1021,17 +953,6 @@
           return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - sc * fn(t)).toFixed(1)}`;
         }).join(' ');
       }
-      function signed(fn, attrs) {
-        const N = 360;
-        let run = [], sign = null;
-        const flush = () => { if (run.length > 1) el('path', Object.assign({ d: run.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' '), fill: 'none', stroke: col(sign), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, attrs)); };
-        for (let i = 0; i <= N; i++) {
-          const t = i / N, v = fn(t), sg = v > 1e-9 ? 1 : v < -1e-9 ? -1 : (sign ?? 1), q = [sx(t), cy - sc * v];
-          if (sign !== null && sg !== sign) { run.push(q); flush(); run = [q]; }
-          sign = sg; run.push(q);
-        }
-        flush();
-      }
       function draw() {
         const deg = Number(slider.value), phi = deg * Math.PI / 180;
         const w1 = t => A1 * Math.sin(4 * Math.PI * t);
@@ -1039,11 +960,10 @@
         const S = Math.hypot(A1 + A2 * Math.cos(phi), A2 * Math.sin(phi));
         svg.replaceChildren();
 
-        // circle: first arm flat, second arm on its end, orange arm closing the triangle
+        // circle: first radius flat, second radius on its tip, orange radius to the sum tip
         const px = cx + kc * A1, py = cy;
-        const gx = cx + kc * A2 * Math.cos(phi), gy = cy - kc * A2 * Math.sin(phi);   // second arm drawn from the centre
+        const gx = cx + kc * A2 * Math.cos(phi), gy = cy - kc * A2 * Math.sin(phi);   // second radius drawn from the centre
         const qx = px + (gx - cx), qy = py + (gy - cy);
-        const c2 = col(Math.sin(phi));
         el('line', { x1: cx - 70, y1: cy, x2: cx + 70, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.2', 'stroke-width': 1 });
         el('circle', { cx, cy, r: kc * A1, fill: 'none', stroke: 'var(--dim)', 'stroke-width': 1.1 });
         const arcR = 14;
@@ -1052,12 +972,12 @@
           el('path', { d: `M${cx} ${cy} L${cx + arcR} ${cy} A${arcR} ${arcR} 0 ${large} 0 ${ax1.toFixed(1)} ${ay1.toFixed(1)} Z`, fill: PURPLE, 'fill-opacity': '.12' });
           el('path', { d: `M${cx + arcR} ${cy} A${arcR} ${arcR} 0 ${large} 0 ${ax1.toFixed(1)} ${ay1.toFixed(1)}`, fill: 'none', stroke: PURPLE, 'stroke-width': 1.6 });
         }
-        el('line', { x1: cx, y1: cy, x2: gx.toFixed(1), y2: gy.toFixed(1), stroke: c2, 'stroke-opacity': '.35', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
+        el('line', { x1: cx, y1: cy, x2: gx.toFixed(1), y2: gy.toFixed(1), stroke: WAVE2, 'stroke-opacity': '.35', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
         el('path', { d: `M${cx} ${cy} L${px} ${py} L${qx.toFixed(1)} ${qy.toFixed(1)} Z`, fill: ORANGE, 'fill-opacity': '.1' });
         if (S > 0.04) el('line', { x1: cx, y1: cy, x2: qx.toFixed(1), y2: qy.toFixed(1), stroke: ORANGE, 'stroke-width': 3, 'stroke-linecap': 'round' });
-        el('line', { x1: cx, y1: cy, x2: px, y2: py, stroke: col(0, false), 'stroke-width': 3, 'stroke-linecap': 'round' });
-        el('line', { x1: px, y1: py, x2: qx.toFixed(1), y2: qy.toFixed(1), stroke: c2, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
-        el('circle', { cx: px, cy: py, r: 3.4, fill: col(0, false) });
+        el('line', { x1: cx, y1: cy, x2: px, y2: py, stroke: WAVE1, 'stroke-width': 3, 'stroke-linecap': 'round' });
+        el('line', { x1: px, y1: py, x2: qx.toFixed(1), y2: qy.toFixed(1), stroke: WAVE2, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+        el('circle', { cx: px, cy: py, r: 3.4, fill: WAVE1 });
         el('circle', { cx: qx.toFixed(1), cy: qy.toFixed(1), r: 4.2, fill: ORANGE });
         const lab = el('text', { x: cx, y: cy + 98, 'text-anchor': 'middle', fill: PURPLE, 'font-size': 17, 'font-family': '"Spectral", Georgia, serif' });
         [['Δ', {}], ['φ', { 'font-style': 'italic' }], [` = ${deg}°`, {}]].forEach(([txt, attrs]) => { const ts = el('tspan', attrs, lab); ts.textContent = txt; });
@@ -1068,21 +988,21 @@
         // waves
         el('line', { x1: WL, y1: cy, x2: WR, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
         if (asWave) {
-          signed(w1, { 'stroke-width': 2.2, 'stroke-opacity': '.75' });
-          signed(w2, { 'stroke-width': 2.4, 'stroke-opacity': '.85', 'stroke-dasharray': '1 5' });
+          el('path', { d: curveD(w1), fill: 'none', stroke: WAVE1, 'stroke-width': 2.2, 'stroke-opacity': '.85', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          el('path', { d: curveD(w2), fill: 'none', stroke: WAVE2, 'stroke-width': 2.2, 'stroke-opacity': '.85', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
           el('path', { d: curveD(t => w1(t) + w2(t)), fill: 'none', stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         } else {
-          el('path', { d: curveD(w1), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.14', 'stroke-width': 1, 'stroke-dasharray': '3 4' });
-          el('path', { d: curveD(w2), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.14', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
+          el('path', { d: curveD(w1), fill: 'none', stroke: WAVE1, 'stroke-opacity': '.22', 'stroke-width': 1, 'stroke-dasharray': '3 4' });
+          el('path', { d: curveD(w2), fill: 'none', stroke: WAVE2, 'stroke-opacity': '.22', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
           const count = 32;
           for (let i = 1; i < count; i++) {
             const t = i / count, x = sx(t), a = w1(t), b = w2(t);
             const y1 = cy - sc * a, yTip = cy - sc * (a + b);
             if (Math.abs(a) > 1e-6) {
-              el('line', { x1: x, y1: cy, x2: x, y2: y1, stroke: col(a, false), 'stroke-width': 4.5, 'stroke-opacity': '.45', 'stroke-linecap': 'round' });
-              el('circle', { cx: x, cy: y1, r: 2.6, fill: col(a, false) });
+              el('line', { x1: x, y1: cy, x2: x, y2: y1, stroke: WAVE1, 'stroke-width': 4.5, 'stroke-opacity': '.45', 'stroke-linecap': 'round' });
+              el('circle', { cx: x, cy: y1, r: 2.6, fill: WAVE1 });
             }
-            if (Math.abs(b) > 1e-6) el('line', { x1: x, y1, x2: x, y2: yTip, stroke: col(b), 'stroke-width': 2, 'stroke-linecap': 'round' });
+            if (Math.abs(b) > 1e-6) el('line', { x1: x, y1, x2: x, y2: yTip, stroke: WAVE2, 'stroke-width': 2, 'stroke-linecap': 'round' });
             el('circle', { cx: x, cy: yTip, r: 3, fill: ORANGE });
           }
           el('path', { d: curveD(t => w1(t) + w2(t)), fill: 'none', stroke: ORANGE, 'stroke-width': 2.2, 'stroke-opacity': '.85', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
@@ -1988,6 +1908,301 @@
       checkBtn.addEventListener('click', handleCheck);
 
       updatePrompt();
+      draw();
+    })();
+  </script>
+  <script>
+    (() => {
+      const svg = document.getElementById('misalign-sweep-svg');
+      const slider = document.getElementById('misalign-sweep-slider');
+      if (!svg || !slider) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const POS = '#7fcf9a', NEG = '#ff5a5f', PURPLE = '#ce8fff';
+      const L = 24, R = 616, cy = 96, a1 = 48, a2 = 30;
+      const sx = t => L + t * (R - L);
+      function el(tag, attrs, parent = svg) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        parent.appendChild(n);
+        return n;
+      }
+      function drawSigned(amp, phiRad, attrs) {
+        const N = 240;
+        let run = [], sign = null;
+        const flush = () => {
+          if (run.length > 1) {
+            el('path', Object.assign({
+              d: run.map((pt, i) => `${i ? 'L' : 'M'}${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`).join(' '),
+              fill: 'none',
+              stroke: sign > 0 ? POS : NEG,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round'
+            }, attrs));
+          }
+        };
+        for (let i = 0; i <= N; i++) {
+          const t = i / N, v = Math.sin(2 * Math.PI * t + phiRad);
+          const sg = v > 1e-6 ? 1 : v < -1e-6 ? -1 : (sign ?? 1);
+          const pt = [sx(t), cy - amp * v];
+          if (sign !== null && sg !== sign) { run.push(pt); flush(); run = [pt]; sign = sg; continue; }
+          if (sign === null) sign = sg;
+          run.push(pt);
+        }
+        flush();
+      }
+      function draw() {
+        const deg = Number(slider.value), phi = deg * Math.PI / 180;
+        svg.replaceChildren();
+        const lab = el('text', { x: 320, y: 20, 'text-anchor': 'middle', 'font-size': 16, 'font-family': '"Spectral", Georgia, serif', fill: 'var(--ink)' });
+        [['Δ', { fill: PURPLE }], ['φ', { fill: PURPLE, 'font-style': 'italic' }], [` = ${deg}°`, {}]].forEach(([txt, attrs]) => {
+          const ts = el('tspan', attrs, lab);
+          ts.textContent = txt;
+        });
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.32', 'stroke-width': 1 });
+        drawSigned(a1, 0, { 'stroke-width': 2.3 });
+        drawSigned(a2, phi, { 'stroke-width': 2.3, 'stroke-dasharray': '1 5' });
+        slider.style.setProperty('--position', `${(deg / 180) * 100}%`);
+        slider.setAttribute('aria-valuetext', `${deg} degrees phase difference`);
+      }
+      slider.addEventListener('input', draw);
+      draw();
+    })();
+  </script>
+  <script>
+    (() => {
+      const svg = document.getElementById('arm-stack-svg');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const C1 = '#3b9660', C2 = '#7fcf9a', ORANGE = '#e8a33d';
+      const cy = 124, k = 15, A1 = 3, A2 = 2.2;
+      const t1 = 30 * Math.PI / 180, t2 = 115 * Math.PI / 180;
+      const dx1 = k * A1 * Math.cos(t1), dy1 = -k * A1 * Math.sin(t1);
+      const dx2 = k * A2 * Math.cos(t2), dy2 = -k * A2 * Math.sin(t2);
+      const centers = [104, 320, 536];
+      const titles = ['1. Separate', '2. End to end', '3. Sum'];
+
+      function el(tag, attrs, parent = svg) {
+        const n = document.createElementNS(NS, tag);
+        for (const [key, v] of Object.entries(attrs)) n.setAttribute(key, v);
+        parent.appendChild(n);
+        return n;
+      }
+
+      // Subtle step arrows between panels
+      [212, 428].forEach(x => {
+        const arr = el('text', { x, y: cy - 16, 'text-anchor': 'middle', fill: 'var(--ink)', 'fill-opacity': '.55', 'font-size': 20, 'font-family': '"Spectral", Georgia, serif' });
+        arr.textContent = '→';
+      });
+
+      centers.forEach((cx, idx) => {
+        // Panel title in crisp white
+        const lbl = el('text', { x: cx, y: 20, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
+        lbl.textContent = titles[idx];
+
+        // Reference line & faint circle
+        el('line', { x1: cx - 64, y1: cy, x2: cx + 64, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.28', 'stroke-width': 1 });
+        el('circle', { cx, cy, r: k * A1, fill: 'none', stroke: 'var(--dim)', 'stroke-opacity': '.5', 'stroke-width': 1 });
+
+        const x1 = cx + dx1, y1 = cy + dy1;
+        const x2c = cx + dx2, y2c = cy + dy2;
+        const qx = x1 + dx2, qy = y1 + dy2;
+
+        if (idx === 0) {
+          // Vertical height drops for both separate arms
+          el('line', { x1, y1: cy, x2: x1, y2: y1, stroke: C1, 'stroke-width': 1.6, 'stroke-opacity': '.55', 'stroke-dasharray': '2 3' });
+          el('line', { x1: x2c, y1: cy, x2: x2c, y2: y2c, stroke: C2, 'stroke-width': 1.6, 'stroke-opacity': '.65', 'stroke-dasharray': '2 3' });
+          // Arm 1 & Arm 2 from centre
+          el('line', { x1: cx, y1: cy, x2: x1, y2: y1, stroke: C1, 'stroke-width': 3, 'stroke-linecap': 'round' });
+          el('line', { x1: cx, y1: cy, x2: x2c, y2: y2c, stroke: C2, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+          el('circle', { cx: x1, cy: y1, r: 3.4, fill: C1 });
+          el('circle', { cx: x2c, cy: y2c, r: 3.2, fill: C2 });
+        } else if (idx === 1) {
+          // Ghost of arm 2 at centre
+          el('line', { x1: cx, y1: cy, x2: x2c, y2: y2c, stroke: C2, 'stroke-width': 1.6, 'stroke-opacity': '.24', 'stroke-linecap': 'round' });
+          // Stacked vertical height column on the right of the tip showing h1 + h2
+          const gx = cx + 54;
+          el('line', { x1, y1, x2: gx, y2: y1, stroke: C1, 'stroke-width': 1, 'stroke-opacity': '.35', 'stroke-dasharray': '2 3' });
+          el('line', { x1: qx, y1: qy, x2: gx, y2: qy, stroke: C2, 'stroke-width': 1, 'stroke-opacity': '.45', 'stroke-dasharray': '2 3' });
+          el('line', { x1: gx, y1: cy, x2: gx, y2: y1, stroke: C1, 'stroke-width': 3, 'stroke-linecap': 'round' });
+          el('line', { x1: gx, y1: y1, x2: gx, y2: qy, stroke: C2, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+          // Arm 1 + moved Arm 2 end-to-end
+          el('line', { x1: cx, y1: cy, x2: x1, y2: y1, stroke: C1, 'stroke-width': 3, 'stroke-linecap': 'round' });
+          el('line', { x1, y1, x2: qx, y2: qy, stroke: C2, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+          el('circle', { cx: x1, cy: y1, r: 3.4, fill: C1 });
+          el('circle', { cx: qx, cy: qy, r: 3.4, fill: C2 });
+        } else {
+          // Closed triangle + vertical orange sum height
+          el('path', { d: `M${cx} ${cy} L${x1.toFixed(1)} ${y1.toFixed(1)} L${qx.toFixed(1)} ${qy.toFixed(1)} Z`, fill: ORANGE, 'fill-opacity': '.12' });
+          el('line', { x1: qx, y1: cy, x2: qx, y2: qy, stroke: ORANGE, 'stroke-width': 1.8, 'stroke-opacity': '.65', 'stroke-dasharray': '2 3' });
+          el('line', { x1: cx, y1: cy, x2: x1, y2: y1, stroke: C1, 'stroke-width': 3, 'stroke-linecap': 'round' });
+          el('line', { x1, y1, x2: qx, y2: qy, stroke: C2, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+          el('line', { x1: cx, y1: cy, x2: qx, y2: qy, stroke: ORANGE, 'stroke-width': 3, 'stroke-linecap': 'round' });
+          el('circle', { cx: x1, cy: y1, r: 3.2, fill: C1 });
+          el('circle', { cx: qx, cy: qy, r: 4, fill: ORANGE });
+        }
+
+        el('circle', { cx, cy, r: 2.4, fill: 'var(--ink)' });
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.getElementById('between-game-svg');
+      const choicesEl = document.getElementById('gb-choices');
+      const submitBtn = document.getElementById('gb-submit-btn');
+      const statusEl = document.getElementById('gb-status');
+      const trackerEl = document.getElementById('gb-tracker');
+      if (!svg || !choicesEl || !submitBtn || !statusEl) return;
+      const optBtns = [...choicesEl.querySelectorAll('button[data-opt]')];
+      const WAVE1 = '#7cc4fa', WAVE2 = '#f48fb1', ORANGE = '#e8a33d';
+      const L = 24, R = 616, cy = 115, sc = 18.5;
+      const rad = d => d * Math.PI / 180;
+      const sx = t => L + t * (R - L);
+
+      function exactSum(a1, p1, a2, p2) {
+        const rx = a1 * Math.cos(rad(p1)) + a2 * Math.cos(rad(p2));
+        const ry = a1 * Math.sin(rad(p1)) + a2 * Math.sin(rad(p2));
+        return { a: Math.hypot(rx, ry), phi: Math.atan2(ry, rx) * 180 / Math.PI, cycles: 2, ok: true };
+      }
+
+      const rounds = [
+        {
+          a1: 2.4, p1: 0, a2: 2.4, p2: 60,
+          options: [
+            { a: 4.16, phi: 0, cycles: 2, hint: 'With equal amplitudes, the summed peaks should fall halfway between the two waves’ peaks.' },
+            exactSum(2.4, 0, 2.4, 60),
+            { a: 1.6, phi: 30, cycles: 2, hint: 'The two waves’ peaks are close together here, so the sum should be taller than either wave.' },
+            { a: 2.0, phi: 60, cycles: 2, hint: 'Check both height and position: the peaks are close, and equal amplitudes place the sum halfway between them.' }
+          ]
+        },
+        {
+          a1: 2.5, p1: 0, a2: 2.5, p2: 150,
+          options: [
+            { a: 3.7, phi: 75, cycles: 2, hint: 'Each wave’s peaks are close to the other’s troughs here, so the sum should be smaller than either wave.' },
+            { a: 0, phi: 0, cycles: 2, hint: 'They only cancel to a flat line when the peaks line up exactly with the troughs (180°).' },
+            exactSum(2.5, 0, 2.5, 150),
+            { a: 1.29, phi: 0, cycles: 2, hint: 'Right height, but with equal amplitudes each summed peak sits halfway between the nearest peaks.' }
+          ]
+        },
+        {
+          a1: 2.4, p1: 20, a2: 2.4, p2: 110,
+          options: [
+            exactSum(2.4, 20, 2.4, 110),
+            { a: 4.8, phi: 65, cycles: 2, hint: 'The sum only reaches twice the amplitude when the two waves’ peaks line up completely.' },
+            { a: 1.6, phi: 65, cycles: 2, hint: 'At 90° apart, the sum should still be taller than a single wave (just less than twice as tall).' },
+            { a: 3.39, phi: 32, cycles: 2, hint: 'Right height, but equal amplitudes put the summed peaks halfway between the two waves.' }
+          ]
+        },
+        {
+          a1: 3.5, p1: 0, a2: 1.5, p2: 90,
+          options: [
+            { a: 3.81, phi: 45, cycles: 2, hint: 'Right height, but with different amplitudes the summed peaks are pulled toward the larger wave, not halfway.' },
+            { a: 3.81, phi: 67, cycles: 2, hint: 'The summed peaks should lean toward the larger wave, not the smaller one.' },
+            { a: 2.2, phi: 23.2, cycles: 2, hint: 'Right position, but at 90° the summed wave is slightly taller than the larger wave.' },
+            exactSum(3.5, 0, 1.5, 90)
+          ]
+        },
+        {
+          a1: 3.6, p1: 0, a2: 1.6, p2: 150,
+          options: [
+            { a: 0, phi: 0, cycles: 2, hint: 'With different amplitudes, the summed wave never flattens to zero.' },
+            exactSum(3.6, 0, 1.6, 150),
+            { a: 2.35, phi: 75, cycles: 2, hint: 'Right height, but the larger wave pulls the summed peaks closer to its own.' },
+            { a: 4.5, phi: 19.9, cycles: 2, hint: 'Each peak is close to the other wave’s trough here, so the sum must be smaller than the larger wave.' }
+          ]
+        },
+        {
+          a1: 3.4, p1: 15, a2: 1.5, p2: 60,
+          options: [
+            { a: 4.62, phi: 28.6, cycles: 4, hint: 'Adding two sinusoids of the same frequency always produces a sinusoid of that same frequency.' },
+            { a: 4.62, phi: 49, cycles: 2, hint: 'Right height, but the summed peaks should sit closer to the larger wave.' },
+            exactSum(3.4, 15, 1.5, 60),
+            { a: 2.4, phi: 28.6, cycles: 2, hint: 'The two waves’ peaks are very close together here, so the sum should be taller than the larger wave.' }
+          ]
+        }
+      ];
+
+      let round = 0, completed = 0, selected = null, solved = false;
+
+      function el(tag, attrs, parent = svg) {
+        const node = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        parent.appendChild(node);
+        return node;
+      }
+
+      function curveD(a, phiDeg, cycles = 2) {
+        const N = 240, p = rad(phiDeg);
+        return Array.from({ length: N + 1 }, (_, i) => {
+          const t = i / N;
+          const v = a * Math.sin(2 * Math.PI * cycles * t + p);
+          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - sc * v).toFixed(1)}`;
+        }).join(' ');
+      }
+
+      function updateTracker() {
+        if (!trackerEl) return;
+        trackerEl.textContent = `${completed}/${rounds.length}`;
+        trackerEl.className = completed >= rounds.length ? 'game-tracker done' : 'game-tracker';
+      }
+
+      function draw() {
+        const r = rounds[round];
+        svg.replaceChildren();
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.32', 'stroke-width': 1 });
+        el('path', { d: curveD(r.a1, r.p1, 2), fill: 'none', stroke: WAVE1, 'stroke-width': 2.2, 'stroke-opacity': '.85', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        el('path', { d: curveD(r.a2, r.p2, 2), fill: 'none', stroke: WAVE2, 'stroke-width': 2.2, 'stroke-opacity': '.85', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        if (selected !== null) {
+          const opt = r.options[selected];
+          el('path', { d: curveD(opt.a, opt.phi, opt.cycles), fill: 'none', stroke: ORANGE, 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        }
+        optBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(selected === i)));
+      }
+
+      optBtns.forEach((btn, i) => btn.addEventListener('click', () => {
+        if (solved) return;
+        selected = i;
+        statusEl.textContent = '';
+        statusEl.className = 'game-status';
+        draw();
+      }));
+
+      submitBtn.addEventListener('click', () => {
+        if (solved) {
+          if (round + 1 >= rounds.length) { round = 0; completed = 0; updateTracker(); }
+          else { round += 1; }
+          selected = null;
+          solved = false;
+          statusEl.textContent = '';
+          statusEl.className = 'game-status';
+          submitBtn.textContent = 'Submit';
+          submitBtn.setAttribute('aria-pressed', 'false');
+          draw();
+          return;
+        }
+        if (selected === null) {
+          statusEl.textContent = 'Choose a candidate first';
+          statusEl.className = 'game-status';
+          return;
+        }
+        const opt = rounds[round].options[selected];
+        if (opt.ok) {
+          solved = true;
+          completed = Math.max(completed, round + 1);
+          updateTracker();
+          const isLast = round + 1 >= rounds.length;
+          statusEl.textContent = isLast ? `All ${rounds.length} matched` : 'Matched';
+          statusEl.className = 'game-status ok';
+          submitBtn.textContent = isLast ? 'Replay' : 'Next';
+          submitBtn.setAttribute('aria-pressed', 'true');
+        } else {
+          statusEl.textContent = opt.hint;
+          statusEl.className = 'game-status';
+        }
+      });
+
+      updateTracker();
       draw();
     })();
   </script>

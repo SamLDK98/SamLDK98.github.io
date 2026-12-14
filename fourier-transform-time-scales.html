@@ -57,6 +57,15 @@
     .ripple-steps button::before { content: ""; width: 13px; height: 13px; border: 1.5px solid var(--dim); border-radius: 50%; }
     .ripple-steps button[aria-pressed="true"]::before { background: #e8a33d; border-color: #e8a33d; }
     .ripple-caption { font-size: 1rem; text-align: center; margin-top: .3rem; }
+    .shimmy-flip-widget { margin: 1.8rem 0 2.6rem; }
+    .shimmy-flip-widget svg { display: block; width: 100%; }
+    .shimmy-flip-widget .wave-point-bar { display: flex; justify-content: center; margin-top: 1.25rem; }
+    .shimmy-flip-widget .wave-point-toggle { display: inline-flex; align-items: center; gap: .55rem; min-height: 36px; padding: .35rem 1.05rem; border: 1px solid rgba(232, 163, 61, .42); border-radius: 999px; background: rgba(255, 255, 255, .03); color: var(--ink); font: inherit; font-size: .92rem; letter-spacing: .01em; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+    .shimmy-flip-widget .wave-point-toggle::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #e8a33d; flex: none; transition: background .15s, border-color .15s, box-shadow .15s; }
+    .shimmy-flip-widget .wave-point-toggle:hover { background: rgba(232, 163, 61, .08); border-color: rgba(232, 163, 61, .75); }
+    .shimmy-flip-widget .wave-point-toggle[aria-pressed="true"] { background: rgba(232, 163, 61, .12); border-color: #e8a33d; color: var(--ink); }
+    .shimmy-flip-widget .wave-point-toggle[aria-pressed="true"]::before { background: #e8a33d; border-color: #e8a33d; box-shadow: 0 0 8px rgba(232, 163, 61, .6); }
+    .shimmy-flip-widget .wave-point-toggle:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
   </style>
 </head>
 <body>
@@ -141,6 +150,18 @@
         <p>Multiplying two sinusoids produces sum- and difference-frequency components. For example, the product of 2 Hz and 3 Hz sinusoids contains 1 Hz and 5 Hz components. Adding those components gives the slower rise and fall with quicker wiggles that we noticed in the product.</p>
         <p>These examples contain a finite set of components. More visible detail does not by itself imply a fractal or an endless hierarchy of smaller waves.</p>
         <p class="next-reading">To see how a signal’s components can be recovered, continue to <a href="fourier-transform-visualisation.html">Fourier Transform Visualisation</a>. For the multiplication explanation, see <a href="fourier-transform-zero-average.html">Why Non-Matching Frequencies Average to Zero</a>.</p>
+      </section>
+      <section>
+        <p>Look at how the summed wave moves as we go through all the possible phases for each condition. With different amplitudes, the wave dips down, moving out left and then back in right, and then pops back up, moving out right then moving left. It&rsquo;s like a circular motion. I think of it as a little shimmy.</p>
+        <figure class="shimmy-flip-widget" data-amps="3.5,1.5">
+          <svg viewBox="0 0 640 156" role="img" aria-label="The orange summed wave for two waves of different amplitudes cycling continuously through phase differences: the wave dips and shimmies left and right without flipping across the centre line."></svg>
+          <div class="wave-point-bar"><button type="button" class="wave-point-toggle" aria-pressed="false">Play</button></div>
+        </figure>
+        <p>Then look at how the equal amplitudes summed wave moves. It dips down moving out left at first, but it never starts moving back in to the right. As the wave hits the centre line, it&rsquo;s like it does a roll into a flip and the peak and trough pop out over the centre line, now moving in the opposite vertical direction, but the same horizontal direction.</p>
+        <figure class="shimmy-flip-widget" data-amps="2.5,2.5">
+          <svg viewBox="0 0 640 156" role="img" aria-label="The orange summed wave for two waves of equal amplitudes cycling continuously through phase differences: the wave moves steadily left, flattens to the centre line at 180 degrees, and flips across it."></svg>
+          <div class="wave-point-bar"><button type="button" class="wave-point-toggle" aria-pressed="false">Play</button></div>
+        </figure>
       </section>
       <nav class="foot-nav" aria-label="Page navigation"><a href="fourier-transform-adding-waves.html">← Adding Waves</a><a href="fourier-transform-visualisation.html">Next: Fourier Transform Visualisation →</a></nav>
     </main>
@@ -228,6 +249,71 @@
       }
       trace.querySelectorAll('[data-stage]').forEach(b => b.addEventListener('click', () => stage(Number(b.dataset.stage))));
       stage(0);
+    })();
+  </script>
+  <script>
+    (() => {
+      const NS = 'http://www.w3.org/2000/svg';
+      const ORANGE = '#e8a33d', PURPLE = '#ce8fff';
+      const x0 = 24, x1 = 616, cy = 92, sc = 11, SPEED = 72; // degrees per second
+      const motion = window.pageMotion;
+
+      document.querySelectorAll('.shimmy-flip-widget').forEach(box => {
+        const svg = box.querySelector('svg');
+        const playBtn = box.querySelector('.wave-point-toggle');
+        if (!svg || !playBtn) return;
+        const [a1, a2] = (box.dataset.amps || '2.5,2.5').split(',').map(Number);
+        let deg = 0, playing = false, visible = false, frame = null, last = null;
+
+        function el(tag, attrs, parent = svg) {
+          const node = document.createElementNS(NS, tag);
+          for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+          parent.appendChild(node);
+          return node;
+        }
+
+        function draw() {
+          svg.replaceChildren();
+          const wrapped = ((deg % 360) + 360) % 360;
+          const phi = deg * Math.PI / 180;
+          const lab = el('text', { x: 320, y: 20, 'text-anchor': 'middle', 'font-size': 16, 'font-family': '"Spectral", Georgia, serif', fill: 'var(--ink)' });
+          [['Δ', { fill: PURPLE }], ['φ', { fill: PURPLE, 'font-style': 'italic' }], [` = ${Math.round(wrapped)}°`, {}]].forEach(([txt, attrs]) => {
+            const ts = el('tspan', attrs, lab);
+            ts.textContent = txt;
+          });
+          el('line', { x1: x0, y1: cy, x2: x1, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.32', 'stroke-width': 1 });
+
+          const N = 240;
+          const d = Array.from({ length: N + 1 }, (_, i) => {
+            const t = i / N;
+            const x = x0 + t * (x1 - x0);
+            const v = a1 * Math.sin(6 * Math.PI * t) + a2 * Math.sin(6 * Math.PI * t + phi);
+            return `${i ? 'L' : 'M'}${x.toFixed(1)} ${(cy - sc * v).toFixed(1)}`;
+          }).join(' ');
+          el('path', { d, fill: 'none', stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        }
+
+        const running = () => playing && !(motion && motion.paused);
+        function tick(now) {
+          if (last !== null) {
+            deg += Math.min(0.1, (now - last) / 1000) * SPEED;
+            draw();
+          }
+          last = now;
+          frame = requestAnimationFrame(tick);
+        }
+        function sync() {
+          const go = running() && visible;
+          if (go && frame === null) { last = null; frame = requestAnimationFrame(tick); }
+          else if (!go && frame !== null) { cancelAnimationFrame(frame); frame = null; last = null; }
+          playBtn.textContent = running() ? 'Pause' : 'Play';
+          playBtn.setAttribute('aria-pressed', String(running()));
+        }
+        playBtn.addEventListener('click', () => { playing = !running(); if (playing && motion && motion.paused) motion.toggle(); sync(); });
+        if (motion && motion.subscribe) motion.subscribe(sync);
+        new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); sync(); }).observe(box);
+        draw(); sync();
+      });
     })();
   </script>
   <script src="g-nav.js"></script>
