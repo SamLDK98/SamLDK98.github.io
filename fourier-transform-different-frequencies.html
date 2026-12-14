@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Adding Waves: Different Frequencies | Fourier Transform | Sam Kirwan</title>
-  <meta name="description" content="Explore how the sum of two waves changes as their frequencies move further apart." />
+  <meta name="description" content="Why two waves of different frequencies add to a new shape: drifting alignment, the slower wave as a moving centre line, and what starting phase changes." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Spectral:ital,wght@0,300;0,400;0,500;1,400&amp;display=swap" rel="stylesheet">
@@ -13,62 +13,49 @@
     h1 { text-wrap: balance; }
     main { padding-bottom: 4rem; }
     .flow > figure { margin: clamp(2rem, 5vw, 2.75rem) 0 0; }
-    .flow > figure + p { margin-top: clamp(2.75rem, 7vw, 4rem); }
+    .flow > figure + p, .flow > .game-box + p { margin-top: clamp(2.75rem, 7vw, 4rem); }
 
-    .workshop-slider { appearance: none; -webkit-appearance: none; display: block; width: min(18rem, 85%); height: 32px; padding: 0; margin: 1.25rem auto 0; background: transparent; cursor: pointer; --accent: #e8a33d; }
-    .workshop-slider.fast-amplitude { --accent: #7aa7ff; }
-    .workshop-slider::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--accent) var(--position, 0%), #fff var(--position, 0%)); }
-    .workshop-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--accent); }
-    .workshop-slider::-moz-range-track { height: 2px; background: #fff; }
-    .workshop-slider::-moz-range-progress { height: 2px; background: var(--accent); }
-    .workshop-slider::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); }
-    .workshop-slider:focus-visible, .next-turn:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
-    .displacement-sketch svg { display: block; width: 100%; }
-    .displacement-sketch text { font: 19px "Spectral", Georgia, serif; text-anchor: middle; }
-    .wave-displacements svg { display: block; width: 100%; }
-    .signed-case-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: .85rem 1.25rem; margin-bottom: 1.5rem; }
-    .signed-case-choices button { min-height: 46px; padding: .65rem .85rem; border: 1px solid var(--hair); border-radius: .2rem; background: transparent; color: var(--dim); font: inherit; font-size: 1.05rem; line-height: 1.3; text-align: center; white-space: nowrap; cursor: pointer; }
-    @media (max-width: 28rem) {
-      .signed-case-choices { gap: .75rem .5rem; }
-      .signed-case-choices button { padding-inline: .4rem; font-size: 1rem; }
-    }
-    .signed-case-choices button:hover, .signed-case-choices button[aria-pressed="true"] { color: var(--ink); border-color: var(--faint); }
-    .signed-case-choices button:focus-visible { outline: 1px solid var(--dim); outline-offset: 4px; }
-    .overlap-wave-toggle { display: block; margin: .5rem auto 0; min-height: 40px; padding: .35rem 1rem; background: transparent; border: 1px solid var(--faint); border-radius: .45rem; color: var(--body); font: inherit; font-size: .95rem; cursor: pointer; }
-    .overlap-wave-toggle:hover, .overlap-wave-toggle[aria-pressed="true"] { border-color: var(--dim); color: var(--ink); }
-    .overlap-wave-toggle:focus-visible { outline: 1px solid var(--dim); outline-offset: 4px; }
-    .signed-case-choices .case-positive { color: #7fcf9a; font-size: 1.35em; line-height: 1; }
-    .signed-case-choices .case-negative { color: #ff5a5f; font-size: 1.35em; line-height: 1; }
-    .sinusoid-case-widget svg { display: block; width: 100%; }
-    .sinusoid-case-widget [hidden] { display: none; }
+    .flow > .section-break { margin-top: clamp(4.5rem, 11vw, 6.5rem); padding: clamp(1.1rem, 3vw, 1.5rem) 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+    .section-break h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.65rem); font-weight: 400; color: var(--ink); }
+    .flow > .section-break + p { margin-top: clamp(1.75rem, 4.5vw, 2.5rem); }
 
-    .signed-point-addition svg { display: block; width: 100%; }
-    .case-strip svg { display: block; width: 100%; max-width: 38rem; margin: 0 auto; }
-    .case-strip svg text { font: 21px "Spectral", Georgia, serif; }
-    .case-strip .cc-sum { fill: var(--ink); }
-    .wave-point-addition svg { display: block; width: 100%; }
-    .wave-point-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1.5rem; margin-top: 1rem; }
-    .wave-point-choices { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1.6rem; }
-    .wave-point-choices button, .wave-point-toggle { display: inline-flex; align-items: center; gap: .45rem; background: none; border: 0; min-height: 44px; padding: .45rem .25rem; color: var(--dim); font: inherit; font-size: .94rem; line-height: 1.3; cursor: pointer; transition: color .2s ease; }
-    .wave-point-choices button::before, .wave-point-toggle::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgba(238, 242, 252, .28); box-shadow: 0 0 0 0 rgba(232, 163, 61, 0); transition: background .2s ease, box-shadow .2s ease; }
-    .wave-point-choices button:hover, .wave-point-toggle:hover { color: var(--ink); }
-    .wave-point-choices button:hover::before, .wave-point-toggle:hover::before { background: rgba(232, 163, 61, .75); box-shadow: 0 0 8px rgba(232, 163, 61, .45); }
-    .wave-point-choices button[aria-pressed="true"], .wave-point-toggle[aria-pressed="true"] { color: var(--ink); }
-    .wave-point-choices button[aria-pressed="true"]::before, .wave-point-toggle[aria-pressed="true"]::before { background: #e8a33d; box-shadow: 0 0 9px rgba(232, 163, 61, .65); }
-    .wave-point-choices button:focus-visible, .wave-point-toggle:focus-visible { outline: 1px solid var(--dim); outline-offset: 4px; }
-    .fixed-phase-circle svg { display: block; width: min(17rem, 100%); margin: 0 auto; }
-    .fixed-phase-circle .fixed-ring { fill: none; stroke: var(--dim); stroke-width: 1.3; }
-    .fixed-phase-circle .fixed-ring-b { fill: none; stroke: var(--dim); stroke-opacity: .45; stroke-width: 1.1; stroke-dasharray: 3 4; }
-    .fixed-phase-circle .fixed-arm { stroke-linecap: round; }
-    .fixed-phase-circle .fixed-sector { fill: #ce8fff; fill-opacity: .1; }
-    .fixed-phase-circle .fixed-arc { fill: none; stroke: #ce8fff; stroke-width: 2; }
-    .fixed-phase-circle .fixed-angle { fill: #ce8fff; font: 18px "Spectral", Georgia, serif; }
-    .fixed-phase-circle .fixed-hit { fill: transparent; cursor: pointer; }
-    .fixed-phase-circle .fixed-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
-    .phase-sweep-widget svg { display: block; width: 100%; }
-    .diff-freq-intro-widget svg, .weave-sketch svg, .freq-gap-widget svg, .role-flip-widget svg { display: block; width: 100%; }
-    .next-lesson { border-top: 1px solid var(--hair); padding-top: 1.5rem; }
-    .next-lesson a { color: var(--ink); text-underline-offset: .25em; }
+    .workshop-slider { appearance: none; -webkit-appearance: none; display: block; width: min(18rem, 85%); height: 36px; padding: 0; margin: 1.85rem auto 0; background: transparent; cursor: pointer; --accent: #e8a33d; }
+    .workshop-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: linear-gradient(to right, var(--accent) var(--position, 0%), rgba(238, 242, 252, .22) var(--position, 0%)); }
+    .workshop-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(232, 163, 61, .35); transition: transform .15s ease, box-shadow .15s ease; }
+    .workshop-slider:hover::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 11px rgba(232, 163, 61, .55); }
+    .workshop-slider::-moz-range-track { height: 4px; border-radius: 999px; background: rgba(238, 242, 252, .22); }
+    .workshop-slider::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--accent); }
+    .workshop-slider::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(232, 163, 61, .35); transition: transform .15s ease, box-shadow .15s ease; }
+    .workshop-slider:hover::-moz-range-thumb { transform: scale(1.12); box-shadow: 0 0 11px rgba(232, 163, 61, .55); }
+    .workshop-slider:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+    .wave-point-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem 1rem; margin-top: 1.5rem; }
+    .wave-point-choices { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .65rem; }
+    .wave-point-choices button, .wave-point-toggle { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: .42rem .95rem; border: 1px solid rgba(232, 163, 61, .42); border-radius: 999px; background: rgba(238, 242, 252, .05); color: var(--ink); font: inherit; font-size: .92rem; line-height: 1.3; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease, transform .12s ease; }
+    .wave-point-choices button { border-color: rgba(238, 242, 252, .22); background: rgba(238, 242, 252, .03); }
+    .wave-point-choices button::before, .wave-point-toggle::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: transparent; border: 1.5px solid #e8a33d; box-shadow: none; transition: background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .wave-point-choices button::before { border-color: rgba(238, 242, 252, .35); }
+    .wave-point-choices button:hover, .wave-point-toggle:hover { background: rgba(232, 163, 61, .14); border-color: #e8a33d; color: var(--ink); }
+    .wave-point-choices button:hover::before, .wave-point-toggle:hover::before { border-color: #e8a33d; }
+    .wave-point-choices button:active, .wave-point-toggle:active { transform: translateY(1px); }
+    .wave-point-choices button[aria-pressed="true"], .wave-point-toggle[aria-pressed="true"] { background: rgba(232, 163, 61, .12); border-color: #e8a33d; color: var(--ink); }
+    .wave-point-choices button[aria-pressed="true"]::before, .wave-point-toggle[aria-pressed="true"]::before { background: #e8a33d; border-color: #e8a33d; box-shadow: 0 0 8px rgba(232, 163, 61, .6); }
+    .wave-point-choices button:focus-visible, .wave-point-toggle:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+    .flow figure svg { display: block; width: 100%; }
+    .phase-sym { color: #ce8fff; }
+    .phase-sym i { font-style: italic; }
+    .key-takeaway { font-size: clamp(1.22rem, 2.8vw, 1.42rem); line-height: 1.5; color: var(--ink); }
+
+    .game-box { position: relative; margin: clamp(3rem, 8vw, 4.5rem) 0 0; padding: clamp(1.85rem, 5vw, 2.75rem); border: 0; border-radius: .75rem; background: rgba(238, 242, 252, .03); }
+    .game-tracker { position: absolute; top: clamp(1.4rem, 4vw, 2.1rem); right: clamp(1.5rem, 4.5vw, 2.4rem); font-family: "IBM Plex Mono", monospace; font-size: .88rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .game-tracker.done { color: #7fcf9a; }
+    .game-prompt { margin: 0 0 1.85rem; padding-right: 3.5rem; }
+    .game-prompt p { margin: 0; }
+    .game-box > figure { margin: 0; }
+    .game-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1.1rem; margin-top: 1.75rem; min-height: 40px; }
+    .game-status { font-size: .96rem; color: var(--ink); text-align: center; }
+    .game-status.ok { color: #7fcf9a; }
   </style>
   <script src="motion-shortcut.js"></script>
 </head>
@@ -82,711 +69,152 @@
       <svg id="diff-freq-intro-svg" viewBox="0 0 640 240" role="img" aria-label="A 1 Hz wave and a 4 Hz wave of the same phase and amplitude on a shared centre line; pressing Add reveals their orange sum."></svg>
       <div class="wave-point-bar"><button type="button" id="diff-freq-intro-toggle" class="wave-point-toggle" aria-pressed="false">Add</button></div>
     </figure>
-    <p>It looks like the centre line has been warped into the shape of the slow wave, with the faster wave oscillating around it.</p>
-    <p>At every instant, adding the faster wave means starting at the slower wave&rsquo;s height and stepping upward where the faster wave is positive, downward where it is negative, and landing right on the slower wave whenever the faster wave crosses zero. So each fast cycle weaves once above the slow curve and once below it.</p>
+    <p>The sum is not a sinusoid. It has a shape of its own.</p>
+
+    <div class="section-break"><h2>Drifting in and out of alignment</h2></div>
+    <p>On the previous page, two waves of the same frequency always added to a single sinusoid.</p>
+    <p>That worked because they complete cycles at the same rate. Their phase difference never changes, so whatever lines up in one cycle lines up the same way in every cycle.</p>
+    <p>Waves of different frequencies complete cycles at different rates. One keeps gaining on the other, so the way they line up keeps changing.</p>
+    <p>Below, each white dot marks the height of the dotted wave at the moment the solid wave reaches a peak. Their sum is shown in orange.</p>
+    <figure class="drift-align-sketch" id="drift-align-fig">
+      <svg id="drift-align-svg" viewBox="0 0 640 330" role="img" aria-label="Top: a solid light blue 4 Hz wave and a dotted pink 4 Hz wave a fixed distance apart; at every solid peak the dotted wave is at the same height, and their orange sum is a steady sinusoid. Bottom: a solid light blue 4 Hz wave and a dotted pink 3 Hz wave; at the solid peaks the dotted wave slides from its peak, to zero, to its trough, to zero and back to its peak. Their orange sum is tall where peaks meet at the start and end, and almost flat in the middle where a peak meets a trough."></svg>
+    </figure>
+    <p>With the same frequency, every dot sits at the same height. With different frequencies, the dots slide from peak, to zero, to trough, and back again.</p>
+    <p>Where a peak meets a peak, the two waves reinforce and the sum is tall. Where a peak meets a trough, they cancel and the sum shrinks.</p>
+    <p>Because the alignment keeps changing, the sum keeps growing and shrinking in a way no single sinusoid can. That is why its shape is new.</p>
+
+    <div class="section-break"><h2>Reading the shape</h2></div>
+    <p>Look again at the sum from the first figure. It looks like the centre line has been warped into the shape of the slow wave, with the faster wave oscillating around it.</p>
+    <p>At every instant, adding the faster wave means starting at the slower wave&rsquo;s height, then stepping upward where the faster wave is positive and downward where it is negative.</p>
+    <p>Whenever the faster wave crosses zero, the sum lands right on the slower wave. So each fast cycle weaves once above the slow curve and once below it.</p>
     <figure class="weave-sketch" id="weave-sketch-fig">
       <svg id="weave-sketch-svg" viewBox="0 0 640 228" role="img" aria-label="Illustration of two cycles of a 4 Hz wave added to the positive arch of a 1 Hz slow wave: green arrows step upward from the dashed slow curve where the fast wave is positive, red arrows step downward where it is negative, and dots mark where the fast wave crosses zero and the sum lands right on the slow curve."></svg>
     </figure>
-    <p>The reason our eyes see the slower wave as the warped centre line&mdash;and not the reverse&mdash;is timescale. During the short time it takes the faster wave to complete one cycle, the slower wave barely changes, acting almost like a temporary flat offset. The wider the gap in frequency, the less the slower wave moves within each fast cycle, and the clearer that riding effect becomes.</p>
+    <p>Our eyes see the slower wave as the warped centre line (and not the reverse) because of timescale.</p>
+    <p>During the short time it takes the faster wave to complete one cycle, the slower wave barely changes. It acts almost like a temporary flat offset.</p>
+    <p>The wider the gap in frequency, the less the slower wave moves within each fast cycle, and the clearer that riding effect becomes.</p>
     <figure class="freq-gap-widget" id="freq-gap-lab">
       <svg id="freq-gap-svg" viewBox="0 0 640 240" role="img" aria-label="A 1 Hz slow wave shown dashed with a faster wave of equal amplitude added to it; dragging the slider increases the faster wave's frequency from 2 Hz to 12 Hz, shrinking one fast cycle and making the ripples riding on the slow wave clearer."></svg>
       <input id="freq-gap-slider" class="workshop-slider" type="range" min="20" max="120" step="1" value="20" autocomplete="off" aria-label="Frequency of the faster wave, from 2 Hz to 12 Hz"/>
-      <div class="wave-point-bar"><button type="button" id="freq-gap-toggle" class="wave-point-toggle" aria-pressed="true">Show as points</button></div>
+      <div class="wave-point-bar"><button type="button" id="freq-gap-toggle" class="wave-point-toggle" aria-pressed="false">Show as points</button></div>
     </figure>
-    <p>Neither wave is permanently the &ldquo;slow&rdquo; or &ldquo;fast&rdquo; one&mdash;those roles depend only on which frequency is lower. Below, Wave A stays fixed at 3 Hz while you vary Wave B from 9 Hz down to 0.5 Hz. Drag the slider past 3 Hz to watch them meet and trade places.</p>
+
+    <div class="section-break"><h2>Which wave is slow?</h2></div>
+    <p>Neither wave is permanently the &ldquo;slow&rdquo; or &ldquo;fast&rdquo; one. Those roles depend only on which frequency is lower.</p>
+    <p>Below, Wave A stays fixed at 3 Hz while you vary Wave B from 9 Hz down to 0.5 Hz. Drag the slider past 3 Hz to watch them meet and trade places.</p>
     <figure class="role-flip-widget" id="role-flip-lab">
       <svg id="role-flip-svg" viewBox="0 0 640 240" role="img" aria-label="Wave A fixed at 3 Hz and Wave B adjustable from 0.5 Hz to 9 Hz at equal amplitude. Above 3 Hz, Wave B rides on the dashed 3 Hz wave; at 3 Hz they reinforce into a pure 3 Hz wave; below 3 Hz the roles flip and Wave A rides on Wave B."></svg>
       <input id="role-flip-slider" class="workshop-slider" type="range" min="5" max="90" step="1" value="60" autocomplete="off" aria-label="Frequency of Wave B, from 0.5 Hz to 9 Hz"/>
     </figure>
-    <p class="next-lesson"><a id="what-is-a-baseline" href="fourier-transform-baseline.html">Baselines and Drift <span aria-hidden="true">→</span></a></p>
-            </div>
+    <p>Close to 3 Hz, neither wave is clearly slower, and the riding picture fades.</p>
+    <p>Instead, the two waves drift in and out of alignment so gradually that the whole sum swells and shrinks over many cycles. That pattern gets a page of its own later.</p>
+    <p>At exactly 3 Hz, the drift stops. The phase difference is fixed again, and the sum collapses back into a single sinusoid.</p>
+
+    <div class="section-break"><h2>What starting phase changes</h2></div>
+    <p>On the previous page, phase difference decided everything. Two equal waves of the same frequency, 180&deg; apart, cancelled to a flat line.</p>
+    <p>With different frequencies, there is no fixed phase difference to set. Whatever phases the two waves start at, the faster wave keeps sliding past the slower one.</p>
+    <p>Shifting the faster wave&rsquo;s starting phase (<span class="phase-sym"><i>&phi;</i></span>) only changes where its ripples land on the slow arch.</p>
+    <figure class="phase-ripple-widget" id="phase-ripple-lab">
+      <svg id="phase-ripple-svg" viewBox="0 0 640 240" role="img" aria-label="A dashed 1 Hz slow wave inside a faint band, with a 6 Hz wave added to it. The slider shifts the 6 Hz wave's starting phase from 0 to 360 degrees: the ripples slide along the slow arch but always reach the edges of the band."></svg>
+      <input id="phase-ripple-slider" class="workshop-slider" type="range" min="0" max="360" step="1" value="0" autocomplete="off" aria-label="Starting phase of the faster wave, in degrees"/>
+    </figure>
+    <p>The fine detail of the shape changes, but the ripples always reach just as far above and below the arch.</p>
+    <p>The two waves can never cancel each other out, because they never stay out of phase.</p>
+    <p class="key-takeaway"><strong>Adding sinusoids of the same frequency always gives back one sinusoid. Adding sinusoids of different frequencies builds a new shape that is not a sinusoid, with each frequency still inside it.</strong></p>
+    <section class="game-box" aria-label="Practice: adding waves of different frequencies">
+      <span class="game-tracker" id="dg-tracker" aria-live="polite">0/6</span>
+      <div class="game-prompt"><p>Two waves of different frequencies are shown below. Inspect the four candidate sums and submit the one that matches.</p></div>
+      <figure class="diff-game" id="diff-game-lab">
+        <svg id="diff-game-svg" viewBox="0 0 640 256" role="img" aria-label="Two component waves of different frequencies in light blue and pink on a shared centre line, with the selected candidate summed wave shown in orange."></svg>
+        <div class="wave-point-bar"><div class="wave-point-choices" id="dg-choices" role="group" aria-label="Candidate summed waves">
+          <button type="button" data-opt="0" aria-pressed="false">1</button>
+          <button type="button" data-opt="1" aria-pressed="false">2</button>
+          <button type="button" data-opt="2" aria-pressed="false">3</button>
+          <button type="button" data-opt="3" aria-pressed="false">4</button>
+        </div></div>
+        <div class="game-actions">
+          <button type="button" id="dg-submit-btn" class="wave-point-toggle" aria-pressed="false">Submit</button>
+          <span class="game-status" id="dg-status" aria-live="polite"></span>
+        </div>
+      </figure>
+    </section>
+      </div>
     </main>
   </div>
   <script>
-    (() => {
-      const box = document.querySelector('.case-strip'); if (!box) return;
-      const slider = box.querySelector('input'), cols = [...box.querySelectorAll('.case-col')];
-      const cases = [[2,3],[3,-2],[2,-3],[-2,-3],[2,-2]], U = 22, Y0 = 150, y = v => Y0 - U * v;
-      const fmt = v => v === 0 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v);
-      function draw() {
-        const p = Number(slider.value) / 100;
-        cols.forEach((col, i) => {
-          const [a, b] = cases[i], x = Number(col.dataset.x);
-          const fc = a > 0 ? '#3b9660' : '#b83d42', sc = b > 0 ? '#7fcf9a' : '#ff5a5f';
-          const y1 = y(a);
-          const yTail = y(p * a), yTip = y(p * a + b);
-
-          const first = col.querySelector('.cc-first');
-          first.setAttribute('x1', x); first.setAttribute('x2', x);
-          first.setAttribute('y1', Y0); first.setAttribute('y2', y1);
-          first.setAttribute('stroke', fc);
-
-          const firstDot = col.querySelector('.cc-first-dot');
-          firstDot.setAttribute('cx', x); firstDot.setAttribute('cy', y1);
-          firstDot.setAttribute('fill', fc);
-
-          const second = col.querySelector('.cc-second');
-          second.setAttribute('x1', x); second.setAttribute('x2', x);
-          second.setAttribute('y1', yTail); second.setAttribute('y2', yTip);
-          second.setAttribute('stroke', sc);
-
-          const tail = col.querySelector('.cc-second-tail');
-          tail.setAttribute('cx', x); tail.setAttribute('cy', yTail);
-          tail.setAttribute('stroke', sc);
-          tail.style.opacity = p > 0.05 ? 1 : 0;
-
-          const point = col.querySelector('.cc-end');
-          point.setAttribute('cx', x); point.setAttribute('cy', yTip);
-          point.setAttribute('fill', sc);
-          point.setAttribute('stroke', p > 0.9 ? 'var(--ink)' : 'none');
-          point.setAttribute('stroke-width', p > 0.9 ? '1.5' : '0');
-
-          const ta = col.querySelector('.cc-a'), tb = col.querySelector('.cc-b');
-          ta.textContent = fmt(a); ta.style.fill = fc; tb.textContent = fmt(b); tb.style.fill = sc;
-          col.querySelector('.cc-eq').setAttribute('x', x);
-          const sum = col.querySelector('.cc-sum');
-          sum.setAttribute('x', x); sum.textContent = '= ' + fmt(a + b); sum.style.opacity = p;
-        });
-        slider.style.setProperty('--position', `${p * 100}%`);
-        slider.setAttribute('aria-valuetext', `${Math.round(p * 100)} percent moved onto the end of the first displacement.${p === 1 ? ' Final displacements: plus 5, plus 1, minus 1, minus 5, and zero.' : ''}`);
-      }
-      slider.addEventListener('input', draw); draw();
-    })();
-  </script>
-  <script>
-    document.querySelectorAll('.sinusoid-case-widget').forEach((box, widgetIdx) => {
-      const NS = 'http://www.w3.org/2000/svg';
-      const svg = box.querySelector('svg'), slider = box.querySelector('input');
-      const fullCycle = box.dataset.fullCycle === 'true';
-      const buttons = [...box.querySelectorAll('[data-case]')];
-      const cases = fullCycle ? [[2, 3]] : buttons.map(button => button.dataset.case.split(',').map(Number));
-      const toggle = box.querySelector('.sinusoid-sum-toggle');
-      const SUM_COLOR = '#e8a33d', L = 24, R = 616;
-      const H = fullCycle ? 240 : 220, cy = fullCycle ? 135 : 110, sc = fullCycle ? 17 : 18;
-      const sx = t => L + t * (R - L);
-      const waveShape = t => Math.sin((fullCycle ? 2 : 1) * Math.PI * t);
-      let selected = 0, asWave = true;
-      const color = (v, light) => v >= 0 ? (light ? '#7fcf9a' : '#3b9660') : (light ? '#ff5a5f' : '#b83d42');
-      function el(tag, attrs, parent = svg) {
+    // Shared drawing helpers for every figure on this page.
+    const NS = 'http://www.w3.org/2000/svg';
+    const POS = '#7fcf9a', NEG = '#ff5a5f', ORANGE = '#e8a33d', PURPLE = '#ce8fff';
+    const SERIF = '"Spectral", Georgia, serif';
+    const TAU = 2 * Math.PI;
+    function maker(svg) {
+      return (tag, attrs, parent = svg) => {
         const node = document.createElementNS(NS, tag);
         for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
         parent.appendChild(node);
         return node;
+      };
+    }
+    function label(el, x, y, text, fill = 'var(--ink)', anchor = 'start', size = 15) {
+      const node = el('text', { x: (+x).toFixed(1), y: (+y).toFixed(1), fill, 'text-anchor': anchor, 'font-size': size, 'font-family': SERIF });
+      node.textContent = text;
+      return node;
+    }
+    // Path of y = fn(t) for t in [t0, t1], mapped through X(t) and Y(value).
+    function pathD(fn, X, Y, t0, t1, n) {
+      return Array.from({ length: n + 1 }, (_, i) => {
+        const t = t0 + (t1 - t0) * i / n;
+        return `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(fn(t)).toFixed(1)}`;
+      }).join(' ');
+    }
+    // Draws y = yFn(t), green where signFn(t) > 0 and red where it is negative.
+    function signedPath(el, yFn, signFn, X, Y, t0, t1, n, attrs) {
+      let run = [], sign = null;
+      const flush = () => {
+        if (run.length > 1) el('path', Object.assign({ d: run.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' '), fill: 'none', stroke: sign > 0 ? POS : NEG, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, attrs));
+      };
+      for (let i = 0; i <= n; i++) {
+        const t = t0 + (t1 - t0) * i / n, v = signFn(t);
+        const sg = v > 1e-9 ? 1 : v < -1e-9 ? -1 : (sign ?? 1);
+        const q = [X(t), Y(yFn(t))];
+        if (sign !== null && sg !== sign) { run.push(q); flush(); run = [q]; }
+        sign = sg; run.push(q);
       }
-      function addSignLabel(x, y, sign, col) {
-        const text = el('text', { x, y, 'text-anchor': 'middle', fill: 'var(--dim)', 'font-size': 18, 'font-family': '"Spectral", Georgia, serif' });
-        const parts = ['(', sign, ') + (', sign, ') = (', sign, ')'];
-        parts.forEach(part => {
-          const tspan = el('tspan', part === sign ? { fill: col, 'font-size': 22 } : {}, text);
-          tspan.textContent = part;
-        });
-      }
-      function addFullCycleGradients() {
-        const defs = el('defs', {});
-        const split = `${((cy / H) * 100).toFixed(3)}%`;
-        const makeGrad = (id, pos, neg) => {
-          const g = el('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: H }, defs);
-          el('stop', { offset: split, 'stop-color': pos }, g);
-          el('stop', { offset: split, 'stop-color': neg }, g);
-        };
-        makeGrad(`scw-w1-${widgetIdx}`, '#3b9660', '#b83d42');
-        makeGrad(`scw-w2-${widgetIdx}`, '#7fcf9a', '#ff5a5f');
-      }
-      function curveD(amp) {
-        return Array.from({ length: 201 }, (_, i) => {
-          const t = i / 200;
-          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - sc * amp * waveShape(t)).toFixed(1)}`;
-        }).join(' ');
-      }
-      function draw() {
-        const [a, b] = cases[selected], p = Number(slider.value) / 100;
-        svg.replaceChildren();
-        if (fullCycle) {
-          addSignLabel(sx(0.25), 24, '+', '#7fcf9a');
-          addSignLabel(sx(0.75), 24, '−', '#ff5a5f');
-          if (asWave) addFullCycleGradients();
-        }
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
-        if (asWave) {
-          const stroke1 = fullCycle ? `url(#scw-w1-${widgetIdx})` : color(a, false);
-          const stroke2 = fullCycle ? `url(#scw-w2-${widgetIdx})` : color(b, true);
-          el('path', { d: curveD(a), fill: 'none', stroke: stroke1, 'stroke-width': 2.2, 'stroke-opacity': (0.65 - 0.25 * p).toFixed(3), 'stroke-linecap': 'round' });
-          if (p > 0.02) {
-            el('path', { d: curveD(b), fill: 'none', stroke: stroke2, 'stroke-width': 1.4, 'stroke-opacity': (0.28 * (1 - 0.5 * p)).toFixed(3), 'stroke-dasharray': '3 4', 'stroke-linecap': 'round' });
-          }
-          const movedD = curveD(p * a + b);
-          if (p < 0.99) {
-            el('path', { d: movedD, fill: 'none', stroke: stroke2, 'stroke-width': 2.2, 'stroke-opacity': (1 - p).toFixed(3), 'stroke-linecap': 'round' });
-          }
-          if (p > 0.01) {
-            el('path', { d: movedD, fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.5, 'stroke-opacity': p.toFixed(3), 'stroke-linecap': 'round' });
-          }
-        } else {
-          el('path', { d: curveD(a), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': (0.18 * (1 - 0.5 * p)).toFixed(3), 'stroke-width': 1.2, 'stroke-dasharray': '3 4' });
-          if (p < 0.95) {
-            el('path', { d: curveD(b), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': (0.18 * (1 - p)).toFixed(3), 'stroke-width': 1.2, 'stroke-dasharray': '2 3' });
-          }
-          const steps = fullCycle ? 28 : 24;
-          for (let i = 1; i < steps; i++) {
-            const t = i / steps, x = sx(t), sine = waveShape(t);
-            if (Math.abs(sine) < 1e-6) continue;
-            const first = a * sine, second = b * sine;
-            const fc = color(first, false), scCol = color(second, true);
-            const y1 = cy - sc * first;
-            const yTail = cy - sc * (p * first);
-            const yTip = cy - sc * (p * first + second);
-            el('line', { x1: x, y1: cy, x2: x, y2: y1, stroke: fc, 'stroke-width': 5, 'stroke-opacity': '.45', 'stroke-linecap': 'round' });
-            el('circle', { cx: x, cy: y1, r: 3.2, fill: fc });
-            el('line', { x1: x, y1: yTail, x2: x, y2: yTip, stroke: scCol, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
-            el('circle', { cx: x, cy: yTip, r: 3.2, fill: p > 0.92 ? SUM_COLOR : scCol });
-          }
-          if (p > 0.7) {
-            const alpha = ((p - 0.7) / 0.3) * 0.95;
-            el('path', { d: curveD(a + b), fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.4, 'stroke-opacity': alpha.toFixed(3), 'stroke-linecap': 'round' });
-          }
-        }
-        toggle.setAttribute('aria-pressed', String(asWave));
-        toggle.textContent = asWave ? 'Show as points' : 'Show as waves';
-        slider.style.setProperty('--position', `${p * 100}%`);
-        slider.setAttribute('aria-valuetext', `${Math.round(p * 100)} percent placed end-to-end. Signed amplitudes ${a} and ${b}; summed amplitude ${a + b}.`);
-      }
-      const circleEl = box.dataset.circle ? document.getElementById(box.dataset.circle) : null;
-      buttons.forEach((button, i) => button.addEventListener('click', () => {
-        selected = i;
-        buttons.forEach((item, j) => item.setAttribute('aria-pressed', String(i === j)));
-        if (circleEl) {
-          const [a, b] = cases[selected];
-          circleEl.dispatchEvent(new CustomEvent('phaseamplitudes', { detail: [Math.abs(a), Math.abs(b)] }));
-        }
-        draw();
-      }));
-      toggle.addEventListener('click', () => {
-        asWave = !asWave;
-        draw();
-      });
-      slider.addEventListener('input', draw);
-      draw();
-    });
-  </script>
-
-  <script>
-    (() => {
-      const svg = document.getElementById('freq-gap-svg');
-      const slider = document.getElementById('freq-gap-slider');
-      const toggle = document.getElementById('freq-gap-toggle');
-      if (!svg || !slider) return;
-      const NS = 'http://www.w3.org/2000/svg';
-      const POS = '#7fcf9a', NEG = '#ff5a5f', SUM_COLOR = '#e8a33d';
-      const L = 24, R = 616, cy = 128, amp = 42;
-      const sx = t => L + t * (R - L);
-      const slow = t => Math.sin(2 * Math.PI * 1 * t);
-      let asWave = true;
-      function el(tag, attrs, parent = svg) {
-        const node = document.createElementNS(NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        parent.appendChild(node);
-        return node;
-      }
-      function segPath(fn, t0, t1, steps) {
-        return Array.from({ length: steps + 1 }, (_, i) => {
-          const t = t0 + (t1 - t0) * i / steps;
-          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - amp * fn(t)).toFixed(1)}`;
-        }).join(' ');
-      }
-      function draw() {
-        const f = Number(slider.value) / 10;
-        const fast = t => Math.sin(2 * Math.PI * f * t);
-        const sum = t => slow(t) + fast(t);
-        const fLabel = f % 1 === 0 ? f.toFixed(0) : f.toFixed(1);
-        svg.replaceChildren();
-
-        // Highlight one full cycle of the faster wave [0, 1/f]
-        const cycleW = sx(1 / f) - L;
-        el('rect', { x: L, y: 34, width: cycleW.toFixed(1), height: 190, fill: 'var(--ink)', 'fill-opacity': '.055' });
-        el('line', { x1: sx(1 / f).toFixed(1), y1: 34, x2: sx(1 / f).toFixed(1), y2: 224, stroke: 'var(--dim)', 'stroke-opacity': '.3', 'stroke-dasharray': '2 4' });
-
-        // Top readout
-        const title = el('text', { x: L, y: 20, fill: 'var(--dim)', 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
-        title.textContent = `1 Hz + ${fLabel} Hz`;
-        const bandNote = el('text', { x: L + 6, y: 49, fill: 'var(--dim)', 'fill-opacity': '.75', 'font-size': 13, 'font-family': '"Spectral", Georgia, serif' });
-        bandNote.textContent = '1 fast cycle';
-
-        // Flat centre line at 0
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
-
-        // Dashed 1 Hz slow wave (the warped centre line)
-        el('path', { d: segPath(slow, 0, 1, 200), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.42', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
-
-        if (asWave) {
-          // Sum curve coloured green where fast > 0 (above slow) and red where fast < 0 (below slow)
-          const halfCycles = Math.ceil(2 * f);
-          for (let k = 0; k < halfCycles; k++) {
-            const t0 = k / (2 * f);
-            const t1 = Math.min((k + 1) / (2 * f), 1);
-            if (t1 - t0 < 1e-6) break;
-            const steps = Math.max(12, Math.ceil((t1 - t0) * 320));
-            el('path', {
-              d: segPath(sum, t0, t1, steps),
-              fill: 'none',
-              stroke: k % 2 === 0 ? POS : NEG,
-              'stroke-width': 2.4,
-              'stroke-linecap': 'round',
-              'stroke-linejoin': 'round'
-            });
-          }
-        } else {
-          // Points view: vertical green/red steps from the slow curve to the sum
-          el('path', { d: segPath(sum, 0, 1, 360), fill: 'none', stroke: SUM_COLOR, 'stroke-opacity': '.32', 'stroke-width': 1.4, 'stroke-dasharray': '2 3' });
-          const count = Math.min(84, Math.max(36, Math.round(f * 8)));
-          for (let i = 1; i < count; i++) {
-            const t = i / count, x = sx(t);
-            const ySlow = cy - amp * slow(t);
-            const b = fast(t);
-            const ySum = cy - amp * (slow(t) + b);
-            const col = b >= 0 ? POS : NEG;
-            if (Math.abs(b) > 1e-4) {
-              el('line', { x1: x.toFixed(1), y1: ySlow.toFixed(1), x2: x.toFixed(1), y2: ySum.toFixed(1), stroke: col, 'stroke-width': 2, 'stroke-linecap': 'round' });
-            }
-            el('circle', { cx: x.toFixed(1), cy: ySum.toFixed(1), r: 2.8, fill: col });
-          }
-        }
-
-        const pct = ((Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min))) * 100;
-        slider.style.setProperty('--position', `${pct}%`);
-        slider.setAttribute('aria-valuetext', `1 Hz plus ${fLabel} Hz`);
-      }
-      if (toggle) {
-        toggle.addEventListener('click', () => {
-          asWave = !asWave;
-          toggle.setAttribute('aria-pressed', String(asWave));
-          toggle.textContent = asWave ? 'Show as points' : 'Show as waves';
-          draw();
-        });
-      }
-      slider.addEventListener('input', draw);
-      draw();
-    })();
+      flush();
+    }
+    function setPosition(slider) {
+      const pct = (Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min)) * 100;
+      slider.style.setProperty('--position', `${pct}%`);
+    }
   </script>
   <script>
-    (() => {
-      const NS = 'http://www.w3.org/2000/svg';
-      const svg = document.getElementById('wave-displacements');
-      const toggle = document.getElementById('wave-displacements-toggle');
-      if (!svg || !toggle) return;
-      const POS = '#7fcf9a', NEG = '#ff5a5f';
-      let showWave = false;
-      function el(tag, attrs) {
-        const node = document.createElementNS(NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        svg.appendChild(node);
-        return node;
-      }
-      function draw() {
-        svg.replaceChildren();
-        const L = 24, R = 616, cy = 90, amp = 66;
-        const sx = t => L + t * (R - L);
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
-        const count = 28;
-        const stemOpacity = showWave ? 0.28 : 1;
-        const dotOpacity = showWave ? 0.45 : 1;
-        for (let i = 1; i < count; i++) {
-          const t = i / count;
-          const v = Math.sin(2 * Math.PI * t);
-          if (Math.abs(v) < 1e-6) continue;
-          const x = sx(t), y = cy - amp * v;
-          const col = v >= 0 ? POS : NEG;
-          el('line', { x1: x, y1: cy, x2: x, y2: y, stroke: col, 'stroke-width': 1.8, 'stroke-opacity': stemOpacity, 'stroke-linecap': 'round' });
-          el('circle', { cx: x, cy: y, r: 3, fill: col, 'fill-opacity': dotOpacity });
-        }
-        if (showWave) {
-          const half = (t0, t1, col) => {
-            const d = Array.from({ length: 121 }, (_, i) => {
-              const t = t0 + (t1 - t0) * i / 120;
-              return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - amp * Math.sin(2 * Math.PI * t)).toFixed(1)}`;
-            }).join(' ');
-            el('path', { d, fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-          };
-          half(0, 0.5, POS);
-          half(0.5, 1, NEG);
-        }
-      }
-      toggle.addEventListener('click', () => {
-        showWave = !showWave;
-        toggle.setAttribute('aria-pressed', String(showWave));
-        toggle.textContent = showWave ? 'Hide wave' : 'Show wave';
-        draw();
-      });
-      draw();
-    })();
-  </script>
-  <script>
-    (() => {
-      const NS = 'http://www.w3.org/2000/svg';
-      const svg = document.getElementById('wave-point-addition');
-      const slider = document.getElementById('wave-point-progress');
-      const viewToggle = document.getElementById('wave-point-view-toggle');
-      const buttons = [...document.querySelectorAll('[data-wpa]')];
-      if (!svg || !slider) return;
-      const SUM_COLOR = '#e8a33d';
-      const pairs = [
-        [t => 2 * Math.sin(2 * Math.PI * t), t => 1 * Math.sin(2 * Math.PI * t)],
-        [t => 2 * Math.sin(2 * Math.PI * t), t => -2 * Math.sin(2 * Math.PI * t)],
-        [t => 1.8 * Math.sin(2 * Math.PI * t), t => 1.0 * Math.sin(4 * Math.PI * t)]
-      ];
-      let mode = 0, asWave = true;
-      const L = 24, R = 616, cy = 110, sc = 26, count = 28;
-      const sx = t => L + t * (R - L);
-      function el(tag, attrs, parent = svg) {
-        const node = document.createElementNS(NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        parent.appendChild(node);
-        return node;
-      }
-      function addGradients() {
-        const defs = el('defs', {});
-        const makeGrad = (id, pos, neg) => {
-          const g = el('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: 220 }, defs);
-          el('stop', { offset: '50%', 'stop-color': pos }, g);
-          el('stop', { offset: '50%', 'stop-color': neg }, g);
-        };
-        makeGrad('wpa-w1-grad', '#3b9660', '#b83d42');
-        makeGrad('wpa-w2-grad', '#7fcf9a', '#ff5a5f');
-      }
-      function curveD(fn) {
-        return Array.from({ length: 201 }, (_, i) => {
-          const t = i / 200;
-          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - sc * fn(t)).toFixed(1)}`;
-        }).join(' ');
-      }
-      // draw yFn as a curve coloured by the sign of signFn (green positive, red negative)
-      function signedPaths(yFn, signFn, attrs) {
-        const N = 400;
-        let run = [], sign = null;
-        const flush = () => {
-          if (run.length > 1) el('path', Object.assign({ d: run.map((pt, i) => `${i ? 'L' : 'M'}${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`).join(' '), fill: 'none', stroke: sign > 0 ? '#7fcf9a' : '#ff5a5f', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, attrs));
-        };
-        for (let i = 0; i <= N; i++) {
-          const t = i / N, v = signFn(t), sg = v > 1e-9 ? 1 : v < -1e-9 ? -1 : sign;
-          const pt = [sx(t), cy - sc * yFn(t)];
-          if (sign !== null && sg !== sign) { run.push(pt); flush(); run = [pt]; sign = sg; continue; }
-          if (sign === null) sign = sg;
-          run.push(pt);
-        }
-        flush();
-      }
-      function draw() {
-        const p = Number(slider.value) / 100;
-        const [w1, w2] = pairs[mode];
-        svg.replaceChildren();
-        if (asWave) addGradients();
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
-        if (asWave) {
-          el('path', { d: curveD(w1), fill: 'none', stroke: 'url(#wpa-w1-grad)', 'stroke-width': 2.2, 'stroke-opacity': (0.65 - 0.25 * p).toFixed(3), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-          if (p > 0.02) {
-            signedPaths(w2, w2, { 'stroke-width': 1.4, 'stroke-opacity': (0.28 * (1 - 0.5 * p)).toFixed(3), 'stroke-dasharray': '3 4' });
-          }
-          const movedD = curveD(t => p * w1(t) + w2(t));
-          if (p < 0.99) {
-            signedPaths(t => p * w1(t) + w2(t), w2, { 'stroke-width': 2.2, 'stroke-opacity': (1 - p).toFixed(3) });
-          }
-          if (p > 0.01) {
-            el('path', { d: movedD, fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.5, 'stroke-opacity': p.toFixed(3), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-          }
-        } else {
-          el('path', { d: curveD(w1), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': (0.18 * (1 - 0.5 * p)).toFixed(3), 'stroke-width': 1.2, 'stroke-dasharray': '3 4' });
-          if (p < 0.95) {
-            el('path', { d: curveD(w2), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': (0.18 * (1 - p)).toFixed(3), 'stroke-width': 1.2, 'stroke-dasharray': '2 3' });
-          }
-          for (let i = 1; i < count; i++) {
-            const t = i / count, x = sx(t);
-            const a = w1(t), b = w2(t);
-            const fc = a >= 0 ? '#3b9660' : '#b83d42';
-            const scCol = b >= 0 ? '#7fcf9a' : '#ff5a5f';
-            const y1 = cy - sc * a;
-            const yTail = cy - sc * (p * a);
-            const yTip = cy - sc * (p * a + b);
-            if (Math.abs(a) > 1e-6) {
-              el('line', { x1: x, y1: cy, x2: x, y2: y1, stroke: fc, 'stroke-width': 5, 'stroke-opacity': '.45', 'stroke-linecap': 'round' });
-              el('circle', { cx: x, cy: y1, r: 3.2, fill: fc });
-            }
-            if (Math.abs(b) > 1e-6) {
-              el('line', { x1: x, y1: yTail, x2: x, y2: yTip, stroke: scCol, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
-            }
-            el('circle', {
-              cx: x, cy: yTip, r: 3.2,
-              fill: p > 0.92 ? SUM_COLOR : scCol
-            });
-          }
-          if (p > 0.7) {
-            const alpha = ((p - 0.7) / 0.3) * 0.95;
-            el('path', { d: curveD(t => w1(t) + w2(t)), fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.4, 'stroke-opacity': alpha.toFixed(3), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-          }
-        }
-        slider.style.setProperty('--position', `${p * 100}%`);
-      }
-      buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-          mode = Number(btn.dataset.wpa);
-          buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-          draw();
-        });
-      });
-      if (viewToggle) {
-        viewToggle.addEventListener('click', () => {
-          asWave = !asWave;
-          viewToggle.setAttribute('aria-pressed', String(asWave));
-          viewToggle.textContent = asWave ? 'Show as points' : 'Show as waves';
-          draw();
-        });
-      }
-      slider.addEventListener('input', draw);
-      draw();
-    })();
-  </script>
-  <script>
-    (() => {
-      function resetSliders() {
-        document.querySelectorAll('input.workshop-slider').forEach(slider => {
-          slider.value = slider.defaultValue || slider.min || '0';
-          slider.dispatchEvent(new Event('input'));
-        });
-      }
-      resetSliders();
-      window.addEventListener('pageshow', resetSliders);
-    })();
-  </script>
-  <script>
-    (() => {
-      const NS = 'http://www.w3.org/2000/svg';
-      const svg = document.getElementById('phase-sweep-svg');
-      const slider = document.getElementById('phase-sweep-slider');
-      const toggle = document.getElementById('phase-sweep-toggle');
-      if (!svg || !slider) return;
-      const SUM_COLOR = '#e8a33d';
-      const cx = 86, cy = 110, R = 56;
-      const WL = 186, WR = 620, sc = 40;
-      const sx = t => WL + t * (WR - WL);
-      let asWave = true;
-      function el(tag, attrs, parent = svg) {
-        const node = document.createElementNS(NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        parent.appendChild(node);
-        return node;
-      }
-      function addGradients() {
-        const defs = el('defs', {});
-        const makeGrad = (id, pos, neg) => {
-          const g = el('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: 220 }, defs);
-          el('stop', { offset: '50%', 'stop-color': pos }, g);
-          el('stop', { offset: '50%', 'stop-color': neg }, g);
-        };
-        makeGrad('ps-w1-grad', '#3b9660', '#b83d42');
-        makeGrad('ps-w2-grad', '#7fcf9a', '#ff5a5f');
-      }
-      function curveD(fn) {
-        return Array.from({ length: 241 }, (_, i) => {
-          const t = i / 240;
-          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - sc * fn(t)).toFixed(1)}`;
-        }).join(' ');
-      }
-      function draw() {
-        const deg = Number(slider.value);
-        const phi = deg * Math.PI / 180;
-        const w1 = t => Math.sin(4 * Math.PI * t);
-        const w2 = t => Math.sin(4 * Math.PI * t + phi);
-        svg.replaceChildren();
-        if (asWave) addGradients();
-
-        // Phase circle on the left
-        el('line', { x1: cx - R - 14, y1: cy, x2: cx + R + 14, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.2', 'stroke-width': 1 });
-        el('circle', { cx, cy, r: R, fill: 'none', stroke: 'var(--dim)', 'stroke-width': 1.2 });
-        const arcR = 24;
-        const x1 = cx + R, y1 = cy;
-        const x2 = cx + R * Math.cos(phi), y2 = cy - R * Math.sin(phi);
-        if (deg > 0 && deg < 360) {
-          const ax0 = cx + arcR, ay0 = cy;
-          const ax1 = cx + arcR * Math.cos(phi), ay1 = cy - arcR * Math.sin(phi);
-          const large = deg > 180 ? 1 : 0;
-          el('path', { d: `M${cx} ${cy} L${ax0} ${ay0} A${arcR} ${arcR} 0 ${large} 0 ${ax1} ${ay1} Z`, fill: '#ce8fff', 'fill-opacity': '.12' });
-          el('path', { d: `M${ax0} ${ay0} A${arcR} ${arcR} 0 ${large} 0 ${ax1} ${ay1}`, fill: 'none', stroke: '#ce8fff', 'stroke-width': 1.8 });
-        } else if (deg === 360) {
-          el('circle', { cx, cy, r: arcR, fill: '#ce8fff', 'fill-opacity': '.12', stroke: '#ce8fff', 'stroke-width': 1.8 });
-        }
-        el('line', { x1: cx, y1: cy, x2: x1, y2: y1, stroke: '#3b9660', 'stroke-width': 2.8, 'stroke-linecap': 'round' });
-        el('circle', { cx: x1, cy: y1, r: 4, fill: '#3b9660' });
-        const c2 = Math.sin(phi) >= -1e-6 ? '#7fcf9a' : '#ff5a5f';
-        el('line', { x1: cx, y1: cy, x2: x2, y2: y2, stroke: c2, 'stroke-width': 2, 'stroke-linecap': 'round' });
-        el('circle', { cx: x2, cy: y2, r: 3.6, fill: c2 });
-        const degLabel = el('text', { x: cx, y: cy + R + 28, 'text-anchor': 'middle', fill: '#ce8fff', 'font-size': 17, 'font-family': '"Spectral", Georgia, serif' });
-        degLabel.textContent = `${deg}°`;
-
-        // Waves on the right
-        el('line', { x1: WL, y1: cy, x2: WR, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
-        if (asWave) {
-          el('path', { d: curveD(w1), fill: 'none', stroke: 'url(#ps-w1-grad)', 'stroke-width': 1.8, 'stroke-opacity': '.5', 'stroke-linecap': 'round' });
-          el('path', { d: curveD(w2), fill: 'none', stroke: 'url(#ps-w2-grad)', 'stroke-width': 1.8, 'stroke-opacity': '.55', 'stroke-dasharray': '4 3', 'stroke-linecap': 'round' });
-          el('path', { d: curveD(t => w1(t) + w2(t)), fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-        } else {
-          el('path', { d: curveD(w1), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.14', 'stroke-width': 1, 'stroke-dasharray': '3 4' });
-          el('path', { d: curveD(w2), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.14', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
-          const count = 32;
-          for (let i = 1; i < count; i++) {
-            const t = i / count, x = sx(t);
-            const a = w1(t), b = w2(t);
-            const fc = a >= 0 ? '#3b9660' : '#b83d42';
-            const scCol = b >= 0 ? '#7fcf9a' : '#ff5a5f';
-            const y1w = cy - sc * a;
-            const yTip = cy - sc * (a + b);
-            if (Math.abs(a) > 1e-6) {
-              el('line', { x1: x, y1: cy, x2: x, y2: y1w, stroke: fc, 'stroke-width': 4.5, 'stroke-opacity': '.45', 'stroke-linecap': 'round' });
-              el('circle', { cx: x, cy: y1w, r: 2.6, fill: fc });
-            }
-            if (Math.abs(b) > 1e-6) {
-              el('line', { x1: x, y1: y1w, x2: x, y2: yTip, stroke: scCol, 'stroke-width': 2, 'stroke-linecap': 'round' });
-            }
-            el('circle', { cx: x, cy: yTip, r: 3, fill: SUM_COLOR });
-          }
-          el('path', { d: curveD(t => w1(t) + w2(t)), fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.2, 'stroke-opacity': '.85', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-        }
-        slider.style.setProperty('--position', `${(deg / 360) * 100}%`);
-        slider.setAttribute('aria-valuetext', `${deg} degrees phase difference`);
-      }
-      if (toggle) {
-        toggle.addEventListener('click', () => {
-          asWave = !asWave;
-          toggle.setAttribute('aria-pressed', String(asWave));
-          toggle.textContent = asWave ? 'Show as points' : 'Show as waves';
-          draw();
-        });
-      }
-      slider.addEventListener('input', draw);
-      draw();
-    })();
-  </script>
-  <script>
-    (() => {
-      document.querySelectorAll('.fixed-phase-circle').forEach(box => {
-        const q = selector => box.querySelector(selector), hit = q('.fixed-hit');
-        const motion = window.pageMotion;
-        const separation = Number(box.dataset.separation) * Math.PI / 180;
-        const initAmps = (box.dataset.amplitudes || '3,3').split(',').map(Number);
-        let rA = initAmps[0] * 30, rB = initAmps[1] * 30;
-        let targetA = rA, targetB = rB;
-        let angle = Math.PI / 6, paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let visible = false, last = null, frame = null;
-        const cx = 150, cy = 130;
-        const point = (a, radius) => [cx + radius * Math.cos(a), cy - radius * Math.sin(a)];
-        const set = (el, attrs) => { for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value); };
-        const ringA = q('.fixed-ring'), ringB = q('.fixed-ring-b');
-        function draw() {
-          ringA.setAttribute('r', rA.toFixed(1));
-          if (ringB) {
-            ringB.setAttribute('r', rB.toFixed(1));
-            ringB.style.display = Math.abs(rA - rB) < 0.5 ? 'none' : '';
-          }
-          for (const [name, a, rad, light] of [['a', angle, rA, false], ['b', angle + separation, rB, true]]) {
-            const [x, y] = point(a, rad);
-            const col = Math.sin(a) >= 0 ? (light ? '#7fcf9a' : '#3b9660') : (light ? '#ff5a5f' : '#b83d42');
-            set(q(`[data-fixed-arm="${name}"]`), { x2: x, y2: y, stroke: col });
-            set(q(`[data-fixed-tip="${name}"]`), { cx: x, cy: y, fill: col });
-            set(q(`[data-fixed-proj="${name}"]`), { x1: x, y1: cy, x2: x, y2: y, stroke: col });
-          }
-          const arcR = Math.min(28, Math.min(rA, rB) * 0.45);
-          const [x0, y0] = point(angle, arcR), [x1, y1] = point(angle + separation, arcR);
-          q('.fixed-arc').setAttribute('d', `M${x0} ${y0} A${arcR} ${arcR} 0 0 0 ${x1} ${y1}`);
-          q('.fixed-sector').setAttribute('d', `M${cx} ${cy} L${x0} ${y0} A${arcR} ${arcR} 0 0 0 ${x1} ${y1} Z`);
-          const [tx, ty] = point(angle + separation / 2, arcR + 21);
-          set(q('.fixed-angle'), { x: tx, y: ty });
-        }
-        function tick(now) {
-          if (last !== null) {
-            const dt = Math.min(.1, (now - last) / 1000);
-            angle = (angle + dt * Math.PI / 4) % (2 * Math.PI);
-            const k = Math.min(1, dt * 10);
-            rA += (targetA - rA) * k;
-            rB += (targetB - rB) * k;
-          }
-          last = now; draw(); frame = requestAnimationFrame(tick);
-        }
-        box.addEventListener('phaseamplitudes', e => {
-          [targetA, targetB] = e.detail.map(v => v * 30);
-          if (paused || (motion && motion.paused) || frame === null) { rA = targetA; rB = targetB; draw(); }
-        });
-        function playback() {
-          const stopped = paused || (motion && motion.paused);
-          hit.setAttribute('aria-label', stopped ? 'Resume animation' : 'Pause animation');
-          if (visible && !stopped && frame === null) { last = null; frame = requestAnimationFrame(tick); }
-          else if ((!visible || stopped) && frame !== null) { cancelAnimationFrame(frame); frame = null; last = null; }
-        }
-        function toggle() { paused = !paused; playback(); }
-        hit.addEventListener('click', toggle);
-        hit.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
-        if (motion && motion.subscribe) motion.subscribe(playback);
-        new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); playback(); }).observe(box);
-        draw(); playback();
-      });
-    })();
-  </script>
-  <script>
+    // 1. Intro: a 1 Hz and a 4 Hz wave, with an Add toggle revealing their sum.
     (() => {
       const svg = document.getElementById('diff-freq-intro-svg');
       const toggle = document.getElementById('diff-freq-intro-toggle');
       if (!svg || !toggle) return;
-      const NS = 'http://www.w3.org/2000/svg';
-      const POS = '#7fcf9a', NEG = '#ff5a5f', SUM_COLOR = '#e8a33d';
+      const el = maker(svg);
       const L = 24, R = 616, cy = 128, amp = 42;
-      const sx = t => L + t * (R - L);
-      const w1 = t => Math.sin(2 * Math.PI * 1 * t);
-      const w2 = t => Math.sin(2 * Math.PI * 4 * t);
+      const X = t => L + t * (R - L), Y = v => cy - amp * v;
+      const w1 = t => Math.sin(TAU * t);
+      const w2 = t => Math.sin(TAU * 4 * t);
       let added = false;
-      function el(tag, attrs, parent = svg) {
-        const node = document.createElementNS(NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        parent.appendChild(node);
-        return node;
-      }
-      function segPath(fn, t0, t1, steps) {
-        return Array.from({ length: steps + 1 }, (_, i) => {
-          const t = t0 + (t1 - t0) * i / steps;
-          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - amp * fn(t)).toFixed(1)}`;
-        }).join(' ');
-      }
-      function drawLegend() {
-        const y = 20;
-        const baseOp = added ? '.45' : '.75';
-        // 1 Hz key (solid)
-        el('line', { x1: L, y1: y, x2: L + 22, y2: y, stroke: 'var(--ink)', 'stroke-opacity': baseOp, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
-        const t1 = el('text', { x: L + 30, y: y + 5, fill: 'var(--dim)', 'fill-opacity': added ? '.65' : '1', 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
-        t1.textContent = '1 Hz';
-        // 4 Hz key (dotted)
-        el('line', { x1: L + 86, y1: y, x2: L + 108, y2: y, stroke: 'var(--ink)', 'stroke-opacity': baseOp, 'stroke-width': 2.2, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
-        const t2 = el('text', { x: L + 116, y: y + 5, fill: 'var(--dim)', 'fill-opacity': added ? '.65' : '1', 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
-        t2.textContent = '4 Hz';
-        // Sum key (orange, shown when added)
-        if (added) {
-          el('line', { x1: L + 172, y1: y, x2: L + 194, y2: y, stroke: SUM_COLOR, 'stroke-width': 2.5, 'stroke-linecap': 'round' });
-          const ts = el('text', { x: L + 202, y: y + 5, fill: SUM_COLOR, 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
-          ts.textContent = 'Sum';
-        }
-      }
       function draw() {
         svg.replaceChildren();
-        drawLegend();
-        const waveOp = added ? '.32' : '1';
-        // Centre line
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
-        // 1 Hz wave (solid, green positive / red negative)
-        el('path', { d: segPath(w1, 0, 0.5, 100), fill: 'none', stroke: POS, 'stroke-opacity': waveOp, 'stroke-width': 2.4, 'stroke-linecap': 'round' });
-        el('path', { d: segPath(w1, 0.5, 1, 100), fill: 'none', stroke: NEG, 'stroke-opacity': waveOp, 'stroke-width': 2.4, 'stroke-linecap': 'round' });
-        // 4 Hz wave (dotted, green positive / red negative)
-        for (let k = 0; k < 8; k++) {
-          const t0 = k / 8, t1 = (k + 1) / 8;
-          el('path', { d: segPath(w2, t0, t1, 40), fill: 'none', stroke: k % 2 === 0 ? POS : NEG, 'stroke-opacity': waveOp, 'stroke-width': 2.4, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
-        }
-        // Orange summed wave
+        const keyOp = added ? '.55' : '.9';
+        el('line', { x1: L, y1: 20, x2: L + 22, y2: 20, stroke: 'var(--ink)', 'stroke-opacity': keyOp, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+        label(el, L + 30, 25, '1 Hz');
+        el('line', { x1: L + 86, y1: 20, x2: L + 108, y2: 20, stroke: 'var(--ink)', 'stroke-opacity': keyOp, 'stroke-width': 2.2, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
+        label(el, L + 116, 25, '4 Hz');
         if (added) {
-          el('path', { d: segPath(t => w1(t) + w2(t), 0, 1, 320), fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          el('line', { x1: L + 172, y1: 20, x2: L + 194, y2: 20, stroke: ORANGE, 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+          label(el, L + 202, 25, 'Sum', ORANGE);
         }
+        const waveOp = added ? '.32' : '1';
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
+        signedPath(el, w1, w1, X, Y, 0, 1, 240, { 'stroke-width': 2.4, 'stroke-opacity': waveOp });
+        signedPath(el, w2, w2, X, Y, 0, 1, 480, { 'stroke-width': 2.4, 'stroke-opacity': waveOp, 'stroke-dasharray': '1 5' });
+        if (added) el('path', { d: pathD(t => w1(t) + w2(t), X, Y, 0, 1, 320), fill: 'none', stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       }
       toggle.addEventListener('click', () => {
         added = !added;
@@ -798,164 +226,347 @@
     })();
   </script>
   <script>
+    // 2. Static: same frequency keeps a fixed alignment; different frequencies drift.
     (() => {
-      const svg = document.getElementById('weave-sketch-svg');
+      const svg = document.getElementById('drift-align-svg');
       if (!svg) return;
-      const NS = 'http://www.w3.org/2000/svg';
-      const POS = '#7fcf9a', NEG = '#ff5a5f';
-      const L = 32, R = 608, cy = 160, amp = 46;
-      const sx = t => L + (t / 0.5) * (R - L);
-      const slow = t => Math.sin(2 * Math.PI * 1 * t);
-      const fast = t => Math.sin(2 * Math.PI * 4 * t);
-      const sum = t => slow(t) + fast(t);
-      function el(tag, attrs, parent = svg) {
-        const node = document.createElementNS(NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        parent.appendChild(node);
-        return node;
-      }
-      function segPath(fn, t0, t1, steps) {
-        return Array.from({ length: steps + 1 }, (_, i) => {
-          const t = t0 + (t1 - t0) * i / steps;
-          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - amp * fn(t)).toFixed(1)}`;
-        }).join(' ');
-      }
-      function drawArrow(x, y0, y1, col, width, op) {
-        const dir = y1 < y0 ? -1 : 1;
-        const head = 5.5;
-        const lineEnd = y1 - dir * 2;
-        el('line', { x1: x.toFixed(1), y1: y0.toFixed(1), x2: x.toFixed(1), y2: lineEnd.toFixed(1), stroke: col, 'stroke-width': width, 'stroke-opacity': op, 'stroke-linecap': 'round' });
-        const pts = `${(x - 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)} ${x.toFixed(1)},${y1.toFixed(1)} ${(x + 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)}`;
-        el('polyline', { points: pts, fill: 'none', stroke: col, 'stroke-width': width, 'stroke-opacity': op, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-      }
-
-      // Flat centre line
-      el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.22', 'stroke-width': 1 });
-
-      // Light vertical stems along the two fast cycles to show continuous stepping
-      for (let k = 0; k < 4; k++) {
-        const tStart = k * 0.125;
-        const col = k % 2 === 0 ? POS : NEG;
-        [0.25, 0.75].forEach(frac => {
-          const t = tStart + frac * 0.125;
-          const x = sx(t);
-          const y0 = cy - amp * slow(t), y1 = cy - amp * sum(t);
-          el('line', { x1: x.toFixed(1), y1: y0.toFixed(1), x2: x.toFixed(1), y2: y1.toFixed(1), stroke: col, 'stroke-width': 1.4, 'stroke-opacity': '.35', 'stroke-linecap': 'round' });
-        });
-      }
-
-      // Dashed 1 Hz slow wave (first half-cycle arch)
-      el('path', { d: segPath(slow, 0, 0.5, 160), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.48', 'stroke-width': 1.8, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
-
-      // Summed wave coloured green where fast > 0 and red where fast < 0
-      for (let k = 0; k < 4; k++) {
-        const t0 = k * 0.125, t1 = (k + 1) * 0.125;
-        el('path', { d: segPath(sum, t0, t1, 60), fill: 'none', stroke: k % 2 === 0 ? POS : NEG, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-      }
-
-      // Prominent upward/downward arrows at each fast peak & trough
-      for (let k = 0; k < 4; k++) {
-        const t = (k + 0.5) * 0.125;
-        const x = sx(t);
-        const y0 = cy - amp * slow(t), y1 = cy - amp * sum(t);
-        drawArrow(x, y0, y1, k % 2 === 0 ? POS : NEG, 1.9, '.9');
-      }
-
-      // Dots at fast zero-crossings where sum lands right on the slow wave
-      for (let k = 0; k <= 4; k++) {
-        const t = k * 0.125;
-        el('circle', { cx: sx(t).toFixed(1), cy: (cy - amp * slow(t)).toFixed(1), r: 3.6, fill: 'var(--ink)' });
-      }
-
-      // Editorial labels
-      const lbl = (x, y, text, col, anchor = 'middle') => {
-        const node = el('text', { x: x.toFixed(1), y: y.toFixed(1), fill: col, 'text-anchor': anchor, 'font-size': 14, 'font-family': '"Spectral", Georgia, serif' });
-        node.textContent = text;
-      };
-      lbl(sx(0.0625), cy - amp * sum(0.0625) - 14, 'steps upward', POS);
-      lbl(sx(0.1875), cy - amp * sum(0.1875) + 22, 'steps downward', NEG);
-
-      // Callout to the middle zero-crossing dot at t = 0.25 (peak of slow arch)
-      const zx = sx(0.25), zy = cy - amp * slow(0.25);
-      el('line', { x1: zx.toFixed(1), y1: (zy - 48).toFixed(1), x2: zx.toFixed(1), y2: (zy - 8).toFixed(1), stroke: 'var(--dim)', 'stroke-opacity': '.55', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
-      lbl(zx, zy - 56, 'fast = 0 (lands on slow wave)', 'var(--dim)');
-
-      // Slow wave label tucked cleanly on the right slope
-      lbl(sx(0.45), cy - amp * slow(0.45) - 14, 'slow wave', 'var(--dim)', 'end');
+      const el = maker(svg);
+      const L = 132, R = 612, amp = 28;
+      const WAVE1 = '#7cc4fa', WAVE2 = '#f48fb1';
+      const X = t => L + t * (R - L);
+      const solid = t => Math.cos(TAU * 4 * t);
+      const rows = [
+        { cy: 84, other: '4 Hz', dotted: t => Math.cos(TAU * 4 * t - Math.PI / 3) },
+        { cy: 242, other: '3 Hz', dotted: t => Math.cos(TAU * 3 * t) }
+      ];
+      rows.forEach(row => {
+        const Y = v => row.cy - amp * v;
+        const sum = t => solid(t) + row.dotted(t);
+        // key in the left gutter
+        el('line', { x1: 10, y1: row.cy - 26, x2: 32, y2: row.cy - 26, stroke: WAVE1, 'stroke-width': 2.4, 'stroke-linecap': 'round' });
+        label(el, 42, row.cy - 21, '4 Hz', WAVE1, 'start', 16);
+        el('line', { x1: 10, y1: row.cy, x2: 32, y2: row.cy, stroke: WAVE2, 'stroke-width': 2.8, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
+        label(el, 42, row.cy + 5, row.other, WAVE2, 'start', 16);
+        el('line', { x1: 10, y1: row.cy + 26, x2: 32, y2: row.cy + 26, stroke: ORANGE, 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+        label(el, 42, row.cy + 31, 'Sum', ORANGE, 'start', 16);
+        el('line', { x1: L, y1: row.cy, x2: R, y2: row.cy, stroke: 'var(--ink)', 'stroke-opacity': '.3', 'stroke-width': 1 });
+        for (let k = 0; k <= 4; k++) {
+          const x = X(k / 4).toFixed(1);
+          el('line', { x1: x, y1: row.cy - amp - 8, x2: x, y2: row.cy + amp + 8, stroke: 'var(--ink)', 'stroke-opacity': '.16', 'stroke-width': 1, 'stroke-dasharray': '2 4' });
+        }
+        el('path', { d: pathD(solid, X, Y, 0, 1, 400), fill: 'none', stroke: WAVE1, 'stroke-width': 2, 'stroke-opacity': '.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        el('path', { d: pathD(row.dotted, X, Y, 0, 1, 400), fill: 'none', stroke: WAVE2, 'stroke-width': 2.8, 'stroke-opacity': '.9', 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
+        el('path', { d: pathD(sum, X, Y, 0, 1, 480), fill: 'none', stroke: ORANGE, 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        for (let k = 0; k <= 4; k++) {
+          const t = k / 4;
+          el('circle', { cx: X(t).toFixed(1), cy: Y(row.dotted(t)).toFixed(1), r: 4.2, fill: 'var(--ink)' });
+        }
+      });
+      const cy2 = rows[1].cy;
+      label(el, X(0), cy2 - 2 * amp - 18, 'peaks meet', 'var(--ink)', 'middle', 14);
+      label(el, X(0.5), cy2 + amp + 24, 'peak meets trough', 'var(--ink)', 'middle', 14);
+      label(el, R + 10, cy2 - 2 * amp - 18, 'peaks meet', 'var(--ink)', 'end', 14);
     })();
   </script>
   <script>
+    // 3. Static: the faster wave steps up and down from the slow arch.
+    (() => {
+      const svg = document.getElementById('weave-sketch-svg');
+      if (!svg) return;
+      const el = maker(svg);
+      const L = 32, R = 608, cy = 160, amp = 46;
+      const X = t => L + (t / 0.5) * (R - L), Y = v => cy - amp * v;
+      const slow = t => Math.sin(TAU * t);
+      const fast = t => Math.sin(TAU * 4 * t);
+      const sum = t => slow(t) + fast(t);
+      function arrow(x, y0, y1, col) {
+        const dir = y1 < y0 ? -1 : 1, head = 5.5;
+        el('line', { x1: x.toFixed(1), y1: y0.toFixed(1), x2: x.toFixed(1), y2: (y1 - dir * 2).toFixed(1), stroke: col, 'stroke-width': 1.9, 'stroke-linecap': 'round' });
+        el('polyline', { points: `${(x - 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)} ${x.toFixed(1)},${y1.toFixed(1)} ${(x + 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)}`, fill: 'none', stroke: col, 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      }
+      el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.22', 'stroke-width': 1 });
+      // light stems between the arrows to show the stepping is continuous
+      for (let k = 0; k < 4; k++) {
+        [0.25, 0.75].forEach(frac => {
+          const t = (k + frac) * 0.125, x = X(t).toFixed(1);
+          el('line', { x1: x, y1: Y(slow(t)).toFixed(1), x2: x, y2: Y(sum(t)).toFixed(1), stroke: k % 2 ? NEG : POS, 'stroke-width': 1.4, 'stroke-opacity': '.35', 'stroke-linecap': 'round' });
+        });
+      }
+      el('path', { d: pathD(slow, X, Y, 0, 0.5, 160), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.5', 'stroke-width': 1.8, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+      signedPath(el, sum, fast, X, Y, 0, 0.5, 240, { 'stroke-width': 2.5 });
+      for (let k = 0; k < 4; k++) {
+        const t = (k + 0.5) * 0.125;
+        arrow(X(t), Y(slow(t)), Y(sum(t)), k % 2 ? NEG : POS);
+      }
+      for (let k = 0; k <= 4; k++) el('circle', { cx: X(k * 0.125).toFixed(1), cy: Y(slow(k * 0.125)).toFixed(1), r: 3.6, fill: 'var(--ink)' });
+      label(el, X(0.0625), Y(sum(0.0625)) - 14, 'steps upward', POS, 'middle', 14);
+      label(el, X(0.1875), Y(sum(0.1875)) + 22, 'steps downward', NEG, 'middle', 14);
+      const zx = X(0.25), zy = Y(slow(0.25));
+      el('line', { x1: zx.toFixed(1), y1: (zy - 48).toFixed(1), x2: zx.toFixed(1), y2: (zy - 8).toFixed(1), stroke: 'var(--ink)', 'stroke-opacity': '.45', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
+      label(el, zx, zy - 56, 'lands on the slow wave', 'var(--ink)', 'middle', 14);
+      label(el, X(0.45), Y(slow(0.45)) - 14, 'slow wave', 'var(--ink)', 'end', 14);
+    })();
+  </script>
+  <script>
+    // 4. Frequency gap: 1 Hz plus a faster wave from 2 Hz to 12 Hz; waves or points view.
+    (() => {
+      const svg = document.getElementById('freq-gap-svg');
+      const slider = document.getElementById('freq-gap-slider');
+      const toggle = document.getElementById('freq-gap-toggle');
+      if (!svg || !slider || !toggle) return;
+      const el = maker(svg);
+      const L = 24, R = 616, cy = 128, amp = 42;
+      const X = t => L + t * (R - L), Y = v => cy - amp * v;
+      const slow = t => Math.sin(TAU * t);
+      let asWave = true;
+      function draw() {
+        const f = Number(slider.value) / 10;
+        const fast = t => Math.sin(TAU * f * t);
+        const sum = t => slow(t) + fast(t);
+        const fLabel = f % 1 === 0 ? f.toFixed(0) : f.toFixed(1);
+        svg.replaceChildren();
+        // one full cycle of the faster wave
+        el('rect', { x: L, y: 34, width: (X(1 / f) - L).toFixed(1), height: 190, fill: 'var(--ink)', 'fill-opacity': '.055' });
+        el('line', { x1: X(1 / f).toFixed(1), y1: 34, x2: X(1 / f).toFixed(1), y2: 224, stroke: 'var(--ink)', 'stroke-opacity': '.2', 'stroke-dasharray': '2 4' });
+        label(el, L, 20, `1 Hz + ${fLabel} Hz`);
+        label(el, L + 6, 50, '1 fast cycle', 'var(--ink)', 'start', 13);
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
+        el('path', { d: pathD(slow, X, Y, 0, 1, 200), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.42', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+        if (asWave) {
+          signedPath(el, sum, fast, X, Y, 0, 1, Math.max(360, Math.round(f * 60)), { 'stroke-width': 2.4 });
+        } else {
+          el('path', { d: pathD(sum, X, Y, 0, 1, 360), fill: 'none', stroke: ORANGE, 'stroke-opacity': '.32', 'stroke-width': 1.4, 'stroke-dasharray': '2 3' });
+          const count = Math.min(84, Math.max(36, Math.round(f * 8)));
+          for (let i = 1; i < count; i++) {
+            const t = i / count, x = X(t).toFixed(1), b = fast(t), col = b >= 0 ? POS : NEG;
+            if (Math.abs(b) > 1e-4) el('line', { x1: x, y1: Y(slow(t)).toFixed(1), x2: x, y2: Y(sum(t)).toFixed(1), stroke: col, 'stroke-width': 2, 'stroke-linecap': 'round' });
+            el('circle', { cx: x, cy: Y(sum(t)).toFixed(1), r: 2.8, fill: col });
+          }
+        }
+        setPosition(slider);
+        slider.setAttribute('aria-valuetext', `1 Hz plus ${fLabel} Hz`);
+      }
+      toggle.addEventListener('click', () => {
+        asWave = !asWave;
+        toggle.setAttribute('aria-pressed', String(!asWave));
+        toggle.textContent = asWave ? 'Show as points' : 'Show as waves';
+        draw();
+      });
+      slider.addEventListener('input', draw);
+      draw();
+    })();
+  </script>
+  <script>
+    // 5. Role flip: Wave A fixed at 3 Hz, Wave B from 0.5 Hz to 9 Hz.
     (() => {
       const svg = document.getElementById('role-flip-svg');
       const slider = document.getElementById('role-flip-slider');
       if (!svg || !slider) return;
-      const NS = 'http://www.w3.org/2000/svg';
-      const POS = '#7fcf9a', NEG = '#ff5a5f', SUM_COLOR = '#e8a33d';
+      const el = maker(svg);
       const L = 24, R = 616, cy = 132, amp = 42, fA = 3;
-      const sx = t => L + t * (R - L);
-      const waveA = t => Math.sin(2 * Math.PI * fA * t);
-      function el(tag, attrs, parent = svg) {
-        const node = document.createElementNS(NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        parent.appendChild(node);
-        return node;
-      }
-      function segPath(fn, t0, t1, steps) {
-        return Array.from({ length: steps + 1 }, (_, i) => {
-          const t = t0 + (t1 - t0) * i / steps;
-          return `${i ? 'L' : 'M'}${sx(t).toFixed(1)} ${(cy - amp * fn(t)).toFixed(1)}`;
-        }).join(' ');
-      }
+      const X = t => L + t * (R - L), Y = v => cy - amp * v;
+      const waveA = t => Math.sin(TAU * fA * t);
       function draw() {
         const fB = Number(slider.value) / 10;
         const fBLabel = fB % 1 === 0 ? fB.toFixed(0) : fB.toFixed(1);
-        const waveB = t => Math.sin(2 * Math.PI * fB * t);
+        const waveB = t => Math.sin(TAU * fB * t);
         const sum = t => waveA(t) + waveB(t);
         const same = Math.abs(fB - fA) < 1e-6;
+        const close = !same && Math.abs(fB - fA) <= 0.6;
+        const status = same ? 'Same frequency: one sinusoid' : close ? 'Too close to tell which rides' : (fB > fA ? 'Wave B rides on Wave A' : 'Wave A rides on Wave B');
         svg.replaceChildren();
-
-        // Top readout
-        const leftText = el('text', { x: L, y: 20, fill: 'var(--dim)', 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
-        leftText.textContent = `Wave A: 3 Hz  ·  Wave B: ${fBLabel} Hz`;
-        const status = same ? 'Same frequency (pure reinforcement)' : (fB > fA ? 'Wave B rides on Wave A' : 'Wave A rides on Wave B');
-        const rightText = el('text', { x: R, y: 20, 'text-anchor': 'end', fill: same ? SUM_COLOR : 'var(--dim)', 'font-size': 15, 'font-family': '"Spectral", Georgia, serif' });
-        rightText.textContent = status;
-
-        // Flat centre line at 0
+        label(el, L, 20, `Wave A: 3 Hz  ·  Wave B: ${fBLabel} Hz`);
+        label(el, R, 20, status, same ? ORANGE : 'var(--ink)', 'end');
         el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
-
         if (same) {
-          // Pure reinforcement at 3 Hz
-          el('path', { d: segPath(waveA, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.38', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
-          el('path', { d: segPath(sum, 0, 1, 320), fill: 'none', stroke: SUM_COLOR, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          el('path', { d: pathD(waveA, X, Y, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.38', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+          el('path', { d: pathD(sum, X, Y, 0, 1, 320), fill: 'none', stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         } else {
-          // Whichever wave is slower becomes the dashed reference curve; sum weaves green/red by the faster wave's sign
-          const slowFn = fB > fA ? waveA : waveB;
-          const fFast = fB > fA ? fB : fA;
-          el('path', { d: segPath(slowFn, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.44', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
-          const halfCycles = Math.ceil(2 * fFast);
-          for (let k = 0; k < halfCycles; k++) {
-            const t0 = k / (2 * fFast);
-            const t1 = Math.min((k + 1) / (2 * fFast), 1);
-            if (t1 - t0 < 1e-6) break;
-            const steps = Math.max(12, Math.ceil((t1 - t0) * 320));
-            el('path', {
-              d: segPath(sum, t0, t1, steps),
-              fill: 'none',
-              stroke: k % 2 === 0 ? POS : NEG,
-              'stroke-width': 2.4,
-              'stroke-linecap': 'round',
-              'stroke-linejoin': 'round'
-            });
-          }
+          // whichever wave is slower becomes the dashed centre line; the sum is coloured by the faster wave's sign
+          const slowFn = fB > fA ? waveA : waveB, fastFn = fB > fA ? waveB : waveA;
+          el('path', { d: pathD(slowFn, X, Y, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.44', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+          signedPath(el, sum, fastFn, X, Y, 0, 1, 600, { 'stroke-width': 2.4 });
         }
-
-        const pct = ((Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min))) * 100;
-        slider.style.setProperty('--position', `${pct}%`);
+        setPosition(slider);
         slider.setAttribute('aria-valuetext', `Wave A 3 Hz plus Wave B ${fBLabel} Hz. ${status}.`);
       }
       slider.addEventListener('input', draw);
       draw();
+    })();
+  </script>
+  <script>
+    // 6. Starting phase: shifting the 6 Hz wave slides its ripples along the 1 Hz arch, never cancelling.
+    (() => {
+      const svg = document.getElementById('phase-ripple-svg');
+      const slider = document.getElementById('phase-ripple-slider');
+      if (!svg || !slider) return;
+      const el = maker(svg);
+      const L = 24, R = 616, cy = 134, kS = 60, kF = 26, fF = 6;
+      const X = t => L + t * (R - L), Y = v => cy - v;
+      const slow = t => kS * Math.sin(TAU * t);
+      function draw() {
+        const deg = Number(slider.value), phi = deg * Math.PI / 180;
+        const fast = t => kF * Math.sin(TAU * fF * t + phi);
+        const sum = t => slow(t) + fast(t);
+        svg.replaceChildren();
+        // phase readout
+        const t = el('text', { x: L, y: 22, fill: PURPLE, 'font-size': 17, 'font-family': SERIF });
+        const tv = el('tspan', { 'font-style': 'italic' }, t); tv.textContent = 'φ';
+        const tr = el('tspan', {}, t); tr.textContent = ` = ${deg}°`;
+        // the band the ripples always reach: the slow arch plus and minus the faster wave's amplitude
+        const up = pathD(u => slow(u) + kF, X, Y, 0, 1, 200);
+        const down = pathD(u => slow(1 - u) - kF, u => X(1 - u), Y, 0, 1, 200).replace(/^M/, 'L');
+        el('path', { d: `${up} ${down} Z`, fill: 'var(--ink)', 'fill-opacity': '.06' });
+        // dashed edges so the ripples visibly touch the band's exact boundaries
+        [kF, -kF].forEach(off => el('path', { d: pathD(u => slow(u) + off, X, Y, 0, 1, 200), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.18', 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
+        label(el, R, 22, '1 Hz + 6 Hz', 'var(--ink)', 'end', 17);
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
+        el('path', { d: pathD(slow, X, Y, 0, 1, 200), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.45', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+        signedPath(el, sum, fast, X, Y, 0, 1, 720, { 'stroke-width': 2.4 });
+        setPosition(slider);
+        slider.setAttribute('aria-valuetext', `Starting phase ${deg} degrees`);
+      }
+      slider.addEventListener('input', draw);
+      draw();
+    })();
+  </script>
+  <script>
+    // 7. Practice: pick the summed wave of two waves with different frequencies.
+    (() => {
+      const svg = document.getElementById('diff-game-svg');
+      const choicesEl = document.getElementById('dg-choices');
+      const submitBtn = document.getElementById('dg-submit-btn');
+      const statusEl = document.getElementById('dg-status');
+      const trackerEl = document.getElementById('dg-tracker');
+      if (!svg || !choicesEl || !submitBtn || !statusEl) return;
+      const el = maker(svg);
+      const optBtns = [...choicesEl.querySelectorAll('button[data-opt]')];
+      const WAVE1 = '#7cc4fa', WAVE2 = '#f48fb1';
+      const L = 24, R = 616, cy = 142, sc = 21;
+      const X = t => L + t * (R - L), Y = v => cy - sc * v;
+      // each wave is a list of [amplitude, frequency in Hz, starting phase in degrees]
+      const waveFn = comps => t => comps.reduce((s, [a, f, p]) => s + a * Math.sin(TAU * f * t + p * Math.PI / 180), 0);
+      const exact = (w1, w2) => ({ comps: [w1, w2], ok: true });
+
+      const HINT_ONE = 'Different frequencies never collapse into one sinusoid, so the sum must ripple.';
+      const HINT_COUNT = 'Count the ripples: there should be one for each cycle of the faster wave.';
+      const HINT_SIGN = 'Where the faster wave is positive, the sum should sit above the slow arch, not below.';
+      const HINT_SWAP = 'The slow arch should match the pink wave’s height, and the ripples should match the blue wave’s height.';
+      const HINT_DRIFT = 'The waves drift in and out of alignment, so the sum cannot keep a constant height.';
+      const rounds = [
+        { w1: [2.2, 1, 0], w2: [1, 6, 0], options: [
+          { comps: [[3.2, 1, 0]], hint: HINT_ONE },
+          'exact',
+          { comps: [[2.2, 1, 0], [1, 3, 0]], hint: HINT_COUNT },
+          { comps: [[2.2, 1, 0], [1, 6, 180]], hint: HINT_SIGN }
+        ] },
+        { w1: [1, 5, 0], w2: [2.2, 1, 0], options: [
+          { comps: [[1, 1, 0], [2.2, 5, 0]], hint: HINT_SWAP },
+          { comps: [[2.2, 1, 0], [2, 5, 0]], hint: 'The ripples should reach only as far from the arch as the faster wave’s own height.' },
+          { comps: [[3.2, 3, 0]], hint: 'Adding waves does not average their frequencies: both stay in the sum.' },
+          'exact'
+        ] },
+        { w1: [2, 2, 0], w2: [0.9, 8, 90], options: [
+          'exact',
+          { comps: [[2, 2, 0], [0.9, 8, 0]], hint: 'Check the start: the faster wave begins at its peak, so the sum starts above the arch.' },
+          { comps: [[2, 2, 0], [0.9, 4, 90]], hint: HINT_COUNT },
+          { comps: [[2, 2, 90], [0.9, 8, 90]], hint: 'The slow arch should start at zero and rise, just like the blue wave.' }
+        ] },
+        { w1: [1.8, 1, 0], w2: [1.8, 4, 0], options: [
+          { comps: [[3.6, 4, 0]], hint: HINT_DRIFT },
+          { comps: [[3.6, 1, 0]], hint: HINT_ONE },
+          'exact',
+          { comps: [[1.8, 1, 0], [1.8, 4, 180]], hint: HINT_SIGN }
+        ] },
+        { w1: [1.6, 3, 90], w2: [1.6, 4, 90], options: [
+          { comps: [[3.2, 3.5, 90]], hint: HINT_DRIFT },
+          'exact',
+          { comps: [[1.6, 3, 90], [1.6, 4, 270]], hint: 'At the start both waves are at their peaks, so the sum should start tall.' },
+          { comps: [[3.2, 7, 90]], hint: 'Adding waves does not add their frequencies: each one stays in the sum.' }
+        ] },
+        { w1: [1.2, 7, 0], w2: [1.6, 1, 0], options: [
+          { comps: [[0.4, 1, 0]], hint: 'These waves never stay out of phase, so they can never cancel each other out.' },
+          { comps: [[1.2, 1, 0], [1.6, 7, 0]], hint: HINT_SWAP },
+          { comps: [[1.6, 1, 0], [1.2, 7, 120]], hint: 'Check the start: both waves begin at zero and rise, so the sum does too.' },
+          'exact'
+        ] }
+      ];
+      rounds.forEach(r => { r.options = r.options.map(o => o === 'exact' ? exact(r.w1, r.w2) : o); });
+
+      let round = 0, completed = 0, selected = null, solved = false;
+      const hz = f => `${f} Hz`;
+      function updateTracker() {
+        if (!trackerEl) return;
+        trackerEl.textContent = `${completed}/${rounds.length}`;
+        trackerEl.className = completed >= rounds.length ? 'game-tracker done' : 'game-tracker';
+      }
+      function draw() {
+        const r = rounds[round];
+        svg.replaceChildren();
+        el('line', { x1: L, y1: 20, x2: L + 22, y2: 20, stroke: WAVE1, 'stroke-width': 2.4, 'stroke-linecap': 'round' });
+        label(el, L + 30, 25, hz(r.w1[1]), WAVE1);
+        el('line', { x1: L + 92, y1: 20, x2: L + 114, y2: 20, stroke: WAVE2, 'stroke-width': 2.4, 'stroke-linecap': 'round' });
+        label(el, L + 122, 25, hz(r.w2[1]), WAVE2);
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.32', 'stroke-width': 1 });
+        const op = selected === null ? '.85' : '.4';
+        [[r.w1, WAVE1], [r.w2, WAVE2]].forEach(([w, col]) => {
+          el('path', { d: pathD(waveFn([w]), X, Y, 0, 1, 640), fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-opacity': op, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        });
+        if (selected !== null) {
+          el('path', { d: pathD(waveFn(r.options[selected].comps), X, Y, 0, 1, 640), fill: 'none', stroke: ORANGE, 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        }
+        optBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(selected === i)));
+      }
+      function clearStatus() { statusEl.textContent = ''; statusEl.className = 'game-status'; }
+      optBtns.forEach((btn, i) => btn.addEventListener('click', () => {
+        if (solved) return;
+        selected = i;
+        clearStatus();
+        draw();
+      }));
+      submitBtn.addEventListener('click', () => {
+        if (solved) {
+          if (round + 1 >= rounds.length) { round = 0; completed = 0; updateTracker(); }
+          else round += 1;
+          selected = null;
+          solved = false;
+          clearStatus();
+          submitBtn.textContent = 'Submit';
+          submitBtn.setAttribute('aria-pressed', 'false');
+          draw();
+          return;
+        }
+        if (selected === null) { statusEl.textContent = 'Choose a candidate first'; statusEl.className = 'game-status'; return; }
+        const opt = rounds[round].options[selected];
+        if (opt.ok) {
+          solved = true;
+          completed = Math.max(completed, round + 1);
+          updateTracker();
+          const isLast = round + 1 >= rounds.length;
+          statusEl.textContent = isLast ? `All ${rounds.length} matched` : 'Matched';
+          statusEl.className = 'game-status ok';
+          submitBtn.textContent = isLast ? 'Replay' : 'Next';
+          submitBtn.setAttribute('aria-pressed', 'true');
+        } else {
+          statusEl.textContent = opt.hint;
+          statusEl.className = 'game-status';
+        }
+      });
+      updateTracker();
+      draw();
+    })();
+  </script>
+  <script>
+    // Return every slider to its starting value on load and on back/forward navigation.
+    (() => {
+      function resetSliders() {
+        document.querySelectorAll('input.workshop-slider').forEach(slider => {
+          slider.value = slider.defaultValue || slider.min || '0';
+          slider.dispatchEvent(new Event('input'));
+        });
+      }
+      resetSliders();
+      window.addEventListener('pageshow', resetSliders);
     })();
   </script>
   <script src="g-nav.js"></script>
