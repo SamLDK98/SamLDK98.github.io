@@ -10,7 +10,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400..800&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --bg: #000; --fg: #efe6d6; --dim: rgba(239, 230, 214, 0.28); --green: #5fbf6a; --red: #e5534b; }
+    :root {
+      --bg: #000;
+      --fg: #efe6d6;
+      --dim: rgba(239, 230, 214, 0.28);
+      --soft: rgba(239, 230, 214, 0.56);
+      --gold: #d9a441;
+      --green: #5fbf6a;
+      --red: #e5534b;
+    }
     html, body { height: 100%; background: var(--bg); color: var(--fg); }
     body {
       min-height: 100svh; display: grid; place-items: center; overflow: hidden;
@@ -26,7 +34,7 @@
     .glyph.wrong { color: var(--red); animation: shake 280ms ease; }
     @keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 
-    .menu { position: fixed; top: 16px; right: 16px; text-align: right; }
+    .menu { position: fixed; top: 16px; right: 16px; z-index: 10; text-align: right; }
     .menu-btn {
       font: inherit; font-size: 1.05rem; color: rgba(239, 230, 214, 0.5);
       background: none; border: 0; cursor: pointer; padding: 0.3rem 0.2rem;
@@ -34,7 +42,8 @@
     }
     .menu-btn:hover, .menu-btn:focus-visible, .menu-btn[aria-expanded="true"] { color: var(--fg); outline: none; }
     .panel {
-      margin-top: 0.4rem; padding: 0.5rem 0.4rem; min-width: 12rem;
+      max-height: calc(100dvh - 5rem); overflow-y: auto;
+      margin-top: 0.4rem; padding: 0.5rem 0.4rem; min-width: 13.5rem;
       background: #121110; border: 1px solid rgba(239, 230, 214, 0.12); border-radius: 8px; text-align: left;
     }
     .opt {
@@ -44,36 +53,406 @@
     }
     .opt:hover, .opt:focus-visible { background: rgba(239, 230, 214, 0.08); outline: none; }
     .opt .state { color: var(--dim); }
+    .opt:disabled { opacity: .55; cursor: default; }
+    .speech-hint { color: var(--soft); font-size: .85rem; padding: .15rem .6rem .35rem; }
+    #speechStatus { position: fixed; bottom: 1rem; left: 1rem; right: 1rem; text-align: center; color: var(--fg); }
     .opt[aria-checked="true"] .state { color: var(--green); }
-    [hidden] { display: none !important; }
+    .panel-sep { height: 1px; background: rgba(239, 230, 214, 0.1); margin: 0.35rem 0.4rem; }
 
-    @media (prefers-reduced-motion: reduce) { .glyph.wrong { animation: none; } .glyph { transition: none; } }
+    /* ---------- My keyboard / calibration overlay ---------- */
+    .kb-overlay {
+      position: fixed; inset: 0; z-index: 30;
+      background: #0a0a09;
+      display: flex; align-items: center; justify-content: center;
+      padding: clamp(1rem, 3vw, 2.5rem);
+    }
+    .kb-shell {
+      width: 100%; max-width: 58rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .kb-bar {
+      display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem 1.5rem;
+    }
+    .kb-title {
+      font-size: 1.45rem; font-weight: 500; color: var(--fg);
+    }
+    .kb-actions {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 1.1rem;
+    }
+    .kb-action {
+      font: inherit; font-size: 0.98rem; color: var(--soft);
+      background: none; border: 0; cursor: pointer; padding: 0.15rem 0;
+      transition: color 160ms ease;
+    }
+    .kb-action:hover, .kb-action:focus-visible { color: var(--fg); outline: none; }
+    .kb-action.active { color: var(--gold); }
+    .kb-action.done { color: var(--fg); }
+
+    .kb-board {
+      display: grid;
+      grid-template-columns: repeat(58, minmax(0, 1fr));
+      grid-auto-rows: clamp(2.5rem, 5.4vw, 3.55rem);
+      gap: 5px;
+      width: 100%;
+      padding: 9px;
+      border-radius: 12px;
+      background: #050504;
+      border: 1px solid rgba(239, 230, 214, 0.09);
+    }
+    .keycap {
+      position: relative;
+      min-width: 0;
+      border-radius: 5px;
+      background: #141312;
+      border: 1px solid rgba(239, 230, 214, 0.12);
+      color: rgba(239, 230, 214, 0.34);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 0.24rem 0.36rem;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+      overflow: hidden;
+    }
+    .keycap.verified-base {
+      border-color: rgba(95, 191, 106, 0.32);
+    }
+    .keycap.verified-base .k-base {
+      color: var(--fg);
+    }
+    .keycap.verified-shift .k-shift {
+      color: var(--gold);
+    }
+    .keycap.special {
+      justify-content: center; align-items: center;
+      color: rgba(239, 230, 214, 0.44);
+      font-size: clamp(0.75rem, 1.15vw, 0.96rem);
+    }
+    .keycap.special.verified-base {
+      color: var(--fg);
+    }
+    .keycap.mod-key {
+      justify-content: space-between;
+      align-items: stretch;
+      padding: 0.24rem 0.34rem 0.22rem;
+    }
+    .keycap.mod-key .m-sym {
+      font-size: clamp(0.62rem, 0.95vw, 0.78rem);
+      line-height: 1;
+      opacity: 0.85;
+    }
+    .keycap.mod-key .m-sym.right { align-self: flex-end; }
+    .keycap.mod-key .m-sym.left { align-self: flex-start; }
+    .keycap.mod-key .m-lbl {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(0.46rem, 0.72vw, 0.62rem);
+      letter-spacing: 0.01em;
+      line-height: 1;
+      align-self: center;
+      opacity: 0.82;
+    }
+    .keycap.corner-bl { justify-content: flex-end; align-items: flex-start; padding: 0.26rem 0.4rem; }
+    .keycap.corner-br { justify-content: flex-end; align-items: flex-end; padding: 0.26rem 0.4rem; }
+    .keycap.fn-key {
+      justify-content: flex-end; align-items: center;
+      padding-bottom: 0.28rem;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(0.5rem, 0.75vw, 0.65rem);
+      letter-spacing: 0.02em;
+    }
+    .keycap.fn-key.esc-key {
+      align-items: flex-start;
+      padding: 0 0 0.28rem 0.4rem;
+      font-size: clamp(0.56rem, 0.82vw, 0.72rem);
+    }
+    .keycap.touch-id {
+      justify-content: center; align-items: center;
+    }
+    .keycap.touch-id::before {
+      content: "";
+      width: 58%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(239, 230, 214, 0.16);
+    }
+    .keycap.inert {
+      opacity: 0.42;
+    }
+    .keycap.homing::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      width: 24%;
+      height: 1.5px;
+      border-radius: 1px;
+      background: rgba(239, 230, 214, 0.28);
+      transform: translateX(-50%);
+    }
+    /* seamless L-shaped ISO Return key spanning rows 2 and 3 */
+    .keycap.iso-enter-top {
+      border-bottom-right-radius: 0;
+      border-bottom-left-radius: 5px;
+      justify-content: flex-end;
+      align-items: flex-end;
+      padding: 0 0.36rem 0.2rem 0;
+      z-index: 2;
+    }
+    .keycap.iso-enter-bot {
+      margin-top: -6px;
+      border-top: 0;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+      z-index: 3;
+    }
+    .keycap.iso-enter-top::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: -2px;
+      width: calc(75% - 1px);
+      height: 3px;
+      background: inherit;
+    }
+    .keycap.flash {
+      background: rgba(95, 191, 106, 0.22);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .keycap.flash .k-base,
+    .keycap.flash .k-shift {
+      color: #fff;
+    }
+
+    .k-shift {
+      font-size: clamp(0.62rem, 0.95vw, 0.8rem);
+      line-height: 1;
+      color: rgba(239, 230, 214, 0.24);
+      align-self: center;
+      transition: color 120ms ease, opacity 120ms ease;
+    }
+    .k-base {
+      font-size: clamp(0.82rem, 1.3vw, 1.12rem);
+      line-height: 1.05;
+      align-self: center;
+      transition: color 120ms ease, opacity 120ms ease;
+    }
+    .keycap.letter-key {
+      justify-content: center;
+      align-items: center;
+    }
+    .keycap.letter-key .k-shift { display: none; }
+    .k-alt {
+      display: none;
+      position: absolute;
+      inset: 0;
+      place-items: center;
+      font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+      color: var(--gold);
+    }
+
+    /* holding Shift highlights the shifted layer across the board */
+    .kb-board.shift-held .k-base { opacity: 0.28; }
+    .kb-board.shift-held .k-shift { font-size: clamp(0.8rem, 1.2vw, 1.04rem); color: rgba(239, 230, 214, 0.62); }
+    .kb-board.shift-held .keycap.verified-shift .k-shift { color: var(--fg); }
+
+    /* holding Option shows recorded Option outputs across the board */
+    .kb-board.alt-held .k-base,
+    .kb-board.alt-held .k-shift { opacity: 0.12; }
+    .kb-board.alt-held .k-alt { display: grid; }
+    .kb-board.alt-held .keycap.verified-alt { border-color: rgba(217, 164, 65, 0.48); }
+
+    /* inverted-T arrow cluster: left and right sit half-height at the bottom */
+    .arrow-half-slot {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .arrow-half-slot .keycap {
+      height: calc(50% - 2px);
+      padding: 0;
+      font-size: clamp(0.5rem, 0.8vw, 0.68rem);
+    }
+    .arrow-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .arrow-stack .keycap {
+      flex: 1;
+      padding: 0;
+      font-size: clamp(0.5rem, 0.8vw, 0.68rem);
+    }
+
+    .kb-foot {
+      display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+      font-size: 0.96rem; color: var(--soft);
+      min-height: 1.5rem;
+    }
+    .kb-readout {
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+    }
+    .kb-readout .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: var(--soft);
+      margin-right: 0.5rem;
+    }
+
+    /* ---------- Keyboard game mode (bigger, dimmed keys, neon orange target) ---------- */
+    .game-kb-wrap {
+      width: min(94vw, 72rem);
+      padding: 0 0.5rem;
+    }
+    .kb-board.game-board {
+      grid-auto-rows: clamp(3rem, 6.4vw, 4.65rem);
+      gap: 6px;
+      padding: 12px;
+      border-radius: 14px;
+    }
+    .kb-board.game-board .keycap {
+      background: #11100f;
+      border-color: rgba(239, 230, 214, 0.08);
+      color: rgba(239, 230, 214, 0.2);
+    }
+    .kb-board.game-board .k-base {
+      color: rgba(239, 230, 214, 0.22);
+      font-size: clamp(0.95rem, 1.55vw, 1.32rem);
+    }
+    .kb-board.game-board .k-shift {
+      color: rgba(239, 230, 214, 0.14);
+      font-size: clamp(0.7rem, 1.1vw, 0.92rem);
+    }
+    .kb-board.game-board .keycap.inert {
+      opacity: 0.26;
+    }
+    .kb-board.game-board .keycap.iso-enter-bot {
+      margin-top: -7px;
+    }
+    .k-focus {
+      display: none;
+      position: absolute;
+      inset: 0;
+      place-items: center;
+      font-size: clamp(1.45rem, 2.5vw, 2.25rem);
+      font-weight: 500;
+      line-height: 1;
+      color: #fff;
+    }
+    .kb-board.game-board .keycap.has-focus .k-base,
+    .kb-board.game-board .keycap.has-focus .k-shift,
+    .kb-board.game-board .keycap.has-focus .k-alt {
+      display: none;
+    }
+    .kb-board.game-board .keycap.has-focus .k-focus {
+      display: grid;
+    }
+    .kb-board.game-board .keycap.kb-target {
+      background: rgba(255, 123, 26, 0.24);
+      border-color: #ff851b;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 123, 26, 0.55), inset 0 0 14px rgba(255, 123, 26, 0.28);
+      z-index: 4;
+    }
+    .kb-board.game-board .keycap.kb-target .k-focus,
+    .kb-board.game-board .keycap.kb-target .m-sym,
+    .kb-board.game-board .keycap.kb-target .m-lbl {
+      color: #fff;
+      opacity: 1;
+    }
+    .kb-board.game-board .keycap.kb-right {
+      background: rgba(95, 191, 106, 0.28);
+      border-color: var(--green);
+      color: #fff;
+      box-shadow: 0 0 22px rgba(95, 191, 106, 0.6), inset 0 0 14px rgba(95, 191, 106, 0.28);
+      z-index: 4;
+    }
+    .kb-board.game-board .keycap.kb-right .k-focus,
+    .kb-board.game-board .keycap.kb-right .m-sym,
+    .kb-board.game-board .keycap.kb-right .m-lbl {
+      color: #fff;
+      opacity: 1;
+    }
+    .kb-board.game-board .keycap.kb-wrong {
+      background: rgba(229, 83, 75, 0.28);
+      border-color: var(--red);
+      color: #fff;
+      box-shadow: 0 0 22px rgba(229, 83, 75, 0.6), inset 0 0 14px rgba(229, 83, 75, 0.28);
+      animation: kbShake 260ms ease;
+      z-index: 4;
+    }
+    .kb-board.game-board .keycap.kb-wrong .k-focus,
+    .kb-board.game-board .keycap.kb-wrong .m-sym,
+    .kb-board.game-board .keycap.kb-wrong .m-lbl {
+      color: #fff;
+      opacity: 1;
+    }
+    .kb-board.game-board .keycap.kb-miss-hit {
+      border-color: rgba(229, 83, 75, 0.55);
+      background: rgba(229, 83, 75, 0.12);
+    }
+    @keyframes kbShake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .glyph.wrong, .kb-board.game-board .keycap.kb-wrong { animation: none; }
+      .glyph, .keycap { transition: none; }
+    }
   </style>
 </head>
 <body>
   <main class="target" aria-live="polite">
-    <div id="glyph" class="glyph"></div>
-    <div id="side" class="side"></div>
-    <div id="pressed" class="pressed"></div>
+    <div id="glyphWrap">
+      <div id="glyph" class="glyph"></div>
+      <div id="side" class="side"></div>
+      <div id="pressed" class="pressed"></div>
+    </div>
+    <div id="gameKbWrap" class="game-kb-wrap" hidden>
+      <div id="gameBoard" class="kb-board game-board"></div>
+    </div>
   </main>
+
   <div class="menu">
     <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="panel">menu</button>
     <div id="panel" class="panel" hidden>
+      <button class="opt" type="button" role="switch" data-opt="kbMode">Keyboard mode <span class="state"></span></button>
+      <button class="opt" type="button" role="switch" data-opt="spoken" aria-describedby="speechHint">Spoken prompts <span class="state"></span></button>
+      <div id="speechHint" class="speech-hint">Esc repeats the current key</div>
+      <div class="panel-sep"></div>
       <button class="opt" type="button" role="switch" data-opt="letters">Letters <span class="state"></span></button>
+      <button class="opt" type="button" role="switch" data-opt="shifted">Shifted symbols <span class="state"></span></button>
+      <button class="opt" type="button" role="switch" data-opt="option">Option symbols <span class="state"></span></button>
       <button class="opt" type="button" role="switch" data-opt="arrows">Arrow keys <span class="state"></span></button>
       <button class="opt" type="button" role="switch" data-opt="enter">Enter <span class="state"></span></button>
+      <div class="panel-sep"></div>
+      <button class="opt" type="button" id="openKb">My keyboard <span class="state" id="kbBadge"></span></button>
     </div>
   </div>
+
+  <div id="speechStatus" role="status"></div>
+  <section id="kbOverlay" class="kb-overlay" aria-label="My keyboard calibration" hidden>
+    <div class="kb-shell">
+      <div class="kb-bar">
+        <div class="kb-title">My keyboard</div>
+        <div class="kb-actions">
+          <button type="button" class="kb-action" id="btnAnsi">ANSI</button>
+          <button type="button" class="kb-action" id="btnIso">ISO</button>
+          <button type="button" class="kb-action" id="btnSwapIso" hidden>Swap &sect; / `</button>
+          <button type="button" class="kb-action" id="btnResetMap">Reset map</button>
+          <button type="button" class="kb-action done" id="btnCloseKb">Done</button>
+        </div>
+      </div>
+      <div id="kbBoard" class="kb-board"></div>
+      <div class="kb-foot">
+        <div id="kbStatus"></div>
+        <div id="kbReadout" class="kb-readout"></div>
+      </div>
+    </div>
+  </section>
 
   <script>
   (() => {
     const $ = (s) => document.querySelector(s);
-    const STORE = "keyboard-fluency-trainer:v2";
-
-    // progress is kept quietly in this browser, so weak or slow keys come up more often
-    let S = { letters: true, arrows: true, enter: true, stats: {}, learned: {} };
-    try { S = { ...S, ...JSON.parse(localStorage.getItem(STORE) || "{}") }; } catch (_) {}
-    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} };
+    const STORE_V2 = "keyboard-fluency-trainer:v2";
+    const STORE = "keyboard-fluency-trainer:v3";
 
     const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c) => "Key" + c);
     const DIGITS = [..."1234567890"].map((d) => "Digit" + d);
@@ -86,73 +465,330 @@
       ArrowUp: ["↑", ""], ArrowDown: ["↓", ""], ArrowLeft: ["←", ""], ArrowRight: ["→", ""],
     };
     const MODS = new Set(["ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight"]);
-    const US = { Backquote: "`", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\",
-      Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/" };
-    LETTERS.forEach((c) => (US[c] = c.slice(3).toLowerCase()));
-    DIGITS.forEach((c) => (US[c] = c.slice(5)));
 
-    // what each physical key types on this person's setup: what they've actually been seen to type first,
-    // then the browser's layout map (Chrome, Edge; unreliable for the two keys beside 1 and Z on UK Macs),
-    // then the US label
-    let layoutMap = null;
-    async function readLayout() {
-      try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) layoutMap = await navigator.keyboard.getLayoutMap(); } catch (_) {}
-      if (layoutMap && !layoutMap.size) layoutMap = null;
-    }
+    // Fallback unverified defaults (overridden immediately by any real keypress)
+    const DEF_BASE = {
+      Backquote: "`", IntlBackslash: "§", Minus: "-", Equal: "=",
+      BracketLeft: "[", BracketRight: "]", Backslash: "\\",
+      Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/"
+    };
+    const DEF_SHIFT = {
+      Backquote: "~", IntlBackslash: "±",
+      Digit1: "!", Digit2: "@", Digit3: "#", Digit4: "$", Digit5: "%",
+      Digit6: "^", Digit7: "&", Digit8: "*", Digit9: "(", Digit0: ")",
+      Minus: "_", Equal: "+", BracketLeft: "{", BracketRight: "}", Backslash: "|",
+      Semicolon: ":", Quote: "\"", Comma: "<", Period: ">", Slash: "?"
+    };
+    LETTERS.forEach((c) => {
+      const ch = c.slice(3);
+      DEF_BASE[c] = ch.toLowerCase();
+      DEF_SHIFT[c] = ch;
+    });
+    DIGITS.forEach((c) => (DEF_BASE[c] = c.slice(5)));
+
+    let S = {
+      kbMode: false,
+      spoken: false,
+      letters: true,
+      shifted: true,
+      option: true,
+      arrows: true,
+      enter: true,
+      iso: true,
+      swapIso: false,
+      stats: {},
+      keymap: {} // code -> { base?, shift?, alt?, baseVerified?, shiftVerified?, altVerified? }
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (saved) {
+        S = { ...S, ...saved, stats: saved.stats || {}, keymap: saved.keymap || {} };
+      } else {
+        const old = JSON.parse(localStorage.getItem(STORE_V2) || "null");
+        if (old) {
+          S.letters = old.letters ?? true;
+          S.arrows = old.arrows ?? true;
+          S.enter = old.enter ?? true;
+          S.iso = !!old.hasIntl;
+          S.stats = old.stats || {};
+          if (old.learned) {
+            for (const [code, val] of Object.entries(old.learned)) {
+              if (val) S.keymap[code] = { base: val, baseVerified: true };
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} };
+
     const isChar = (code) => !(code in SPECIAL);
-    function label(code) {
-      if (code in S.learned) return S.learned[code];
-      if (layoutMap && layoutMap.has(code)) return layoutMap.get(code);
-      return US[code] ?? null;
+    const isLetter = (code) => code.startsWith("Key");
+    function parseTarget(t) {
+      if (!t) return { code: null, mod: "base" };
+      if (t.startsWith("Shift+")) return { code: t.slice(6), mod: "shift" };
+      if (t.startsWith("Alt+")) return { code: t.slice(4), mod: "alt" };
+      return { code: t, mod: "base" };
+    }
+
+    function baseLabel(code) {
+      const entry = S.keymap[code];
+      if (entry && entry.base != null) return entry.base;
+      return DEF_BASE[code] ?? null;
+    }
+    function shiftLabel(code) {
+      const entry = S.keymap[code];
+      if (entry && entry.shift != null) return entry.shift;
+      return DEF_SHIFT[code] ?? null;
+    }
+    function altLabel(code) {
+      const entry = S.keymap[code];
+      return entry && entry.alt != null ? entry.alt : null;
+    }
+    function isBaseVerified(code) {
+      return !!(S.keymap[code] && S.keymap[code].baseVerified);
+    }
+    function isShiftVerified(code) {
+      return !!(S.keymap[code] && S.keymap[code].shiftVerified);
+    }
+    function isAltVerified(code) {
+      return !!(S.keymap[code] && S.keymap[code].altVerified);
+    }
+
+    function learnFromEvent(e) {
+      const code = e.code;
+      if (!code || e.metaKey || e.ctrlKey) return;
+      if (code === "IntlBackslash" && !S.iso) { S.iso = true; }
+
+      if (!isChar(code)) {
+        if (code in SPECIAL) {
+          const entry = (S.keymap[code] ||= {});
+          if (!entry.baseVerified) { entry.baseVerified = true; save(); }
+        }
+        return;
+      }
+
+      if (e.key.length !== 1 || e.key === "Dead") return;
+      const caps = e.getModifierState && e.getModifierState("CapsLock");
+      if (caps && isLetter(code) && !e.altKey) return;
+
+      const entry = (S.keymap[code] ||= {});
+      let changed = false;
+      if (e.altKey && !e.shiftKey) {
+        if (!isLetter(code) && (entry.alt !== e.key || !entry.altVerified)) {
+          entry.alt = e.key;
+          entry.altVerified = true;
+          changed = true;
+        }
+      } else if (e.shiftKey && !e.altKey) {
+        if (entry.shift !== e.key || !entry.shiftVerified) {
+          entry.shift = e.key;
+          entry.shiftVerified = true;
+          changed = true;
+        }
+      } else if (!e.shiftKey && !e.altKey) {
+        if (entry.base !== e.key || !entry.baseVerified) {
+          entry.base = e.key;
+          entry.baseVerified = true;
+          changed = true;
+        }
+      }
+      if (changed) save();
     }
 
     function pool() {
-      const p = [...DIGITS, ...PUNCT, ...Object.keys(SPECIAL)];
-      if (S.letters) p.push(...LETTERS);
-      const labels = new Set();
-      return p.filter((c) => {
-        if (!S.arrows && c.startsWith("Arrow")) return false;
-        if (!S.enter && c === "Enter") return false;
-        // the extra key on UK/European keyboards only once it's been pressed, so US keyboards never get asked for it
-        if (c === "IntlBackslash" && !S.hasIntl) return false;
-        if (!isChar(c)) return true;
-        const l = label(c);
-        if (!l || labels.has(l)) return false;                    // unknown, or another key already shows this character
-        labels.add(l);
-        return true;
-      });
+      const out = [];
+      const seenChars = new Set();
+
+      // Prefer verified keys first so deduplication never drops a verified key in favour of an unverified default
+      const charCodes = [...DIGITS, ...PUNCT, ...(S.letters ? LETTERS : [])].filter((c) => c !== "IntlBackslash" || S.iso);
+      const sortedBase = [...charCodes].sort((a, b) => Number(isBaseVerified(b)) - Number(isBaseVerified(a)));
+      for (const c of sortedBase) {
+        const l = baseLabel(c);
+        if (!l || seenChars.has(l)) continue;
+        seenChars.add(l);
+        out.push(c);
+      }
+
+      if (S.shifted) {
+        const symCodes = [...DIGITS, ...PUNCT].filter((c) => c !== "IntlBackslash" || S.iso);
+        const sortedShift = [...symCodes].sort((a, b) => Number(isShiftVerified(b)) - Number(isShiftVerified(a)));
+        for (const c of sortedShift) {
+          const l = shiftLabel(c);
+          if (!l || seenChars.has(l)) continue;
+          seenChars.add(l);
+          out.push("Shift+" + c);
+        }
+      }
+
+      if (S.option) {
+        const altCodes = [...DIGITS, ...PUNCT].filter((c) => (c !== "IntlBackslash" || S.iso) && isAltVerified(c));
+        for (const c of altCodes) {
+          const l = altLabel(c);
+          if (!l || seenChars.has(l)) continue;
+          seenChars.add(l);
+          out.push("Alt+" + c);
+        }
+      }
+
+      for (const c of Object.keys(SPECIAL)) {
+        if (!S.arrows && c.startsWith("Arrow")) continue;
+        if (!S.enter && c === "Enter") continue;
+        out.push(c);
+      }
+      return out;
     }
-    function weight(code) {
-      const s = S.stats[code];
+
+    function weight(id) {
+      const s = S.stats[id];
       if (!s || !s.n) return 4;
       const acc = (s.hits + 1) / (s.n + 2);
       const slow = s.t == null ? 1.5 : Math.min(2.5, Math.max(0, (s.t - 700) / 500));
       return 0.4 + 4 * (1 - acc) + slow;
     }
+
     const recent = [];
     function pick() {
-      const p = pool().filter((c) => !recent.includes(c));
+      const p = pool().filter((id) => !recent.includes(id));
       const ws = p.map(weight);
       let r = Math.random() * ws.reduce((a, b) => a + b, 0);
       for (let i = 0; i < p.length; i++) { r -= ws[i]; if (r <= 0) return p[i]; }
       return p[p.length - 1];
     }
-    function record(code, ok, dt) {
-      const s = (S.stats[code] ||= { n: 0, hits: 0, t: null });
+
+    function record(id, ok, dt) {
+      const s = (S.stats[id] ||= { n: 0, hits: 0, t: null });
       s.n++;
-      if (ok) { s.hits++; dt = Math.min(dt, 5000); s.t = s.t == null ? Math.round(dt) : Math.round(s.t * 0.7 + dt * 0.3); }
+      if (ok) {
+        s.hits++;
+        dt = Math.min(dt, 5000);
+        s.t = s.t == null ? Math.round(dt) : Math.round(s.t * 0.7 + dt * 0.3);
+      }
       save();
     }
 
-    const glyph = $("#glyph"), side = $("#side"), pressed = $("#pressed");
+    const glyphWrap = $("#glyphWrap"), glyph = $("#glyph"), side = $("#side"), pressed = $("#pressed");
+    const gameKbWrap = $("#gameKbWrap"), gameBoard = $("#gameBoard");
 
-    // how to write any key: its character, or its symbol (with left/right where it matters)
-    function nameOf(code, key) {
-      if (!isChar(code)) return [SPECIAL[code][0], SPECIAL[code][1]].filter(Boolean).join(" ");
-      const c = label(code) || key;
-      return /\p{L}/u.test(c) && c.length === 1 ? c.toLocaleUpperCase() : c;
+    function displayChar(ch) {
+      return /\p{L}/u.test(ch) && ch.length === 1 ? ch.toLocaleUpperCase() : ch;
     }
+
+    function nameOfEvent(e) {
+      if (!isChar(e.code)) {
+        if (e.code in SPECIAL) return [SPECIAL[e.code][0], SPECIAL[e.code][1]].filter(Boolean).join(" ");
+        return e.key;
+      }
+      if (e.key && e.key.length === 1 && e.key !== "Dead") {
+        return e.shiftKey || e.altKey ? e.key : displayChar(e.key);
+      }
+      const fallback = e.altKey ? altLabel(e.code) : (e.shiftKey ? shiftLabel(e.code) : baseLabel(e.code));
+      return fallback ? displayChar(fallback) : e.code;
+    }
+
     let target = null, missed = false, shownAt = 0, locked = false;
+
+    // Speech engines often skip punctuation when given the glyph alone.
+    const spokenNames = {
+      Tab: "Tab", Backspace: "Backspace", Enter: "Enter", Space: "Space",
+      ShiftLeft: "Left Shift", ShiftRight: "Right Shift", ControlLeft: "Left Control",
+      AltLeft: "Left Option", AltRight: "Right Option", MetaLeft: "Left Command", MetaRight: "Right Command",
+      ArrowUp: "Up arrow", ArrowDown: "Down arrow", ArrowLeft: "Left arrow", ArrowRight: "Right arrow",
+      "`": "Backtick", "~": "Tilde", "!": "Exclamation mark", "@": "At sign", "#": "Hash",
+      "$": "Dollar sign", "%": "Percent", "^": "Caret", "&": "Ampersand", "*": "Asterisk",
+      "(": "Left parenthesis", ")": "Right parenthesis", "-": "Minus", "_": "Underscore",
+      "=": "Equals", "+": "Plus", "[": "Left square bracket", "]": "Right square bracket",
+      "{": "Left curly bracket", "}": "Right curly bracket", "\\": "Backslash", "|": "Vertical bar",
+      ";": "Semicolon", ":": "Colon", "'": "Apostrophe", '"': "Double quote", ",": "Comma",
+      ".": "Full stop", "/": "Forward slash", "?": "Question mark", "<": "Less than", ">": "Greater than",
+      "§": "Section sign", "±": "Plus or minus", "£": "Pound sign", "€": "Euro sign",
+      "¥": "Yen sign", "¢": "Cent sign", "°": "Degree sign", "•": "Bullet", "¶": "Paragraph sign",
+      "∞": "Infinity", "÷": "Division sign", "×": "Times sign", "≠": "Not equal",
+      "≤": "Less than or equal", "≥": "Greater than or equal", "≈": "Approximately equal",
+      "…": "Ellipsis", "–": "En dash", "—": "Em dash", "“": "Opening double quote",
+      "”": "Closing double quote", "‘": "Opening single quote", "’": "Closing single quote",
+      "«": "Left guillemet", "»": "Right guillemet", "¡": "Inverted exclamation mark",
+      "¿": "Inverted question mark", "™": "Trademark", "©": "Copyright", "®": "Registered trademark"
+    };
+    const synth = window.speechSynthesis;
+    const speechStatus = $("#speechStatus");
+    if (!synth || !window.SpeechSynthesisUtterance) {
+      S.spoken = false;
+      $('[data-opt="spoken"]').disabled = true;
+      $("#speechHint").textContent = "Speech unavailable in this browser";
+    }
+    let prompt = null;
+    function stopPrompt() {
+      speechStatus.textContent = "";
+      if (!prompt) return;
+      prompt = null;
+      synth.cancel();
+    }
+    function speakTarget(retry = false) {
+      if (!S.spoken || !target || locked || kbOpen || document.hidden) return;
+      stopPrompt();
+      const { code, mod } = parseTarget(target);
+      const ch = glyph.textContent;
+      const key = spokenNames[code] || spokenNames[ch] ||
+        (/^[A-Z0-9]$/i.test(ch) ? ch : (mod === "alt" ? "Option " : mod === "shift" ? "Shift " : "") +
+          (spokenNames[baseLabel(code)] || baseLabel(code) || ch));
+      const utterance = new SpeechSynthesisUtterance((retry ? "Try again. " : "") + key);
+      utterance.lang = "en-GB";
+      prompt = utterance;
+      utterance.onend = () => { if (prompt === utterance) prompt = null; };
+      utterance.onerror = (event) => {
+        if (prompt !== utterance) return;
+        prompt = null;
+        speechStatus.textContent = event.error === "not-allowed"
+          ? "Press Esc to start spoken prompts."
+          : "Speech unavailable. Check your device’s speech settings and press Esc to retry.";
+      };
+      synth.speak(utterance);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopPrompt();
+      else speakTarget();
+    });
+
+    function syncModeView() {
+      glyphWrap.hidden = !!S.kbMode;
+      gameKbWrap.hidden = !S.kbMode;
+      if (S.kbMode) renderGameBoard();
+    }
+
+    function paintGameTarget(state = "target", missCode = null) {
+      if (!S.kbMode || !target) return;
+      const { code, mod } = parseTarget(target);
+      gameBoard.querySelectorAll(".keycap").forEach((el) => {
+        el.classList.remove("kb-target", "kb-right", "kb-wrong", "kb-miss-hit", "has-focus");
+        const foc = el.querySelector(".k-focus");
+        if (foc) foc.textContent = "";
+      });
+      const cls = state === "right" ? "kb-right" : (state === "wrong" ? "kb-wrong" : "kb-target");
+      const targets = gameBoard.querySelectorAll(`.keycap[data-code="${code}"]`);
+      const ch = isChar(code)
+        ? (mod === "alt" ? altLabel(code) : (mod === "shift" ? shiftLabel(code) : baseLabel(code)))
+        : null;
+      targets.forEach((el) => {
+        if (state === "wrong") void el.offsetWidth;
+        el.classList.add(cls);
+        if (isChar(code) && ch) {
+          const foc = el.querySelector(".k-focus");
+          if (foc) {
+            foc.textContent = mod === "base" ? displayChar(ch) : ch;
+            el.classList.add("has-focus");
+          }
+        }
+      });
+      if (state === "wrong" && missCode && missCode !== code) {
+        gameBoard.querySelectorAll(`.keycap[data-code="${missCode}"]`).forEach((el) => {
+          el.classList.add("kb-miss-hit");
+          clearTimeout(flashTimers.get(el));
+          flashTimers.set(el, setTimeout(() => el.classList.remove("kb-miss-hit"), 320));
+        });
+      }
+    }
 
     function show() {
       target = pick();
@@ -160,74 +796,364 @@
       missed = false;
       pressed.textContent = "";
       glyph.className = "glyph";
-      if (isChar(target)) {
-        const c = label(target);
-        glyph.textContent = /\p{L}/u.test(c) ? c.toLocaleUpperCase() : c;
+      const { code, mod } = parseTarget(target);
+      if (isChar(code)) {
+        const ch = mod === "alt" ? altLabel(code) : (mod === "shift" ? shiftLabel(code) : baseLabel(code));
+        glyph.textContent = mod === "base" ? displayChar(ch) : ch;
         side.textContent = "";
       } else {
-        glyph.textContent = SPECIAL[target][0];
-        side.textContent = SPECIAL[target][1];
+        glyph.textContent = SPECIAL[code][0];
+        side.textContent = SPECIAL[code][1];
       }
+      if (S.kbMode) paintGameTarget("target");
       shownAt = performance.now();
+      speakTarget();
     }
 
     function answer(e) {
-      let hit = e.code === target ? target : null;
-      const l = isChar(target) ? label(target) : null;
-      if (!hit && l && e.key.length === 1 && e.key.toLowerCase() === l.toLowerCase()) {
-        // they typed the character shown, just on a different key than we thought: it lives there
-        S.learned[e.code] = l;
-        S.learned[target] = null;                                    // unknown until they press that key
-        hit = e.code; save();
+      const { code, mod } = parseTarget(target);
+      let hitId = null;
+
+      if (!isChar(code)) {
+        if (e.code === code) hitId = target;
+      } else {
+        const expected = mod === "alt" ? altLabel(code) : (mod === "shift" ? shiftLabel(code) : baseLabel(code));
+        const evMod = e.altKey && !e.shiftKey ? "alt" : (e.shiftKey && !e.altKey ? "shift" : (!e.shiftKey && !e.altKey ? "base" : "other"));
+        const exactMatch = e.code === code && evMod === mod;
+        const charMatch = e.key && e.key.length === 1 && e.key !== "Dead" && (
+          mod === "base" && isLetter(code)
+            ? evMod === "base" && e.key.toLowerCase() === expected.toLowerCase()
+            : e.key === expected
+        );
+
+        if (exactMatch && (!e.key || e.key.length !== 1 || e.key === "Dead" || (mod === "base" && isLetter(code) ? e.key.toLowerCase() === expected.toLowerCase() : e.key === expected))) {
+          hitId = target;
+        } else if (charMatch) {
+          // The user produced the exact character shown on screen (possibly via Option or another physical key than our unverified default)
+          const verifiedKey = mod === "alt" ? "altVerified" : (mod === "shift" ? "shiftVerified" : "baseVerified");
+          if ((e.code !== code || evMod !== mod) && !S.keymap[code]?.[verifiedKey]) {
+            const stale = (S.keymap[code] ||= {});
+            if (mod === "alt") stale.alt = null;
+            else if (mod === "shift") stale.shift = null;
+            else stale.base = null;
+            save();
+          }
+          hitId = (evMod === "alt" ? "Alt+" : (evMod === "shift" ? "Shift+" : "")) + e.code;
+        }
       }
-      if (hit) {
-        if (!missed) record(hit, true, performance.now() - shownAt);
+
+      if (hitId) {
+        stopPrompt();
+        if (!missed) record(hitId, true, performance.now() - shownAt);
         locked = true;
         glyph.className = "glyph right";
+        if (S.kbMode) paintGameTarget("right");
         setTimeout(() => { locked = false; show(); }, 220);
       } else {
         if (!missed) { missed = true; record(target, false); }
-        pressed.textContent = nameOf(e.code, e.key);
+        pressed.textContent = nameOfEvent(e);
         glyph.className = "glyph"; void glyph.offsetWidth; glyph.className = "glyph wrong";
+        if (S.kbMode) paintGameTarget("wrong", e.code);
+        speakTarget(true);
       }
     }
 
+    /* ---------- My keyboard visual calibration ---------- */
+    const kbOverlay = $("#kbOverlay"), kbBoard = $("#kbBoard"), kbStatus = $("#kbStatus"), kbReadout = $("#kbReadout");
+    const btnAnsi = $("#btnAnsi"), btnIso = $("#btnIso"), btnSwapIso = $("#btnSwapIso");
+    let kbOpen = false;
+    const flashTimers = new Map();
+
+    // 58-column grid (14.5u * 4): exact Apple Silicon MacBook Pro physical proportions
+    function boardRows() {
+      const topLeft = S.iso ? (S.swapIso ? "Backquote" : "IntlBackslash") : "Backquote";
+      const botLeft = S.swapIso ? "IntlBackslash" : "Backquote";
+      const row0 = [
+        ["Escape", 6], ...Array.from({ length: 12 }, (_, i) => ["F" + (i + 1), 4]), ["TouchID", 4]
+      ];
+      const row1 = [
+        [topLeft, 4], ...DIGITS.map((c) => [c, 4]), ["Minus", 4], ["Equal", 4], ["Backspace", 6]
+      ];
+      const row2 = S.iso
+        ? [["Tab", 6], ..."QWERTYUIOP".split("").map((c) => ["Key" + c, 4]), ["BracketLeft", 4], ["BracketRight", 4], ["ISO_ENTER_TOP", 4]]
+        : [["Tab", 6], ..."QWERTYUIOP".split("").map((c) => ["Key" + c, 4]), ["BracketLeft", 4], ["BracketRight", 4], ["Backslash", 4]];
+      const row3 = S.iso
+        ? [["CapsLock", 7], ..."ASDFGHJKL".split("").map((c) => ["Key" + c, 4]), ["Semicolon", 4], ["Quote", 4], ["Backslash", 4], ["ISO_ENTER_BOT", 3]]
+        : [["CapsLock", 7], ..."ASDFGHJKL".split("").map((c) => ["Key" + c, 4]), ["Semicolon", 4], ["Quote", 4], ["Enter", 7]];
+      const row4 = S.iso
+        ? [["ShiftLeft", 5], [botLeft, 4], ..."ZXCVBNM".split("").map((c) => ["Key" + c, 4]), ["Comma", 4], ["Period", 4], ["Slash", 4], ["ShiftRight", 9]]
+        : [["ShiftLeft", 9], ..."ZXCVBNM".split("").map((c) => ["Key" + c, 4]), ["Comma", 4], ["Period", 4], ["Slash", 4], ["ShiftRight", 9]];
+      const row5 = [
+        ["Fn", 4], ["ControlLeft", 4], ["AltLeft", 4], ["MetaLeft", 5], ["Space", 20],
+        ["MetaRight", 5], ["AltRight", 4], ["ARROW_LEFT_HALF", 4], ["ARROWS_UD", 4], ["ARROW_RIGHT_HALF", 4]
+      ];
+      return [row0, row1, row2, row3, row4, row5];
+    }
+
+    const MOD_LABELS = {
+      Fn: ["fn", "🌐", "right"],
+      ControlLeft: ["⌃", "control", "right"],
+      AltLeft: ["⌥", "option", "right"],
+      MetaLeft: ["⌘", "command", "right"],
+      MetaRight: ["⌘", "command", "left"],
+      AltRight: ["⌥", "option", "left"]
+    };
+
+    function makeKeycap(code, span) {
+      const div = document.createElement("div");
+      div.className = "keycap";
+      if (span) div.style.gridColumn = `span ${span}`;
+
+      if (code === "ISO_ENTER_TOP" || code === "ISO_ENTER_BOT") {
+        div.dataset.code = "Enter";
+        div.classList.add("special", code === "ISO_ENTER_TOP" ? "iso-enter-top" : "iso-enter-bot");
+        if (isBaseVerified("Enter")) div.classList.add("verified-base");
+        if (code === "ISO_ENTER_TOP") div.textContent = "↩";
+        return div;
+      }
+
+      div.dataset.code = code;
+
+      if (code === "Escape") {
+        div.classList.add("special", "fn-key", "esc-key", "inert");
+        div.textContent = "esc";
+        return div;
+      }
+      if (/^F\d+$/.test(code)) {
+        div.classList.add("special", "fn-key", "inert");
+        div.textContent = code;
+        return div;
+      }
+      if (code === "TouchID") {
+        div.classList.add("special", "touch-id", "inert");
+        return div;
+      }
+      if (code === "Fn") {
+        div.classList.add("special", "mod-key", "inert");
+        div.innerHTML = `<span class="m-sym right">fn</span><span class="m-sym left"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="3" ry="6.5"/><line x1="1.8" y1="6" x2="14.2" y2="6"/><line x1="1.8" y1="10" x2="14.2" y2="10"/></svg></span>`;
+        return div;
+      }
+      if (code === "CapsLock") {
+        div.classList.add("special", "corner-bl", "inert");
+        div.textContent = "⇪";
+        return div;
+      }
+      if (code in MOD_LABELS) {
+        const [sym, lbl, align] = MOD_LABELS[code];
+        div.classList.add("special", "mod-key");
+        if (isBaseVerified(code)) div.classList.add("verified-base");
+        div.innerHTML = `<span class="m-sym ${align}">${sym}</span><span class="m-lbl">${lbl}</span>`;
+        return div;
+      }
+      if (!isChar(code)) {
+        div.classList.add("special");
+        if (code === "Tab" || code === "ShiftLeft") div.classList.add("corner-bl");
+        if (code === "Backspace" || code === "ShiftRight" || code === "Enter") div.classList.add("corner-br");
+        if (code === "ShiftRight" || isBaseVerified(code)) div.classList.add("verified-base");
+        const arrowGlyphs = { ArrowUp: "▲", ArrowDown: "▼", ArrowLeft: "◀", ArrowRight: "▶" };
+        div.textContent = code === "Space" ? "" : (arrowGlyphs[code] || SPECIAL[code][0]);
+        return div;
+      }
+
+      if (isLetter(code)) div.classList.add("letter-key");
+      if (code === "KeyF" || code === "KeyJ") div.classList.add("homing");
+      if (isBaseVerified(code)) div.classList.add("verified-base");
+      if (isShiftVerified(code)) div.classList.add("verified-shift");
+      if (!isLetter(code) && isAltVerified(code)) div.classList.add("verified-alt");
+
+      const sh = document.createElement("span");
+      sh.className = "k-shift";
+      sh.textContent = isLetter(code) ? "" : (shiftLabel(code) || "");
+      const ba = document.createElement("span");
+      ba.className = "k-base";
+      const b = baseLabel(code) || "";
+      ba.textContent = isLetter(code) ? b.toUpperCase() : b;
+      const al = document.createElement("span");
+      al.className = "k-alt";
+      al.textContent = isLetter(code) ? "" : (altLabel(code) || "");
+      const foc = document.createElement("span");
+      foc.className = "k-focus";
+      div.append(sh, ba, al, foc);
+      return div;
+    }
+
+    function countVerified() {
+      const charCodes = [...DIGITS, ...PUNCT, ...LETTERS].filter((c) => c !== "IntlBackslash" || S.iso);
+      const symCodes = [...DIGITS, ...PUNCT].filter((c) => c !== "IntlBackslash" || S.iso);
+      const vBase = charCodes.filter(isBaseVerified).length;
+      const vShift = symCodes.filter(isShiftVerified).length;
+      const vAlt = symCodes.filter(isAltVerified).length;
+      return { vBase, totalBase: charCodes.length, vShift, totalShift: symCodes.length, vAlt };
+    }
+
+    function updateKbBadge() {
+      const { vBase, totalBase } = countVerified();
+      $("#kbBadge").textContent = vBase ? `${vBase}/${totalBase}` : "";
+    }
+
+    function populateBoard(container) {
+      container.replaceChildren();
+      for (const row of boardRows()) {
+        for (const [code, span] of row) {
+          if (code === "ARROWS_UD") {
+            const stack = document.createElement("div");
+            stack.className = "arrow-stack";
+            stack.style.gridColumn = `span ${span}`;
+            stack.append(makeKeycap("ArrowUp"), makeKeycap("ArrowDown"));
+            container.appendChild(stack);
+          } else if (code === "ARROW_LEFT_HALF" || code === "ARROW_RIGHT_HALF") {
+            const slot = document.createElement("div");
+            slot.className = "arrow-half-slot";
+            slot.style.gridColumn = `span ${span}`;
+            slot.append(makeKeycap(code === "ARROW_LEFT_HALF" ? "ArrowLeft" : "ArrowRight"));
+            container.appendChild(slot);
+          } else {
+            container.appendChild(makeKeycap(code, span));
+          }
+        }
+      }
+    }
+
+    function renderGameBoard() {
+      populateBoard(gameBoard);
+      if (target) paintGameTarget("target");
+    }
+
+    function renderKeyboard() {
+      populateBoard(kbBoard);
+      btnAnsi.classList.toggle("active", !S.iso);
+      btnIso.classList.toggle("active", S.iso);
+      btnSwapIso.hidden = !S.iso;
+      btnSwapIso.classList.toggle("active", S.swapIso);
+
+      const { vBase, totalBase, vShift, totalShift, vAlt } = countVerified();
+      kbStatus.textContent = vBase === 0 && vShift === 0 && vAlt === 0
+        ? "Press keys (with Shift or Option) to record what they actually output."
+        : `Verified: ${vBase}/${totalBase} keys · ${vShift}/${totalShift} shifted` + (vAlt ? ` · ${vAlt} option` : "");
+      updateKbBadge();
+    }
+
+    function flashKey(code) {
+      kbBoard.querySelectorAll(`.keycap[data-code="${code}"]`).forEach((el) => {
+        el.classList.add("flash");
+        clearTimeout(flashTimers.get(el));
+        flashTimers.set(el, setTimeout(() => el.classList.remove("flash"), 260));
+      });
+    }
+
+    function openKeyboard() {
+      stopPrompt();
+      setMenu(false);
+      kbOpen = true;
+      kbOverlay.hidden = false;
+      kbReadout.textContent = "";
+      renderKeyboard();
+    }
+
+    function closeKeyboard() {
+      kbOpen = false;
+      kbOverlay.hidden = true;
+      kbBoard.classList.remove("shift-held", "alt-held");
+      recent.length = 0;
+      if (S.kbMode) renderGameBoard();
+      show();
+    }
+
+    /* ---------- Global keyboard listeners ---------- */
     addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (kbOpen) { e.preventDefault(); closeKeyboard(); }
+        else {
+          setMenu(false);
+          if (!e.repeat) speakTarget();
+        }
+        return;
+      }
       if (e.metaKey && !e.code.startsWith("Meta")) return;          // leave Cmd shortcuts to the browser
       if (e.ctrlKey && !e.code.startsWith("Control")) return;
-      if (e.code === "Escape" || e.code === "CapsLock" || /^F\d+$/.test(e.code) || !e.code || e.code === "Unidentified") return;
-      e.preventDefault();                                             // no scrolling, no focus moving, no button presses
-      if (e.code === "IntlBackslash" && !S.hasIntl) { S.hasIntl = true; save(); }
+      if (e.code === "CapsLock" || /^F\d+$/.test(e.code) || !e.code || e.code === "Unidentified") return;
+      e.preventDefault();                                           // no scrolling, no focus moving, no button presses
+
+      if (kbOpen) {
+        if (e.code === "ShiftLeft" || e.code === "ShiftRight") kbBoard.classList.add("shift-held");
+        if (e.code === "AltLeft" || e.code === "AltRight") kbBoard.classList.add("alt-held");
+        if (e.repeat || e.code === "ShiftRight") return;
+        const wasIso = S.iso;
+        learnFromEvent(e);
+        if (S.iso !== wasIso || isChar(e.code) || e.code in SPECIAL) renderKeyboard();
+        flashKey(e.code);
+        const prefix = isChar(e.code) ? (e.altKey ? "⌥ + " : (e.shiftKey ? "⇧ + " : "")) : "";
+        const out = isChar(e.code) ? (e.key === "Dead" ? "dead key" : e.key) : nameOfEvent(e);
+        kbReadout.innerHTML = `<span class="code-tag">${prefix}${e.code}</span>${out.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]))}`;
+        return;
+      }
+
       if (e.repeat || locked || !target) return;
       if (document.activeElement !== document.body) document.activeElement.blur();
-      if (isChar(e.code) && e.key.length === 1 && e.key !== " " && !e.shiftKey && !e.altKey && S.learned[e.code] !== e.key) {
-        S.learned[e.code] = e.key; save();
-      }
-      if (MODS.has(e.code) && !MODS.has(target)) return;              // a modifier on its own isn't an answer
+
+      const wasIso = S.iso;
+      learnFromEvent(e);
+      if (S.iso !== wasIso) save();
+      updateKbBadge();
+
+      if (MODS.has(e.code) && !MODS.has(parseTarget(target).code)) return;
       answer(e);
     });
-    addEventListener("focus", () => { readLayout(); shownAt = performance.now(); });
 
-    /* ---------- menu ---------- */
-    const menuBtn = $("#menuBtn"), panel = $("#panel"), opts = [...document.querySelectorAll("[data-opt]")];
-    const paint = () => opts.forEach((o) => {
-      const on = !!S[o.dataset.opt];
-      o.setAttribute("aria-checked", String(on));
-      o.querySelector(".state").textContent = on ? "on" : "off";
+    addEventListener("keyup", (e) => {
+      if (!kbOpen) return;
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight") kbBoard.classList.remove("shift-held");
+      if (e.code === "AltLeft" || e.code === "AltRight") kbBoard.classList.remove("alt-held");
     });
+
+    addEventListener("focus", () => { shownAt = performance.now(); });
+
+    /* ---------- menu & overlay controls ---------- */
+    const menuBtn = $("#menuBtn"), panel = $("#panel"), opts = [...document.querySelectorAll("[data-opt]")];
+    const paint = () => {
+      opts.forEach((o) => {
+        const on = !!S[o.dataset.opt];
+        o.setAttribute("aria-checked", String(on));
+        o.querySelector(".state").textContent = on ? "on" : "off";
+      });
+      updateKbBadge();
+    };
     const setMenu = (open) => { panel.hidden = !open; menuBtn.setAttribute("aria-expanded", String(open)); };
+
     menuBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(panel.hidden); menuBtn.blur(); });
     opts.forEach((o) => o.addEventListener("click", (e) => {
       e.stopPropagation();
       S[o.dataset.opt] = !S[o.dataset.opt]; save(); paint(); o.blur();
+      if (o.dataset.opt === "spoken") {
+        if (S.spoken) speakTarget();
+        else stopPrompt();
+        return;
+      }
+      if (o.dataset.opt === "kbMode") {
+        syncModeView();
+        setMenu(false);
+        return;
+      }
       recent.length = 0;
-      if (!pool().includes(target)) show();                       // the current key was just switched off
+      if (!pool().includes(target)) show();
     }));
+    $("#openKb").addEventListener("click", (e) => { e.stopPropagation(); openKeyboard(); });
+    $("#btnCloseKb").addEventListener("click", closeKeyboard);
+    btnAnsi.addEventListener("click", () => { S.iso = false; save(); renderKeyboard(); btnAnsi.blur(); });
+    btnIso.addEventListener("click", () => { S.iso = true; save(); renderKeyboard(); btnIso.blur(); });
+    btnSwapIso.addEventListener("click", () => { S.swapIso = !S.swapIso; save(); renderKeyboard(); btnSwapIso.blur(); });
+    $("#btnResetMap").addEventListener("click", () => {
+      S.keymap = {};
+      save();
+      kbReadout.textContent = "";
+      renderKeyboard();
+      $("#btnResetMap").blur();
+    });
     document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) setMenu(false); });
-    addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
-    paint();
 
-    readLayout().then(show);
+    paint();
+    syncModeView();
+    show();
   })();
   </script>
 </body>
