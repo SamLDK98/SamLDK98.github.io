@@ -7,145 +7,558 @@
   <meta name="description" content="Why two waves of different frequencies add to a new shape: drifting alignment, the slower wave as a moving centre line, and what starting phase changes." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Spectral:ital,wght@0,300;0,400;0,500;1,400&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="eeg.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    h1 { text-wrap: balance; }
-    main { padding-bottom: 4rem; }
-    .flow > figure { margin: clamp(2rem, 5vw, 2.75rem) 0 0; }
-    .flow > figure + p, .flow > .game-box + p { margin-top: clamp(2.75rem, 7vw, 4rem); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    .flow > .section-break { margin-top: clamp(4.5rem, 11vw, 6.5rem); padding: clamp(1.1rem, 3vw, 1.5rem) 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
-    .section-break h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.65rem); font-weight: 400; color: var(--ink); }
-    .flow > .section-break + p { margin-top: clamp(1.75rem, 4.5vw, 2.5rem); }
+    :root {
+      --bg: #ffffff;
+      --ink: #0c0c0c;
+      --ink-body: #1f1f1f;
+      --ink-soft: rgba(12, 12, 12, 0.54);
+      --hair: rgba(12, 12, 12, 0.11);
+      --surface: #f7f7f6;
+      --pill: #f1f1ef;
+      --accent: #e06d10;
+      --ok: #15803d;
+    }
 
-    .workshop-slider { appearance: none; -webkit-appearance: none; display: block; width: min(18rem, 85%); height: 36px; padding: 0; margin: 1.85rem auto 0; background: transparent; cursor: pointer; --accent: #e8a33d; }
-    .workshop-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: linear-gradient(to right, var(--accent) var(--position, 0%), rgba(238, 242, 252, .22) var(--position, 0%)); }
-    .workshop-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(232, 163, 61, .35); transition: transform .15s ease, box-shadow .15s ease; }
-    .workshop-slider:hover::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 11px rgba(232, 163, 61, .55); }
-    .workshop-slider::-moz-range-track { height: 4px; border-radius: 999px; background: rgba(238, 242, 252, .22); }
-    .workshop-slider::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--accent); }
-    .workshop-slider::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(232, 163, 61, .35); transition: transform .15s ease, box-shadow .15s ease; }
-    .workshop-slider:hover::-moz-range-thumb { transform: scale(1.12); box-shadow: 0 0 11px rgba(232, 163, 61, .55); }
-    .workshop-slider:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
 
-    .wave-point-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem 1rem; margin-top: 1.5rem; }
-    .wave-point-choices { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .65rem; }
-    .wave-point-choices button, .wave-point-toggle { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: .42rem .95rem; border: 1px solid rgba(232, 163, 61, .42); border-radius: 999px; background: rgba(238, 242, 252, .05); color: var(--ink); font: inherit; font-size: .92rem; line-height: 1.3; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease, transform .12s ease; }
-    .wave-point-choices button { border-color: rgba(238, 242, 252, .22); background: rgba(238, 242, 252, .03); }
-    .wave-point-choices button::before, .wave-point-toggle::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: transparent; border: 1.5px solid #e8a33d; box-shadow: none; transition: background .18s ease, border-color .18s ease, box-shadow .18s ease; }
-    .wave-point-choices button::before { border-color: rgba(238, 242, 252, .35); }
-    .wave-point-choices button:hover, .wave-point-toggle:hover { background: rgba(232, 163, 61, .14); border-color: #e8a33d; color: var(--ink); }
-    .wave-point-choices button:hover::before, .wave-point-toggle:hover::before { border-color: #e8a33d; }
-    .wave-point-choices button:active, .wave-point-toggle:active { transform: translateY(1px); }
-    .wave-point-choices button[aria-pressed="true"], .wave-point-toggle[aria-pressed="true"] { background: rgba(232, 163, 61, .12); border-color: #e8a33d; color: var(--ink); }
-    .wave-point-choices button[aria-pressed="true"]::before, .wave-point-toggle[aria-pressed="true"]::before { background: #e8a33d; border-color: #e8a33d; box-shadow: 0 0 8px rgba(232, 163, 61, .6); }
-    .wave-point-choices button:focus-visible, .wave-point-toggle:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    body {
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Golos Text", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+    }
 
-    .flow figure svg { display: block; width: 100%; }
-    .phase-sym { color: #ce8fff; }
+    .sheet {
+      width: 100%;
+      max-width: 86rem;
+      margin: 0 auto;
+      padding: clamp(3rem, 7.5vh, 5.5rem) clamp(1.5rem, 4.5vw, 4rem) 7.5rem;
+    }
+
+    header {
+      margin-bottom: clamp(3rem, 7vh, 5rem);
+    }
+
+    h1 {
+      font-weight: 400;
+      font-size: clamp(2.4rem, 4.8vw, 4.15rem);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      text-wrap: balance;
+      max-width: 24ch;
+    }
+
+    /* Wide 2-column gallery spreads: readable prose left, spacious frameless interactive visual right */
+    .spread {
+      display: grid;
+      grid-template-columns: minmax(19rem, 0.78fr) minmax(28rem, 1.35fr);
+      gap: clamp(2rem, 5vw, 5.5rem);
+      align-items: start;
+    }
+    .spread + .spread {
+      margin-top: clamp(3.5rem, 8vh, 5.5rem);
+    }
+
+    .prose p {
+      font-size: clamp(1.04rem, 1.2vw, 1.15rem);
+      line-height: 1.68;
+      color: var(--ink-body);
+      letter-spacing: -0.008em;
+    }
+    .prose p + p {
+      margin-top: 1.15rem;
+    }
+
+    .visual {
+      min-width: 0;
+    }
+
+    figure {
+      margin: 0;
+      width: 100%;
+    }
+    figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .section-break {
+      margin-top: clamp(5rem, 11vh, 8rem);
+      margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
+      scroll-margin-top: 2rem;
+    }
+    .section-break h2 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.7vw, 2.25rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .phase-sym { color: #7c3aed; font-weight: 500; }
     .phase-sym i { font-style: italic; }
-    .key-takeaway { font-size: clamp(1.22rem, 2.8vw, 1.42rem); line-height: 1.5; color: var(--ink); }
 
-    .game-box { position: relative; margin: clamp(3rem, 8vw, 4.5rem) 0 0; padding: clamp(1.85rem, 5vw, 2.75rem); border: 0; border-radius: .75rem; background: rgba(238, 242, 252, .03); }
-    .game-tracker { position: absolute; top: clamp(1.4rem, 4vw, 2.1rem); right: clamp(1.5rem, 4.5vw, 2.4rem); font-family: "IBM Plex Mono", monospace; font-size: .88rem; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .game-tracker.done { color: #7fcf9a; }
-    .game-prompt { margin: 0 0 1.85rem; padding-right: 3.5rem; }
-    .game-prompt p { margin: 0; }
-    .game-box > figure { margin: 0; }
-    .game-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1.1rem; margin-top: 1.75rem; min-height: 40px; }
-    .game-status { font-size: .96rem; color: var(--ink); text-align: center; }
-    .game-status.ok { color: #7fcf9a; }
+    .key-takeaway {
+      margin-top: 1.85rem !important;
+      padding-left: 1.15rem;
+      border-left: 2px solid var(--ink);
+      font-size: clamp(1.12rem, 1.35vw, 1.24rem) !important;
+      line-height: 1.55 !important;
+      color: var(--ink) !important;
+    }
+    .key-takeaway strong { font-weight: 500; }
+
+    /* Minimal thin sliders matching pure-white gallery theme */
+    .workshop-slider {
+      appearance: none;
+      -webkit-appearance: none;
+      display: block;
+      width: min(22rem, 88%);
+      height: 36px;
+      padding: 0;
+      margin: 1.4rem auto 0;
+      background: transparent;
+      cursor: pointer;
+      --accent: #0c0c0c;
+    }
+    .workshop-slider::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) var(--position, 0%), rgba(12, 12, 12, 0.14) var(--position, 0%));
+    }
+    .workshop-slider::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      margin-top: -6px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .workshop-slider:hover::-webkit-slider-thumb { transform: scale(1.14); }
+    .workshop-slider::-moz-range-track {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(12, 12, 12, 0.14);
+    }
+    .workshop-slider::-moz-range-progress {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .workshop-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .workshop-slider:hover::-moz-range-thumb { transform: scale(1.14); }
+    .workshop-slider:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 4px; }
+
+    /* Crisp monochrome pill controls matching the landing page */
+    .wave-point-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem 1rem;
+      margin-top: 1.25rem;
+    }
+    .wave-point-choices {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .wave-point-choices button,
+    .wave-point-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 38px;
+      min-width: 42px;
+      padding: 0.44rem 1.05rem;
+      border: 1px solid rgba(12, 12, 12, 0.16);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .wave-point-choices button:hover,
+    .wave-point-toggle:hover {
+      background: var(--pill);
+      border-color: rgba(12, 12, 12, 0.35);
+    }
+    .wave-point-choices button:active,
+    .wave-point-toggle:active { transform: translateY(1px); }
+    .wave-point-choices button[aria-pressed="true"],
+    .wave-point-toggle[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+    .wave-point-choices button:focus-visible,
+    .wave-point-toggle:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+
+    /* Practice stage: wide 2-column spread */
+    .game-box {
+      position: relative;
+      margin-top: clamp(5rem, 11vh, 8rem);
+      scroll-margin-top: 2rem;
+    }
+    .game-grid {
+      display: grid;
+      grid-template-columns: minmax(19rem, 0.78fr) minmax(28rem, 1.35fr);
+      gap: clamp(2rem, 5vw, 5.5rem);
+      align-items: start;
+    }
+    .game-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+    .game-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      width: 100%;
+      gap: 1rem;
+    }
+    .game-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .game-tracker {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: var(--pill);
+    }
+    .game-tracker.done {
+      background: rgba(21, 128, 61, 0.12);
+      color: var(--ok);
+    }
+    .game-prompt p {
+      font-size: clamp(1.04rem, 1.2vw, 1.15rem);
+      line-height: 1.62;
+      color: var(--ink-body);
+    }
+    .game-side .wave-point-bar {
+      justify-content: flex-start;
+      margin-top: 0.25rem;
+    }
+    .game-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem 1.1rem;
+      min-height: 40px;
+    }
+    .game-status {
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--ink-body);
+    }
+    .game-status.ok {
+      color: var(--ok);
+      font-weight: 500;
+    }
+
+    /* Subtle floating bottom section dock (echoing the landing page pill aesthetic) */
+    .section-dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(1.15rem, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.32rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(12, 12, 12, 0.12);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      max-width: calc(100vw - 1.5rem);
+      overflow-x: auto;
+    }
+    .section-dock a {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--ink-soft);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .section-dock a:hover { color: var(--ink); }
+    .section-dock a.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    @media (max-width: 960px) {
+      .spread,
+      .game-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .visual { position: static; }
+      .game-side { align-items: stretch; }
+      .game-side .wave-point-bar,
+      .game-actions { justify-content: center; }
+      .game-status { text-align: center; }
+    }
+
+    @media (max-width: 640px) {
+      .sheet {
+        padding-top: 2.2rem;
+        padding-bottom: 6.5rem;
+      }
+      .section-dock a {
+        font-size: 0.74rem;
+        padding: 0.36rem 0.65rem;
+      }
+    }
   </style>
   <script src="motion-shortcut.js"></script>
 </head>
 <body>
   <div class="sheet">
-    <header><h1>Adding Waves: Different Frequencies</h1></header>
+    <header id="sec-intro"><h1>Adding Waves: Different Frequencies</h1></header>
     <main>
       <div class="flow">
-    <p>Imagine adding two waves of the same phase and amplitude, but different frequencies. Think about what the summed wave will look like before you press Add below.</p>
-    <figure class="diff-freq-intro-widget" id="diff-freq-intro-lab">
-      <svg id="diff-freq-intro-svg" viewBox="0 0 640 240" role="img" aria-label="A 1 Hz wave and a 4 Hz wave of the same phase and amplitude on a shared centre line; pressing Add reveals their orange sum."></svg>
-      <div class="wave-point-bar"><button type="button" id="diff-freq-intro-toggle" class="wave-point-toggle" aria-pressed="false">Add</button></div>
-    </figure>
-    <p>The sum is not a sinusoid. It has a shape of its own.</p>
 
-    <div class="section-break"><h2>Drifting in and out of alignment</h2></div>
-    <p>On the previous page, two waves of the same frequency always added to a single sinusoid.</p>
-    <p>That worked because they complete cycles at the same rate. Their phase difference never changes, so whatever lines up in one cycle lines up the same way in every cycle.</p>
-    <p>Waves of different frequencies complete cycles at different rates. One keeps gaining on the other, so the way they line up keeps changing.</p>
-    <p>Below, each white dot marks the height of the dotted wave at the moment the solid wave reaches a peak. Their sum is shown in orange.</p>
-    <figure class="drift-align-sketch" id="drift-align-fig">
-      <svg id="drift-align-svg" viewBox="0 0 640 330" role="img" aria-label="Top: a solid light blue 4 Hz wave and a dotted pink 4 Hz wave a fixed distance apart; at every solid peak the dotted wave is at the same height, and their orange sum is a steady sinusoid. Bottom: a solid light blue 4 Hz wave and a dotted pink 3 Hz wave; at the solid peaks the dotted wave slides from its peak, to zero, to its trough, to zero and back to its peak. Their orange sum is tall where peaks meet at the start and end, and almost flat in the middle where a peak meets a trough."></svg>
-    </figure>
-    <p>With the same frequency, every dot sits at the same height. With different frequencies, the dots slide from peak, to zero, to trough, and back again.</p>
-    <p>Where a peak meets a peak, the two waves reinforce and the sum is tall. Where a peak meets a trough, they cancel and the sum shrinks.</p>
-    <p>Because the alignment keeps changing, the sum keeps growing and shrinking in a way no single sinusoid can. That is why its shape is new.</p>
+        <section class="spread" aria-label="Introduction">
+          <div class="prose">
+            <p>When we add sinusoids of different frequencies, there will be a faster and slower wave.</p>
+            <p>Often the addition of a fast wave to a slow wave results in the appearance of the fast wave oscillating about the slow wave, as if the slow became the new centre line of the fast wave.</p>
+            <p>Why does this happen?</p>
+          </div>
+          <div class="visual">
+            <figure class="diff-freq-intro-widget" id="diff-freq-intro-lab">
+              <svg id="diff-freq-intro-svg" viewBox="0 0 640 240" role="img" aria-label="A 1 Hz wave and a 4 Hz wave of the same phase and amplitude on a shared centre line; pressing Add reveals their orange sum."></svg>
+              <div class="wave-point-bar"><button type="button" id="diff-freq-intro-toggle" class="wave-point-toggle" aria-pressed="false">Add</button></div>
+            </figure>
+          </div>
+        </section>
 
-    <div class="section-break"><h2>Reading the shape</h2></div>
-    <p>Look again at the sum from the first figure. It looks like the centre line has been warped into the shape of the slow wave, with the faster wave oscillating around it.</p>
-    <p>At every instant, adding the faster wave means starting at the slower wave&rsquo;s height, then stepping upward where the faster wave is positive and downward where it is negative.</p>
-    <p>Whenever the faster wave crosses zero, the sum lands right on the slower wave. So each fast cycle weaves once above the slow curve and once below it.</p>
-    <figure class="weave-sketch" id="weave-sketch-fig">
-      <svg id="weave-sketch-svg" viewBox="0 0 640 228" role="img" aria-label="Illustration of two cycles of a 4 Hz wave added to the positive arch of a 1 Hz slow wave: green arrows step upward from the dashed slow curve where the fast wave is positive, red arrows step downward where it is negative, and dots mark where the fast wave crosses zero and the sum lands right on the slow curve."></svg>
-    </figure>
-    <p>Our eyes see the slower wave as the warped centre line (and not the reverse) because of timescale.</p>
-    <p>During the short time it takes the faster wave to complete one cycle, the slower wave barely changes. It acts almost like a temporary flat offset.</p>
-    <p>The wider the gap in frequency, the less the slower wave moves within each fast cycle, and the clearer that riding effect becomes.</p>
-    <figure class="freq-gap-widget" id="freq-gap-lab">
-      <svg id="freq-gap-svg" viewBox="0 0 640 240" role="img" aria-label="A 1 Hz slow wave shown dashed with a faster wave of equal amplitude added to it; dragging the slider increases the faster wave's frequency from 2 Hz to 12 Hz, shrinking one fast cycle and making the ripples riding on the slow wave clearer."></svg>
-      <input id="freq-gap-slider" class="workshop-slider" type="range" min="20" max="120" step="1" value="20" autocomplete="off" aria-label="Frequency of the faster wave, from 2 Hz to 12 Hz"/>
-      <div class="wave-point-bar"><button type="button" id="freq-gap-toggle" class="wave-point-toggle" aria-pressed="false">Show as points</button></div>
-    </figure>
+        <section class="spread" aria-label="A closer look at the first fast cycle">
+          <div class="prose">
+            <p>We might think the answer lies in the way the fast wave pulls the slow wave up and down.</p>
+            <p>Look at one cycle of the dotted wave. During the first half, it is positive, so the orange sum lies above the solid wave. During the second half, it is negative, so the sum lies below.</p>
+            <p>But have we seen this before?</p>
+          </div>
+          <div class="visual">
+            <figure style="display:flex;gap:3%;max-width:680px;margin-inline:auto">
+              <svg id="first-cycle-zoom" style="width:48.5%" viewBox="0 0 328 284" role="img" aria-label="Black arrows start on the solid slow wave and show the upward and downward displacements contributed by the dotted fast wave."></svg>
+              <svg id="first-cycle-sum" style="width:48.5%" viewBox="0 0 328 284" role="img" aria-label="The orange sum passes through both arrow-tip positions, first above the slow wave and then below it."></svg>
+            </figure>
+          </div>
+        </section>
 
-    <div class="section-break"><h2>Which wave is slow?</h2></div>
-    <p>Neither wave is permanently the &ldquo;slow&rdquo; or &ldquo;fast&rdquo; one. Those roles depend only on which frequency is lower.</p>
-    <p>Below, Wave A stays fixed at 3 Hz while you vary Wave B from 9 Hz down to 0.5 Hz. Drag the slider past 3 Hz to watch them meet and trade places.</p>
-    <figure class="role-flip-widget" id="role-flip-lab">
-      <svg id="role-flip-svg" viewBox="0 0 640 240" role="img" aria-label="Wave A fixed at 3 Hz and Wave B adjustable from 0.5 Hz to 9 Hz at equal amplitude. Above 3 Hz, Wave B rides on the dashed 3 Hz wave; at 3 Hz they reinforce into a pure 3 Hz wave; below 3 Hz the roles flip and Wave A rides on Wave B."></svg>
-      <input id="role-flip-slider" class="workshop-slider" type="range" min="5" max="90" step="1" value="60" autocomplete="off" aria-label="Frequency of Wave B, from 0.5 Hz to 9 Hz"/>
-    </figure>
-    <p>Close to 3 Hz, neither wave is clearly slower, and the riding picture fades.</p>
-    <p>Instead, the two waves drift in and out of alignment so gradually that the whole sum swells and shrinks over many cycles. That pattern gets a page of its own later.</p>
-    <p>At exactly 3 Hz, the drift stops. The phase difference is fixed again, and the sum collapses back into a single sinusoid.</p>
+        <section class="spread" aria-label="Adding waves of the same frequency">
+          <div class="prose">
+            <p>Think back to adding two waves of the <em>same</em> frequency. Here both waves are 1 Hz, with different amplitudes and a phase difference of 258°.</p>
+            <p>Follow the black arrows. Once again, the dotted wave pulls the solid wave up for half a cycle and down for the other half.</p>
+            <p>What shape do you expect to see when you reveal the sum?</p>
+          </div>
+          <div class="visual">
+            <figure>
+              <svg id="same-freq-svg" viewBox="0 0 640 240" role="img" aria-label="Two 1 Hz waves with amplitudes 3.5 and 1.5, 258 degrees apart. Their sum is another 1 Hz sinusoid."></svg>
+              <input id="same-freq-slider" class="workshop-slider" type="range" min="0" max="100" value="0" autocomplete="off"/>
+              <label for="same-freq-slider" style="display:block;text-align:center;font-size:0.95rem">Slide right to reveal the sum</label>
+            </figure>
+          </div>
+        </section>
 
-    <div class="section-break"><h2>What starting phase changes</h2></div>
-    <p>On the previous page, phase difference decided everything. Two equal waves of the same frequency, 180&deg; apart, cancelled to a flat line.</p>
-    <p>With different frequencies, there is no fixed phase difference to set. Whatever phases the two waves start at, the faster wave keeps sliding past the slower one.</p>
-    <p>Shifting the faster wave&rsquo;s starting phase (<span class="phase-sym"><i>&phi;</i></span>) only changes where its ripples land on the slow arch.</p>
-    <figure class="phase-ripple-widget" id="phase-ripple-lab">
-      <svg id="phase-ripple-svg" viewBox="0 0 640 240" role="img" aria-label="A dashed 1 Hz slow wave inside a faint band, with a 6 Hz wave added to it. The slider shifts the 6 Hz wave's starting phase from 0 to 360 degrees: the ripples slide along the slow arch but always reach the edges of the band."></svg>
-      <input id="phase-ripple-slider" class="workshop-slider" type="range" min="0" max="360" step="1" value="0" autocomplete="off" aria-label="Starting phase of the faster wave, in degrees"/>
-    </figure>
-    <p>The fine detail of the shape changes, but the ripples always reach just as far above and below the arch.</p>
-    <p>The two waves can never cancel each other out, because they never stay out of phase.</p>
-    <p class="key-takeaway"><strong>Adding sinusoids of the same frequency always gives back one sinusoid. Adding sinusoids of different frequencies builds a new shape that is not a sinusoid, with each frequency still inside it.</strong></p>
-    <section class="game-box" aria-label="Practice: adding waves of different frequencies">
-      <span class="game-tracker" id="dg-tracker" aria-live="polite">0/6</span>
-      <div class="game-prompt"><p>Two waves of different frequencies are shown below. Inspect the four candidate sums and submit the one that matches.</p></div>
-      <figure class="diff-game" id="diff-game-lab">
-        <svg id="diff-game-svg" viewBox="0 0 640 256" role="img" aria-label="Two component waves of different frequencies in light blue and pink on a shared centre line, with the selected candidate summed wave shown in orange."></svg>
-        <div class="wave-point-bar"><div class="wave-point-choices" id="dg-choices" role="group" aria-label="Candidate summed waves">
-          <button type="button" data-opt="0" aria-pressed="false">1</button>
-          <button type="button" data-opt="1" aria-pressed="false">2</button>
-          <button type="button" data-opt="2" aria-pressed="false">3</button>
-          <button type="button" data-opt="3" aria-pressed="false">4</button>
-        </div></div>
-        <div class="game-actions">
-          <button type="button" id="dg-submit-btn" class="wave-point-toggle" aria-pressed="false">Submit</button>
-          <span class="game-status" id="dg-status" aria-live="polite"></span>
-        </div>
-      </figure>
-    </section>
+        <section class="spread" aria-label="Changing only the frequency of the smaller wave">
+          <div class="prose">
+            <p>As we saw on the previous page, the sum is still a single 1 Hz sinusoid. Its peak has shifted, but there is still just one peak and one trough per cycle.</p>
+            <p>So the upward and downward pulls happen in both examples. What changes when we increase the frequency of the smaller wave?</p>
+            <p>Keep an eye on the solid wave as you move the slider from 1 Hz to 4 Hz. How many times does the orange curve pass above and then below it in one second?</p>
+          </div>
+          <div class="visual">
+            <figure>
+              <svg id="compare-freq-svg" viewBox="0 0 640 240" role="img" aria-label="One second of the same waves and their orange sum. Each pair of arrows marks one upward and one downward pull."></svg>
+              <input id="compare-freq-slider" class="workshop-slider" type="range" min="1" max="4" step="1" value="1" autocomplete="off"/>
+              <label for="compare-freq-slider" style="display:block;text-align:center;font-size:0.95rem">Frequency of the smaller wave · <output id="compare-freq-value" for="compare-freq-slider">1 Hz</output></label>
+            </figure>
+          </div>
+        </section>
+
+        <div class="section-break" id="sec-shape"><h2>Why does the slow wave look like a centre line?</h2></div>
+        <section class="spread" aria-label="Comparing cycles over half a second">
+          <div class="prose">
+            <p>At 1 Hz we get one upward pull and one downward pull per cycle of the solid wave. At 4 Hz we get four of each.</p>
+            <p>Go back to the waves from the opening figure. In the half-second it takes the slow wave to trace just its positive arch, the fast wave completes two whole cycles.</p>
+          </div>
+          <div class="visual">
+            <figure>
+              <svg id="half-cycle-svg" viewBox="0 0 640 250" role="img" aria-label="In half a second, the solid 1 Hz wave rises to a peak and returns to zero. Over the same interval, the dotted 4 Hz wave completes two full cycles."></svg>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Stepping from the slow wave">
+          <div class="prose">
+            <p>Now start each arrow on the slow wave. Wherever the fast wave crosses zero, the sum lands exactly on the slow wave.</p>
+            <p>Between those crossings, the sum goes above the arch, below it, above it and below it again. Can you see how the arch begins to look like a centre line?</p>
+          </div>
+          <div class="visual">
+            <figure class="weave-sketch" id="weave-sketch-fig">
+              <svg id="weave-sketch-svg" viewBox="0 0 640 228" role="img" aria-label="Illustration of two cycles of a 4 Hz wave added to the positive arch of a 1 Hz slow wave: green arrows step upward from the dashed slow curve where the fast wave is positive, red arrows step downward where it is negative, and dots mark where the fast wave crosses zero and the sum lands right on the slow curve."></svg>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Timescale and frequency gap">
+          <div class="prose">
+            <p>Increase the frequency of the fast wave and watch the shaded interval. It always contains one complete cycle of the fast wave.</p>
+            <p>As that interval gets shorter, the slow wave changes less within it. Over one fast cycle, adding the slow wave is then much like shifting the whole cycle up or down by a fixed amount.</p>
+            <p>From one cycle to the next, that shift follows the slow wave. That is why the fast oscillations can appear to follow its curve.</p>
+          </div>
+          <div class="visual">
+            <figure class="freq-gap-widget" id="freq-gap-lab">
+              <svg id="freq-gap-svg" viewBox="0 0 640 240" role="img" aria-label="A 1 Hz slow wave shown dashed with a faster wave of equal amplitude added to it; dragging the slider increases the faster wave's frequency from 2 Hz to 12 Hz, shrinking one fast cycle and making the ripples riding on the slow wave clearer."></svg>
+              <input id="freq-gap-slider" class="workshop-slider" type="range" min="20" max="120" step="1" value="20" autocomplete="off" aria-label="Frequency of the faster wave, from 2 Hz to 12 Hz"/>
+              <div class="wave-point-bar"><button type="button" id="freq-gap-toggle" class="wave-point-toggle" aria-pressed="false">Show as points</button></div>
+            </figure>
+          </div>
+        </section>
+
+        <div class="section-break" id="sec-alignment"><h2>Drifting in and out of alignment</h2></div>
+        <section class="spread" aria-label="Drifting in and out of alignment">
+          <div class="prose">
+            <p>Another way to compare the waves is to look at the same point in each cycle of the solid wave. Each white dot marks the height of the dotted wave when the solid wave reaches its peak.</p>
+            <p>In the first pair, both waves are 4 Hz. Their phase difference stays fixed, so every dot sits at the same height.</p>
+            <p>In the second pair, the dotted wave completes only three cycles while the solid wave completes four. At successive peaks of the solid wave, the dotted wave is at its peak, at zero, at its trough, at zero and back at its peak.</p>
+            <p>Follow the orange sum. Where the peaks meet, the waves reinforce each other. Where a peak meets a trough, they cancel at that instant.</p>
+          </div>
+          <div class="visual">
+            <figure class="drift-align-sketch" id="drift-align-fig">
+              <svg id="drift-align-svg" viewBox="0 0 640 330" role="img" aria-label="Top: a solid light blue 4 Hz wave and a dotted pink 4 Hz wave a fixed distance apart; at every solid peak the dotted wave is at the same height, and their orange sum is a steady sinusoid. Bottom: a solid light blue 4 Hz wave and a dotted pink 3 Hz wave; at the solid peaks the dotted wave slides from its peak, to zero, to its trough, to zero and back to its peak. Their orange sum is tall where peaks meet at the start and end, and almost flat in the middle where a peak meets a trough."></svg>
+            </figure>
+          </div>
+        </section>
+
+        <div class="section-break" id="sec-roles"><h2>Which wave is slow?</h2></div>
+        <section class="spread" aria-label="Which wave is slow">
+          <div class="prose">
+            <p>Neither wave is permanently the &ldquo;slow&rdquo; or &ldquo;fast&rdquo; one. Those roles depend only on which frequency is lower.</p>
+            <p>Below, Wave A stays fixed at 3 Hz while you vary Wave B from 9 Hz down to 0.5 Hz. Drag the slider past 3 Hz to watch them meet and trade places.</p>
+            <p>Close to 3 Hz, neither wave is clearly slower, and the riding picture fades.</p>
+            <p>Instead, the two waves drift in and out of alignment so gradually that the whole sum swells and shrinks over many cycles. That pattern gets a page of its own later.</p>
+            <p>At exactly 3 Hz, the drift stops. The phase difference is fixed again, and the sum collapses back into a single sinusoid.</p>
+          </div>
+          <div class="visual">
+            <figure class="role-flip-widget" id="role-flip-lab">
+              <svg id="role-flip-svg" viewBox="0 0 640 240" role="img" aria-label="Wave A fixed at 3 Hz and Wave B adjustable from 0.5 Hz to 9 Hz at equal amplitude. Above 3 Hz, Wave B rides on the dashed 3 Hz wave; at 3 Hz they reinforce into a pure 3 Hz wave; below 3 Hz the roles flip and Wave A rides on Wave B."></svg>
+              <input id="role-flip-slider" class="workshop-slider" type="range" min="5" max="90" step="1" value="60" autocomplete="off" aria-label="Frequency of Wave B, from 0.5 Hz to 9 Hz"/>
+            </figure>
+          </div>
+        </section>
+
+        <div class="section-break" id="sec-phase"><h2>What starting phase changes</h2></div>
+        <section class="spread" aria-label="What starting phase changes">
+          <div class="prose">
+            <p>On the previous page, phase difference decided everything. Two equal waves of the same frequency, 180&deg; apart, cancelled to a flat line.</p>
+            <p>With different frequencies, there is no fixed phase difference to set. Whatever phases the two waves start at, the faster wave keeps sliding past the slower one.</p>
+            <p>Shifting the faster wave&rsquo;s starting phase (<span class="phase-sym"><i>&phi;</i></span>) only changes where its ripples land on the slow arch.</p>
+            <p>The fine detail of the shape changes, but the ripples always reach just as far above and below the arch.</p>
+            <p>The two waves can never cancel each other out, because they never stay out of phase.</p>
+            <p class="key-takeaway"><strong>Adding sinusoids of the same frequency always gives back one sinusoid. Adding sinusoids of different frequencies builds a new shape that is not a sinusoid, with each frequency still inside it.</strong></p>
+          </div>
+          <div class="visual">
+            <figure class="phase-ripple-widget" id="phase-ripple-lab">
+              <svg id="phase-ripple-svg" viewBox="0 0 640 240" role="img" aria-label="A dashed 1 Hz slow wave inside a faint band, with a 6 Hz wave added to it. The slider shifts the 6 Hz wave's starting phase from 0 to 360 degrees: the ripples slide along the slow arch but always reach the edges of the band."></svg>
+              <input id="phase-ripple-slider" class="workshop-slider" type="range" min="0" max="360" step="1" value="0" autocomplete="off" aria-label="Starting phase of the faster wave, in degrees"/>
+            </figure>
+          </div>
+        </section>
+
+        <section class="game-box" id="sec-practice" aria-label="Practice: adding waves of different frequencies">
+          <div class="game-grid">
+            <div class="game-side">
+              <div class="game-head">
+                <span class="game-label">Practice</span>
+                <span class="game-tracker" id="dg-tracker" aria-live="polite">0/6</span>
+              </div>
+              <div class="game-prompt"><p>Two waves of different frequencies are shown below. Inspect the four candidate sums and submit the one that matches.</p></div>
+              <div class="wave-point-bar"><div class="wave-point-choices" id="dg-choices" role="group" aria-label="Candidate summed waves">
+                <button type="button" data-opt="0" aria-pressed="false">1</button>
+                <button type="button" data-opt="1" aria-pressed="false">2</button>
+                <button type="button" data-opt="2" aria-pressed="false">3</button>
+                <button type="button" data-opt="3" aria-pressed="false">4</button>
+              </div></div>
+              <div class="game-actions">
+                <button type="button" id="dg-submit-btn" class="wave-point-toggle" aria-pressed="false">Submit</button>
+                <span class="game-status" id="dg-status" aria-live="polite"></span>
+              </div>
+            </div>
+            <figure class="diff-game" id="diff-game-lab">
+              <svg id="diff-game-svg" viewBox="0 0 640 256" role="img" aria-label="Two component waves of different frequencies in light blue and pink on a shared centre line, with the selected candidate summed wave shown in orange."></svg>
+            </figure>
+          </div>
+        </section>
+
       </div>
     </main>
   </div>
+
+  <nav class="section-dock" aria-label="Page sections">
+    <a href="#sec-intro" class="active">Intro</a>
+    <a href="#sec-shape">Shape</a>
+    <a href="#sec-alignment">Alignment</a>
+    <a href="#sec-roles">Roles</a>
+    <a href="#sec-phase">Phase</a>
+    <a href="#sec-practice">Practice</a>
+  </nav>
+
   <script>
-    // Shared drawing helpers for every figure on this page.
+    // Shared drawing helpers for every figure on this page (tuned for crisp legibility on pure white).
     const NS = 'http://www.w3.org/2000/svg';
-    const POS = '#7fcf9a', NEG = '#ff5a5f', ORANGE = '#e8a33d', PURPLE = '#ce8fff';
-    const SERIF = '"Spectral", Georgia, serif';
+    const POS = '#15803d', NEG = '#dc2626', ORANGE = '#e06d10', PURPLE = '#7c3aed';
+    const SERIF = '"Golos Text", -apple-system, sans-serif';
     const TAU = 2 * Math.PI;
     function maker(svg) {
       return (tag, attrs, parent = svg) => {
@@ -155,8 +568,8 @@
         return node;
       };
     }
-    function label(el, x, y, text, fill = 'var(--ink)', anchor = 'start', size = 15) {
-      const node = el('text', { x: (+x).toFixed(1), y: (+y).toFixed(1), fill, 'text-anchor': anchor, 'font-size': size, 'font-family': SERIF });
+    function label(el, x, y, text, fill = 'var(--ink)', anchor = 'start', size = 14) {
+      const node = el('text', { x: (+x).toFixed(1), y: (+y).toFixed(1), fill, 'text-anchor': anchor, 'font-size': size, 'font-family': SERIF, 'font-weight': 500 });
       node.textContent = text;
       return node;
     }
@@ -198,23 +611,49 @@
       const X = t => L + t * (R - L), Y = v => cy - amp * v;
       const w1 = t => Math.sin(TAU * t);
       const w2 = t => Math.sin(TAU * 4 * t);
+      const zoomX = t => 12 + 1216 * t, zoomY = v => 146 - 86 * v;
+      const sum = t => w1(t) + w2(t);
+      function drawCloseUp(id, showSum) {
+        const plot = maker(document.getElementById(id));
+        plot('line', { x1: 12, x2: 316, y1: 146, y2: 146, stroke: 'var(--ink)', 'stroke-opacity': .2, 'stroke-width': 2 });
+        signedPath(plot, w1, w1, zoomX, zoomY, 0, .25, 240, { 'stroke-width': 5, 'stroke-opacity': showSum ? .4 : 1 });
+        if (showSum) {
+          plot('path', { d: pathD(sum, zoomX, zoomY, 0, .25, 240), fill: 'none', stroke: ORANGE, 'stroke-width': 5, 'stroke-linecap': 'round' });
+        } else {
+          signedPath(plot, w2, w2, zoomX, zoomY, 0, .25, 240, { 'stroke-width': 5, 'stroke-dasharray': '2 10' });
+        }
+        // Sample the peak and trough of the fast wave in both panels.
+        for (const t of [1 / 16, 3 / 16]) {
+          const x = zoomX(t), base = zoomY(w1(t)), tip = zoomY(sum(t));
+          if (showSum) {
+            plot('line', { x1: x, x2: x, y1: base, y2: tip, stroke: '#111', 'stroke-dasharray': '4 5', 'stroke-width': 2 });
+            plot('circle', { cx: x, cy: tip, r: 6, fill: ORANGE, stroke: 'white', 'stroke-width': 2 });
+          } else {
+            const wing = tip + Math.sign(base - tip) * 12;
+            plot('path', { d: `M${x} ${base} V${tip} M${x-8} ${wing} L${x} ${tip} L${x+8} ${wing}`, fill: 'none', stroke: '#111', 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          }
+        }
+        label(plot, 164, 271, showSum ? 'Sum' : 'Upward and downward pulls', showSum ? ORANGE : 'var(--ink)', 'middle', 19);
+      }
+      drawCloseUp('first-cycle-zoom', false);
+      drawCloseUp('first-cycle-sum', true);
       let added = false;
       function draw() {
         svg.replaceChildren();
-        const keyOp = added ? '.55' : '.9';
+        const keyOp = added ? '.45' : '.9';
         el('line', { x1: L, y1: 20, x2: L + 22, y2: 20, stroke: 'var(--ink)', 'stroke-opacity': keyOp, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
         label(el, L + 30, 25, '1 Hz');
         el('line', { x1: L + 86, y1: 20, x2: L + 108, y2: 20, stroke: 'var(--ink)', 'stroke-opacity': keyOp, 'stroke-width': 2.2, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
         label(el, L + 116, 25, '4 Hz');
         if (added) {
-          el('line', { x1: L + 172, y1: 20, x2: L + 194, y2: 20, stroke: ORANGE, 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+          el('line', { x1: L + 172, y1: 20, x2: L + 194, y2: 20, stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
           label(el, L + 202, 25, 'Sum', ORANGE);
         }
-        const waveOp = added ? '.32' : '1';
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1 });
-        signedPath(el, w1, w1, X, Y, 0, 1, 240, { 'stroke-width': 2.4, 'stroke-opacity': waveOp });
-        signedPath(el, w2, w2, X, Y, 0, 1, 480, { 'stroke-width': 2.4, 'stroke-opacity': waveOp, 'stroke-dasharray': '1 5' });
-        if (added) el('path', { d: pathD(t => w1(t) + w2(t), X, Y, 0, 1, 320), fill: 'none', stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        const waveOp = added ? '.28' : '1';
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.2', 'stroke-width': 1 });
+        signedPath(el, w1, w1, X, Y, 0, 1, 240, { 'stroke-width': 2.5, 'stroke-opacity': waveOp });
+        signedPath(el, w2, w2, X, Y, 0, 1, 480, { 'stroke-width': 2.5, 'stroke-opacity': waveOp, 'stroke-dasharray': '1 5' });
+        if (added) el('path', { d: pathD(t => w1(t) + w2(t), X, Y, 0, 1, 320), fill: 'none', stroke: ORANGE, 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       }
       toggle.addEventListener('click', () => {
         added = !added;
@@ -226,13 +665,82 @@
     })();
   </script>
   <script>
+    // Start at the dotted wave's rising zero crossing. Its phase leads by 258°.
+    (() => {
+      const reveal = document.getElementById('same-freq-slider');
+      const frequency = document.getElementById('compare-freq-slider');
+      const X = t => 24 + 592 * t, Y = v => 134 - 19 * v;
+      const a = t => 3.5 * Math.sin(TAU * (t - 258 / 360));
+      function plot(id, hz, progress) {
+        const svg = document.getElementById(id);
+        svg.replaceChildren();
+        const el = maker(svg);
+        const b = t => 1.5 * Math.sin(TAU * hz * t);
+        const sum = t => a(t) + b(t);
+        const dotted = { 'stroke-dasharray': '1 5' };
+        function key(x, text, style = {}, colour = 'var(--ink)') {
+          el('line', { x1: x, x2: x + 24, y1: 20, y2: 20, stroke: colour, 'stroke-width': 2.5, 'stroke-linecap': 'round', ...style });
+          label(el, x + 32, 26, text, colour, 'start', 18);
+        }
+        key(24, '1 Hz · amplitude 3.5');
+        key(260, hz + ' Hz · amplitude 1.5', dotted);
+        key(526, 'Sum', {}, ORANGE);
+        el('line', { x1: X(0), x2: X(1), y1: Y(0), y2: Y(0), stroke: 'var(--ink)', opacity: .2 });
+        signedPath(el, a, a, X, Y, 0, 1, 480, { 'stroke-width': 2.8 });
+        signedPath(el, b, b, X, Y, 0, 1, 480, { ...dotted, 'stroke-width': 2.8, opacity: 1 - .65 * progress });
+        if (progress > 0) {
+          el('path', { d: pathD(sum, X, Y, 0, progress, Math.ceil(480 * progress)), fill: 'none', stroke: ORANGE, 'stroke-width': 3.4, 'stroke-linecap': 'round' });
+        }
+        for (let i = 0; i < 2 * hz; i++) {
+          const t = (i + .5) / (2 * hz);
+          const x = X(t), base = Y(a(t)), tip = Y(sum(t));
+          const wing = tip + Math.sign(base - tip) * 7;
+          el('path', { d: `M${x} ${base} V${tip} M${x-4} ${wing} L${x} ${tip} L${x+4} ${wing}`, fill: 'none', stroke: '#111', 'stroke-width': 2.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        }
+      }
+      function showSum() {
+        setPosition(reveal);
+        plot('same-freq-svg', 1, reveal.value / 100);
+        reveal.setAttribute('aria-valuetext', reveal.value + '% of the sum revealed');
+      }
+      function compare() {
+        setPosition(frequency);
+        const hz = Number(frequency.value);
+        plot('compare-freq-svg', hz, 1);
+        document.getElementById('compare-freq-value').textContent = hz + ' Hz';
+        frequency.setAttribute('aria-valuetext', hz + ' Hz');
+      }
+      reveal.addEventListener('input', showSum);
+      frequency.addEventListener('input', compare);
+      showSum();
+      compare();
+    })();
+  </script>
+  <script>
+    // Compare the first half-second of the two introductory waves.
+    (() => {
+      const el = maker(document.getElementById('half-cycle-svg'));
+      const X = t => 32 + 1152 * t;
+      for (const t of [0, 0.25, 0.5]) {
+        el('line', { x1: X(t), x2: X(t), y1: 38, y2: 216, stroke: 'var(--ink)', 'stroke-opacity': '.24', 'stroke-dasharray': '3 4' });
+        label(el, X(t), 238, t + ' s', 'var(--ink)', 'middle', 17);
+      }
+      for (const [hz, cy, caption] of [[1, 87, '1 Hz · Half a cycle'], [4, 170, '4 Hz · Two full cycles']]) {
+        label(el, X(0), cy - 62, caption, 'var(--ink)', 'start', 18);
+        el('line', { x1: X(0), x2: X(0.5), y1: cy, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.2' });
+        const wave = t => Math.sin(TAU * hz * t);
+        signedPath(el, wave, wave, X, v => cy - 40 * v, 0, 0.5, 240, { 'stroke-width': 2.8, 'stroke-dasharray': hz === 4 ? '1 5' : 'none' });
+      }
+    })();
+  </script>
+  <script>
     // 2. Static: same frequency keeps a fixed alignment; different frequencies drift.
     (() => {
       const svg = document.getElementById('drift-align-svg');
       if (!svg) return;
       const el = maker(svg);
       const L = 132, R = 612, amp = 28;
-      const WAVE1 = '#7cc4fa', WAVE2 = '#f48fb1';
+      const WAVE1 = '#2563eb', WAVE2 = '#db2777';
       const X = t => L + t * (R - L);
       const solid = t => Math.cos(TAU * 4 * t);
       const rows = [
@@ -242,30 +750,29 @@
       rows.forEach(row => {
         const Y = v => row.cy - amp * v;
         const sum = t => solid(t) + row.dotted(t);
-        // key in the left gutter
         el('line', { x1: 10, y1: row.cy - 26, x2: 32, y2: row.cy - 26, stroke: WAVE1, 'stroke-width': 2.4, 'stroke-linecap': 'round' });
-        label(el, 42, row.cy - 21, '4 Hz', WAVE1, 'start', 16);
+        label(el, 42, row.cy - 21, '4 Hz', WAVE1, 'start', 15);
         el('line', { x1: 10, y1: row.cy, x2: 32, y2: row.cy, stroke: WAVE2, 'stroke-width': 2.8, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
-        label(el, 42, row.cy + 5, row.other, WAVE2, 'start', 16);
-        el('line', { x1: 10, y1: row.cy + 26, x2: 32, y2: row.cy + 26, stroke: ORANGE, 'stroke-width': 2.5, 'stroke-linecap': 'round' });
-        label(el, 42, row.cy + 31, 'Sum', ORANGE, 'start', 16);
-        el('line', { x1: L, y1: row.cy, x2: R, y2: row.cy, stroke: 'var(--ink)', 'stroke-opacity': '.3', 'stroke-width': 1 });
+        label(el, 42, row.cy + 5, row.other, WAVE2, 'start', 15);
+        el('line', { x1: 10, y1: row.cy + 26, x2: 32, y2: row.cy + 26, stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+        label(el, 42, row.cy + 31, 'Sum', ORANGE, 'start', 15);
+        el('line', { x1: L, y1: row.cy, x2: R, y2: row.cy, stroke: 'var(--ink)', 'stroke-opacity': '.18', 'stroke-width': 1 });
         for (let k = 0; k <= 4; k++) {
           const x = X(k / 4).toFixed(1);
-          el('line', { x1: x, y1: row.cy - amp - 8, x2: x, y2: row.cy + amp + 8, stroke: 'var(--ink)', 'stroke-opacity': '.16', 'stroke-width': 1, 'stroke-dasharray': '2 4' });
+          el('line', { x1: x, y1: row.cy - amp - 8, x2: x, y2: row.cy + amp + 8, stroke: 'var(--ink)', 'stroke-opacity': '.14', 'stroke-width': 1, 'stroke-dasharray': '2 4' });
         }
-        el('path', { d: pathD(solid, X, Y, 0, 1, 400), fill: 'none', stroke: WAVE1, 'stroke-width': 2, 'stroke-opacity': '.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-        el('path', { d: pathD(row.dotted, X, Y, 0, 1, 400), fill: 'none', stroke: WAVE2, 'stroke-width': 2.8, 'stroke-opacity': '.9', 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
-        el('path', { d: pathD(sum, X, Y, 0, 1, 480), fill: 'none', stroke: ORANGE, 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        el('path', { d: pathD(solid, X, Y, 0, 1, 400), fill: 'none', stroke: WAVE1, 'stroke-width': 2.1, 'stroke-opacity': '.72', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        el('path', { d: pathD(row.dotted, X, Y, 0, 1, 400), fill: 'none', stroke: WAVE2, 'stroke-width': 2.8, 'stroke-opacity': '.88', 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
+        el('path', { d: pathD(sum, X, Y, 0, 1, 480), fill: 'none', stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         for (let k = 0; k <= 4; k++) {
           const t = k / 4;
-          el('circle', { cx: X(t).toFixed(1), cy: Y(row.dotted(t)).toFixed(1), r: 4.2, fill: 'var(--ink)' });
+          el('circle', { cx: X(t).toFixed(1), cy: Y(row.dotted(t)).toFixed(1), r: 4.4, fill: '#ffffff', stroke: 'var(--ink)', 'stroke-width': 2.2 });
         }
       });
       const cy2 = rows[1].cy;
-      label(el, X(0), cy2 - 2 * amp - 18, 'peaks meet', 'var(--ink)', 'middle', 14);
-      label(el, X(0.5), cy2 + amp + 24, 'peak meets trough', 'var(--ink)', 'middle', 14);
-      label(el, R + 10, cy2 - 2 * amp - 18, 'peaks meet', 'var(--ink)', 'end', 14);
+      label(el, X(0), cy2 - 2 * amp - 18, 'peaks meet', 'var(--ink)', 'middle', 13);
+      label(el, X(0.5), cy2 + amp + 24, 'peak meets trough', 'var(--ink)', 'middle', 13);
+      label(el, R + 10, cy2 - 2 * amp - 18, 'peaks meet', 'var(--ink)', 'end', 13);
     })();
   </script>
   <script>
@@ -281,30 +788,29 @@
       const sum = t => slow(t) + fast(t);
       function arrow(x, y0, y1, col) {
         const dir = y1 < y0 ? -1 : 1, head = 5.5;
-        el('line', { x1: x.toFixed(1), y1: y0.toFixed(1), x2: x.toFixed(1), y2: (y1 - dir * 2).toFixed(1), stroke: col, 'stroke-width': 1.9, 'stroke-linecap': 'round' });
-        el('polyline', { points: `${(x - 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)} ${x.toFixed(1)},${y1.toFixed(1)} ${(x + 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)}`, fill: 'none', stroke: col, 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        el('line', { x1: x.toFixed(1), y1: y0.toFixed(1), x2: x.toFixed(1), y2: (y1 - dir * 2).toFixed(1), stroke: col, 'stroke-width': 2, 'stroke-linecap': 'round' });
+        el('polyline', { points: `${(x - 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)} ${x.toFixed(1)},${y1.toFixed(1)} ${(x + 3.6).toFixed(1)},${(y1 - dir * head).toFixed(1)}`, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       }
-      el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.22', 'stroke-width': 1 });
-      // light stems between the arrows to show the stepping is continuous
+      el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.18', 'stroke-width': 1 });
       for (let k = 0; k < 4; k++) {
         [0.25, 0.75].forEach(frac => {
           const t = (k + frac) * 0.125, x = X(t).toFixed(1);
-          el('line', { x1: x, y1: Y(slow(t)).toFixed(1), x2: x, y2: Y(sum(t)).toFixed(1), stroke: k % 2 ? NEG : POS, 'stroke-width': 1.4, 'stroke-opacity': '.35', 'stroke-linecap': 'round' });
+          el('line', { x1: x, y1: Y(slow(t)).toFixed(1), x2: x, y2: Y(sum(t)).toFixed(1), stroke: k % 2 ? NEG : POS, 'stroke-width': 1.5, 'stroke-opacity': '.32', 'stroke-linecap': 'round' });
         });
       }
-      el('path', { d: pathD(slow, X, Y, 0, 0.5, 160), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.5', 'stroke-width': 1.8, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
-      signedPath(el, sum, fast, X, Y, 0, 0.5, 240, { 'stroke-width': 2.5 });
+      el('path', { d: pathD(slow, X, Y, 0, 0.5, 160), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.45', 'stroke-width': 1.8, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+      signedPath(el, sum, fast, X, Y, 0, 0.5, 240, { 'stroke-width': 2.6 });
       for (let k = 0; k < 4; k++) {
         const t = (k + 0.5) * 0.125;
         arrow(X(t), Y(slow(t)), Y(sum(t)), k % 2 ? NEG : POS);
       }
-      for (let k = 0; k <= 4; k++) el('circle', { cx: X(k * 0.125).toFixed(1), cy: Y(slow(k * 0.125)).toFixed(1), r: 3.6, fill: 'var(--ink)' });
-      label(el, X(0.0625), Y(sum(0.0625)) - 14, 'steps upward', POS, 'middle', 14);
-      label(el, X(0.1875), Y(sum(0.1875)) + 22, 'steps downward', NEG, 'middle', 14);
+      for (let k = 0; k <= 4; k++) el('circle', { cx: X(k * 0.125).toFixed(1), cy: Y(slow(k * 0.125)).toFixed(1), r: 3.8, fill: 'var(--ink)' });
+      label(el, X(0.0625), Y(sum(0.0625)) - 14, 'steps upward', POS, 'middle', 13);
+      label(el, X(0.1875), Y(sum(0.1875)) + 22, 'steps downward', NEG, 'middle', 13);
       const zx = X(0.25), zy = Y(slow(0.25));
-      el('line', { x1: zx.toFixed(1), y1: (zy - 48).toFixed(1), x2: zx.toFixed(1), y2: (zy - 8).toFixed(1), stroke: 'var(--ink)', 'stroke-opacity': '.45', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
-      label(el, zx, zy - 56, 'lands on the slow wave', 'var(--ink)', 'middle', 14);
-      label(el, X(0.45), Y(slow(0.45)) - 14, 'slow wave', 'var(--ink)', 'end', 14);
+      el('line', { x1: zx.toFixed(1), y1: (zy - 48).toFixed(1), x2: zx.toFixed(1), y2: (zy - 8).toFixed(1), stroke: 'var(--ink)', 'stroke-opacity': '.38', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
+      label(el, zx, zy - 56, 'lands on the slow wave', 'var(--ink)', 'middle', 13);
+      label(el, X(0.45), Y(slow(0.45)) - 14, 'slow wave', 'var(--ink)', 'end', 13);
     })();
   </script>
   <script>
@@ -325,17 +831,16 @@
         const sum = t => slow(t) + fast(t);
         const fLabel = f % 1 === 0 ? f.toFixed(0) : f.toFixed(1);
         svg.replaceChildren();
-        // one full cycle of the faster wave
-        el('rect', { x: L, y: 34, width: (X(1 / f) - L).toFixed(1), height: 190, fill: 'var(--ink)', 'fill-opacity': '.055' });
+        el('rect', { x: L, y: 34, width: (X(1 / f) - L).toFixed(1), height: 190, fill: 'var(--ink)', 'fill-opacity': '.045' });
         el('line', { x1: X(1 / f).toFixed(1), y1: 34, x2: X(1 / f).toFixed(1), y2: 224, stroke: 'var(--ink)', 'stroke-opacity': '.2', 'stroke-dasharray': '2 4' });
         label(el, L, 20, `1 Hz + ${fLabel} Hz`);
-        label(el, L + 6, 50, '1 fast cycle', 'var(--ink)', 'start', 13);
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
-        el('path', { d: pathD(slow, X, Y, 0, 1, 200), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.42', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+        label(el, L + 6, 50, '1 fast cycle', 'var(--ink)', 'start', 12);
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.18', 'stroke-width': 1 });
+        el('path', { d: pathD(slow, X, Y, 0, 1, 200), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.4', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
         if (asWave) {
-          signedPath(el, sum, fast, X, Y, 0, 1, Math.max(360, Math.round(f * 60)), { 'stroke-width': 2.4 });
+          signedPath(el, sum, fast, X, Y, 0, 1, Math.max(360, Math.round(f * 60)), { 'stroke-width': 2.5 });
         } else {
-          el('path', { d: pathD(sum, X, Y, 0, 1, 360), fill: 'none', stroke: ORANGE, 'stroke-opacity': '.32', 'stroke-width': 1.4, 'stroke-dasharray': '2 3' });
+          el('path', { d: pathD(sum, X, Y, 0, 1, 360), fill: 'none', stroke: ORANGE, 'stroke-opacity': '.38', 'stroke-width': 1.4, 'stroke-dasharray': '2 3' });
           const count = Math.min(84, Math.max(36, Math.round(f * 8)));
           for (let i = 1; i < count; i++) {
             const t = i / count, x = X(t).toFixed(1), b = fast(t), col = b >= 0 ? POS : NEG;
@@ -377,15 +882,14 @@
         svg.replaceChildren();
         label(el, L, 20, `Wave A: 3 Hz  ·  Wave B: ${fBLabel} Hz`);
         label(el, R, 20, status, same ? ORANGE : 'var(--ink)', 'end');
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.18', 'stroke-width': 1 });
         if (same) {
-          el('path', { d: pathD(waveA, X, Y, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.38', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
-          el('path', { d: pathD(sum, X, Y, 0, 1, 320), fill: 'none', stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          el('path', { d: pathD(waveA, X, Y, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.35', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+          el('path', { d: pathD(sum, X, Y, 0, 1, 320), fill: 'none', stroke: ORANGE, 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         } else {
-          // whichever wave is slower becomes the dashed centre line; the sum is coloured by the faster wave's sign
           const slowFn = fB > fA ? waveA : waveB, fastFn = fB > fA ? waveB : waveA;
-          el('path', { d: pathD(slowFn, X, Y, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.44', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
-          signedPath(el, sum, fastFn, X, Y, 0, 1, 600, { 'stroke-width': 2.4 });
+          el('path', { d: pathD(slowFn, X, Y, 0, 1, 240), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.42', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+          signedPath(el, sum, fastFn, X, Y, 0, 1, 600, { 'stroke-width': 2.5 });
         }
         setPosition(slider);
         slider.setAttribute('aria-valuetext', `Wave A 3 Hz plus Wave B ${fBLabel} Hz. ${status}.`);
@@ -409,20 +913,17 @@
         const fast = t => kF * Math.sin(TAU * fF * t + phi);
         const sum = t => slow(t) + fast(t);
         svg.replaceChildren();
-        // phase readout
-        const t = el('text', { x: L, y: 22, fill: PURPLE, 'font-size': 17, 'font-family': SERIF });
+        const t = el('text', { x: L, y: 22, fill: PURPLE, 'font-size': 16, 'font-family': SERIF, 'font-weight': 500 });
         const tv = el('tspan', { 'font-style': 'italic' }, t); tv.textContent = 'φ';
         const tr = el('tspan', {}, t); tr.textContent = ` = ${deg}°`;
-        // the band the ripples always reach: the slow arch plus and minus the faster wave's amplitude
         const up = pathD(u => slow(u) + kF, X, Y, 0, 1, 200);
         const down = pathD(u => slow(1 - u) - kF, u => X(1 - u), Y, 0, 1, 200).replace(/^M/, 'L');
-        el('path', { d: `${up} ${down} Z`, fill: 'var(--ink)', 'fill-opacity': '.06' });
-        // dashed edges so the ripples visibly touch the band's exact boundaries
+        el('path', { d: `${up} ${down} Z`, fill: 'var(--ink)', 'fill-opacity': '.05' });
         [kF, -kF].forEach(off => el('path', { d: pathD(u => slow(u) + off, X, Y, 0, 1, 200), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.18', 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
-        label(el, R, 22, '1 Hz + 6 Hz', 'var(--ink)', 'end', 17);
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.25', 'stroke-width': 1 });
-        el('path', { d: pathD(slow, X, Y, 0, 1, 200), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.45', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
-        signedPath(el, sum, fast, X, Y, 0, 1, 720, { 'stroke-width': 2.4 });
+        label(el, R, 22, '1 Hz + 6 Hz', 'var(--ink)', 'end', 15);
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.18', 'stroke-width': 1 });
+        el('path', { d: pathD(slow, X, Y, 0, 1, 200), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.42', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' });
+        signedPath(el, sum, fast, X, Y, 0, 1, 720, { 'stroke-width': 2.5 });
         setPosition(slider);
         slider.setAttribute('aria-valuetext', `Starting phase ${deg} degrees`);
       }
@@ -441,10 +942,9 @@
       if (!svg || !choicesEl || !submitBtn || !statusEl) return;
       const el = maker(svg);
       const optBtns = [...choicesEl.querySelectorAll('button[data-opt]')];
-      const WAVE1 = '#7cc4fa', WAVE2 = '#f48fb1';
+      const WAVE1 = '#2563eb', WAVE2 = '#db2777';
       const L = 24, R = 616, cy = 142, sc = 21;
       const X = t => L + t * (R - L), Y = v => cy - sc * v;
-      // each wave is a list of [amplitude, frequency in Hz, starting phase in degrees]
       const waveFn = comps => t => comps.reduce((s, [a, f, p]) => s + a * Math.sin(TAU * f * t + p * Math.PI / 180), 0);
       const exact = (w1, w2) => ({ comps: [w1, w2], ok: true });
 
@@ -503,17 +1003,17 @@
       function draw() {
         const r = rounds[round];
         svg.replaceChildren();
-        el('line', { x1: L, y1: 20, x2: L + 22, y2: 20, stroke: WAVE1, 'stroke-width': 2.4, 'stroke-linecap': 'round' });
+        el('line', { x1: L, y1: 20, x2: L + 22, y2: 20, stroke: WAVE1, 'stroke-width': 2.5, 'stroke-linecap': 'round' });
         label(el, L + 30, 25, hz(r.w1[1]), WAVE1);
-        el('line', { x1: L + 92, y1: 20, x2: L + 114, y2: 20, stroke: WAVE2, 'stroke-width': 2.4, 'stroke-linecap': 'round' });
+        el('line', { x1: L + 92, y1: 20, x2: L + 114, y2: 20, stroke: WAVE2, 'stroke-width': 2.5, 'stroke-linecap': 'round' });
         label(el, L + 122, 25, hz(r.w2[1]), WAVE2);
-        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.32', 'stroke-width': 1 });
-        const op = selected === null ? '.85' : '.4';
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.22', 'stroke-width': 1 });
+        const op = selected === null ? '.88' : '.36';
         [[r.w1, WAVE1], [r.w2, WAVE2]].forEach(([w, col]) => {
-          el('path', { d: pathD(waveFn([w]), X, Y, 0, 1, 640), fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-opacity': op, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          el('path', { d: pathD(waveFn([w]), X, Y, 0, 1, 640), fill: 'none', stroke: col, 'stroke-width': 2.3, 'stroke-opacity': op, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         });
         if (selected !== null) {
-          el('path', { d: pathD(waveFn(r.options[selected].comps), X, Y, 0, 1, 640), fill: 'none', stroke: ORANGE, 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          el('path', { d: pathD(waveFn(r.options[selected].comps), X, Y, 0, 1, 640), fill: 'none', stroke: ORANGE, 'stroke-width': 2.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         }
         optBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(selected === i)));
       }
@@ -554,6 +1054,24 @@
       });
       updateTracker();
       draw();
+    })();
+  </script>
+  <script>
+    // Highlight the active section pill in the bottom dock as you scroll.
+    (() => {
+      const links = [...document.querySelectorAll('.section-dock a')];
+      const targets = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      if (!targets.length) return;
+      function updateDock() {
+        const y = window.scrollY + window.innerHeight * 0.28;
+        let idx = 0;
+        for (let i = 0; i < targets.length; i++) {
+          if (targets[i].offsetTop <= y) idx = i;
+        }
+        links.forEach((a, i) => a.classList.toggle('active', i === idx));
+      }
+      window.addEventListener('scroll', updateDock, { passive: true });
+      updateDock();
     })();
   </script>
   <script>
