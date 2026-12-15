@@ -41,7 +41,7 @@
       width: 100%;
       max-width: 86rem;
       margin: 0 auto;
-      padding: clamp(3rem, 7.5vh, 5.5rem) clamp(1.5rem, 4.5vw, 4rem) 7.5rem;
+      padding: clamp(3rem, 7.5vh, 5.5rem) clamp(1.5rem, 4.5vw, 4rem);
     }
 
     header {
@@ -299,43 +299,6 @@
       font-weight: 500;
     }
 
-    /* Subtle floating bottom section dock (echoing the landing page pill aesthetic) */
-    .section-dock {
-      position: fixed;
-      left: 50%;
-      bottom: max(1.15rem, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 40;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.2rem;
-      padding: 0.32rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid rgba(12, 12, 12, 0.12);
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      max-width: calc(100vw - 1.5rem);
-      overflow-x: auto;
-    }
-    .section-dock a {
-      font-size: 0.8rem;
-      font-weight: 500;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      text-decoration: none;
-      color: var(--ink-soft);
-      padding: 0.42rem 0.85rem;
-      border-radius: 999px;
-      transition: background-color 180ms ease, color 180ms ease;
-    }
-    .section-dock a:hover { color: var(--ink); }
-    .section-dock a.active {
-      background: var(--ink);
-      color: #ffffff;
-    }
-
     @media (max-width: 960px) {
       .spread,
       .game-grid {
@@ -351,12 +314,7 @@
 
     @media (max-width: 640px) {
       .sheet {
-        padding-top: 2.2rem;
-        padding-bottom: 6.5rem;
-      }
-      .section-dock a {
-        font-size: 0.74rem;
-        padding: 0.36rem 0.65rem;
+        padding-block: 2.2rem;
       }
     }
   </style>
@@ -544,15 +502,6 @@
       </div>
     </main>
   </div>
-
-  <nav class="section-dock" aria-label="Page sections">
-    <a href="#sec-intro" class="active">Intro</a>
-    <a href="#sec-shape">Shape</a>
-    <a href="#sec-alignment">Alignment</a>
-    <a href="#sec-roles">Roles</a>
-    <a href="#sec-phase">Phase</a>
-    <a href="#sec-practice">Practice</a>
-  </nav>
 
   <script>
     // Shared drawing helpers for every figure on this page (tuned for crisp legibility on pure white).
@@ -1054,24 +1003,6 @@
       });
       updateTracker();
       draw();
-    })();
-  </script>
-  <script>
-    // Highlight the active section pill in the bottom dock as you scroll.
-    (() => {
-      const links = [...document.querySelectorAll('.section-dock a')];
-      const targets = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-      if (!targets.length) return;
-      function updateDock() {
-        const y = window.scrollY + window.innerHeight * 0.28;
-        let idx = 0;
-        for (let i = 0; i < targets.length; i++) {
-          if (targets[i].offsetTop <= y) idx = i;
-        }
-        links.forEach((a, i) => a.classList.toggle('active', i === idx));
-      }
-      window.addEventListener('scroll', updateDock, { passive: true });
-      updateDock();
     })();
   </script>
   <script>
