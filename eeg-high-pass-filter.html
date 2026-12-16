@@ -53,14 +53,95 @@
     </header>
     <main>
       <section aria-labelledby="why">
-        <h2 id="why">What a High-Pass Filter Removes</h2>
-        <p>When a large slow wave and a small fast wave are added, the fast ripples ride along the slow wave&rsquo;s path&mdash;the slow wave becomes their moving <strong>centre line</strong>.</p>
+        <h2 id="why">Adding Waves</h2>
+        <p>Displacement refers to the height of a point above or below a centre line.</p>
+        <figure class="hp-fig">
+          <svg class="hp-plot" viewBox="0 0 600 144" role="img" aria-label="Four points measured from a centre line: positive displacements of +2 and +1 in green above the line, and negative displacements of -1 and -2 in red below it">
+            <line x1="20" y1="72" x2="580" y2="72" stroke="rgba(29,26,22,.22)" stroke-width="1" />
+            <g stroke="#28744b" fill="#28744b">
+              <line x1="90" y1="72" x2="90" y2="26" stroke-width="2" /><circle cx="90" cy="26" r="3.5" />
+              <line x1="230" y1="72" x2="230" y2="49" stroke-width="2" /><circle cx="230" cy="49" r="3.5" />
+            </g>
+            <g stroke="#a63d40" fill="#a63d40">
+              <line x1="370" y1="72" x2="370" y2="95" stroke-width="2" /><circle cx="370" cy="95" r="3.5" />
+              <line x1="510" y1="72" x2="510" y2="118" stroke-width="2" /><circle cx="510" cy="118" r="3.5" />
+            </g>
+            <g font-family="'IBM Plex Mono',monospace" font-size="11" text-anchor="middle">
+              <text x="90" y="16" fill="#28744b">+2</text>
+              <text x="230" y="39" fill="#28744b">+1</text>
+              <text x="370" y="112" fill="#a63d40">−1</text>
+              <text x="510" y="135" fill="#a63d40">−2</text>
+            </g>
+          </svg>
+        </figure>
+        <p>A wave just represents some distribution of continuous displacement.</p>
+        <figure class="hp-fig" id="wave-displacements-lab">
+          <svg id="wave-displacements" class="hp-plot" role="img" aria-label="One cycle of vertical displacement lines with dots at their endpoints tracing a sinusoidal waveform"></svg>
+          <div class="hp-bar">
+            <div class="hp-choices">
+              <button type="button" id="wave-displacements-toggle" aria-pressed="false">Show wave</button>
+            </div>
+          </div>
+        </figure>
+        <p>To add two waves, we just add their displacements at every point.</p>
+        <figure class="hp-fig" id="basic-add-lab">
+          <svg id="basic-add-waves" class="hp-plot" role="img" aria-label="Two in-phase sinusoidal waves represented as vertical displacements; sliding stacks the second wave's displacements onto the ends of the first"></svg>
+          <div class="hp-slider-row">
+            <div class="hp-slider-head">
+              <label for="basic-add-progress">Stack displacements</label>
+              <output id="basic-add-value" for="basic-add-progress">0%</output>
+            </div>
+            <input type="range" id="basic-add-progress" min="0" max="100" step="1" value="0" />
+          </div>
+        </figure>
+        <p>A flat line represents continuous displacement where every point is at the same height. Adding a flat line to a wave shifts the wave so that its centre line becomes where the flat line was.</p>
+        <figure class="hp-fig">
+          <svg class="hp-plot" viewBox="0 0 600 174" role="img" aria-label="A sine wave centred at 0 shifted upward by adding a flat line at +3, so the wave now oscillates around +3">
+            <g font-family="'IBM Plex Mono',monospace" font-size="11">
+              <line x1="44" y1="128.0" x2="566" y2="128.0" stroke="rgba(29,26,22,.18)" stroke-width="1" />
+              <line x1="44" y1="56.0" x2="566" y2="56.0" stroke="#875a12" stroke-width="1.6" stroke-dasharray="5 4" />
+              <text x="34" y="132.0" text-anchor="end" fill="rgba(29,26,22,.56)">0</text>
+              <text x="34" y="60.0" text-anchor="end" fill="#875a12">+3</text>
+              <path d="M44.0 128.0 L48.4 125.9 L52.7 123.8 L57.0 121.7 L61.4 119.7 L65.8 117.8 L70.1 116.0 L74.5 114.3 L78.8 112.8 L83.2 111.5 L87.5 110.3 L91.8 109.4 L96.2 108.6 L100.5 108.0 L104.9 107.7 L109.2 107.6 L113.6 107.7 L118.0 108.0 L122.3 108.6 L126.7 109.4 L131.0 110.3 L135.3 111.5 L139.7 112.8 L144.1 114.3 L148.4 116.0 L152.8 117.8 L157.1 119.7 L161.4 121.7 L165.8 123.8 L170.2 125.9 L174.5 128.0 L178.8 130.1 L183.2 132.2 L187.6 134.3 L191.9 136.3 L196.2 138.2 L200.6 140.0 L204.9 141.7 L209.3 143.2 L213.7 144.5 L218.0 145.7 L222.3 146.6 L226.7 147.4 L231.1 148.0 L235.4 148.3 L239.8 148.4 L244.1 148.3 L248.4 148.0 L252.8 147.4 L257.1 146.6 L261.5 145.7 L265.9 144.5 L270.2 143.2 L274.6 141.7 L278.9 140.0 L283.2 138.2 L287.6 136.3 L291.9 134.3 L296.3 132.2 L300.6 130.1 L305.0 128.0 L309.4 125.9 L313.7 123.8 L318.1 121.7 L322.4 119.7 L326.8 117.8 L331.1 116.0 L335.4 114.3 L339.8 112.8 L344.1 111.5 L348.5 110.3 L352.9 109.4 L357.2 108.6 L361.6 108.0 L365.9 107.7 L370.2 107.6 L374.6 107.7 L378.9 108.0 L383.3 108.6 L387.6 109.4 L392.0 110.3 L396.4 111.5 L400.7 112.8 L405.1 114.3 L409.4 116.0 L413.8 117.8 L418.1 119.7 L422.4 121.7 L426.8 123.8 L431.1 125.9 L435.5 128.0 L439.9 130.1 L444.2 132.2 L448.6 134.3 L452.9 136.3 L457.2 138.2 L461.6 140.0 L465.9 141.7 L470.3 143.2 L474.6 144.5 L479.0 145.7 L483.4 146.6 L487.7 147.4 L492.1 148.0 L496.4 148.3 L500.8 148.4 L505.1 148.3 L509.4 148.0 L513.8 147.4 L518.1 146.6 L522.5 145.7 L526.9 144.5 L531.2 143.2 L535.5 141.7 L539.9 140.0 L544.2 138.2 L548.6 136.3 L553.0 134.3 L557.3 132.2 L561.6 130.1 L566.0 128.0" fill="none" stroke="rgba(29,26,22,.32)" stroke-width="1.4" stroke-dasharray="3 3" />
+              <path d="M44.0 56.0 L48.4 53.9 L52.7 51.8 L57.0 49.7 L61.4 47.7 L65.8 45.8 L70.1 44.0 L74.5 42.3 L78.8 40.8 L83.2 39.5 L87.5 38.3 L91.8 37.4 L96.2 36.6 L100.5 36.0 L104.9 35.7 L109.2 35.6 L113.6 35.7 L118.0 36.0 L122.3 36.6 L126.7 37.4 L131.0 38.3 L135.3 39.5 L139.7 40.8 L144.1 42.3 L148.4 44.0 L152.8 45.8 L157.1 47.7 L161.4 49.7 L165.8 51.8 L170.2 53.9 L174.5 56.0 L178.8 58.1 L183.2 60.2 L187.6 62.3 L191.9 64.3 L196.2 66.2 L200.6 68.0 L204.9 69.7 L209.3 71.2 L213.7 72.5 L218.0 73.7 L222.3 74.6 L226.7 75.4 L231.1 76.0 L235.4 76.3 L239.8 76.4 L244.1 76.3 L248.4 76.0 L252.8 75.4 L257.1 74.6 L261.5 73.7 L265.9 72.5 L270.2 71.2 L274.6 69.7 L278.9 68.0 L283.2 66.2 L287.6 64.3 L291.9 62.3 L296.3 60.2 L300.6 58.1 L305.0 56.0 L309.4 53.9 L313.7 51.8 L318.1 49.7 L322.4 47.7 L326.8 45.8 L331.1 44.0 L335.4 42.3 L339.8 40.8 L344.1 39.5 L348.5 38.3 L352.9 37.4 L357.2 36.6 L361.6 36.0 L365.9 35.7 L370.2 35.6 L374.6 35.7 L378.9 36.0 L383.3 36.6 L387.6 37.4 L392.0 38.3 L396.4 39.5 L400.7 40.8 L405.1 42.3 L409.4 44.0 L413.8 45.8 L418.1 47.7 L422.4 49.7 L426.8 51.8 L431.1 53.9 L435.5 56.0 L439.9 58.1 L444.2 60.2 L448.6 62.3 L452.9 64.3 L457.2 66.2 L461.6 68.0 L465.9 69.7 L470.3 71.2 L474.6 72.5 L479.0 73.7 L483.4 74.6 L487.7 75.4 L492.1 76.0 L496.4 76.3 L500.8 76.4 L505.1 76.3 L509.4 76.0 L513.8 75.4 L518.1 74.6 L522.5 73.7 L526.9 72.5 L531.2 71.2 L535.5 69.7 L539.9 68.0 L544.2 66.2 L548.6 64.3 L553.0 62.3 L557.3 60.2 L561.6 58.1 L566.0 56.0" fill="none" stroke="#275ca8" stroke-width="2" stroke-linecap="round" />
+              <line x1="305" y1="118" x2="305" y2="68" stroke="#875a12" stroke-width="1.2" stroke-opacity=".55" />
+              <path d="M301.5 73 L305 67 L308.5 73" fill="none" stroke="#875a12" stroke-width="1.2" stroke-opacity=".55" />
+              <text x="305" y="20" text-anchor="middle" fill="#275ca8">The wave now oscillates around +3</text>
+            </g>
+          </svg>
+        </figure>
+        <p>When we add two waves that are not of the same frequency, naturally one will be faster than the other.</p>
+        <p>Look at how the centre line of the summed wave compares to that of the slow and fast wave.</p>
+        <figure class="hp-fig" id="centre-compare-lab">
+          <svg id="centre-compare" class="hp-plot hp-interactive" role="img" aria-label="Three examples comparing a slow wave, a fast wave, and their sum, showing that the slow wave becomes the moving centre line of the summed wave"></svg>
+          <div class="hp-bar">
+            <div class="hp-choices" role="group" aria-label="Slow and fast wave examples">
+              <button type="button" data-ce="0" aria-pressed="true">0.25 + 3 Hz</button>
+              <button type="button" data-ce="1" aria-pressed="false">0.5 + 5 Hz</button>
+              <button type="button" data-ce="2" aria-pressed="false">0.2 + 4 Hz</button>
+            </div>
+          </div>
+        </figure>
+        <p>Over the brief moment it takes a fast wave to complete one cycle, a slow wave barely changes, so it acts like a temporary constant offset. By contrast, during one slow cycle the fast wave flips positive and negative many times and averages back to zero, so it can never act as a steady baseline for the slow wave.</p>
+        <p>Drag the slider to apply a fast wave&rsquo;s displacements to a slow wave: green pushes the slow curve up, red pulls it down, so the slow wave becomes the ripples&rsquo; moving <strong>centre line</strong>.</p>
+        <figure class="hp-fig" id="ripple-lab">
+          <svg id="ripple-waves" class="hp-plot" role="img" aria-label="A slow 0.5 Hz wave, a fast 4 Hz wave coloured green above zero and red below, and their sum forming ripples around the slow curve"></svg>
+          <div class="hp-slider-row">
+            <div class="hp-slider-head">
+              <label for="ripple-progress">Add fast wave</label>
+              <output id="ripple-progress-value" for="ripple-progress">0%</output>
+            </div>
+            <input type="range" id="ripple-progress" min="0" max="1000" step="1" value="0" />
+          </div>
+        </figure>
+        <p>Over a full rising-and-falling slow wave, the same holds: during any single fast cycle, the slow wave barely moves and acts like a temporary constant offset.</p>
         <figure class="hp-fig" id="drift-lab">
           <svg id="drift-waves" class="hp-plot" role="img" aria-label="Fast ripples riding on a slowly rising and falling baseline"></svg>
           <div class="hp-bar">
             <div class="hp-choices" role="group" aria-label="Drift view">
-              <button type="button" data-drift="0" aria-pressed="true">Combined</button>
-              <button type="button" data-drift="1" aria-pressed="false">Components</button>
+              <button type="button" data-drift="combined" aria-pressed="true">Combined</button>
+              <button type="button" data-drift="cycle" aria-pressed="false">One fast cycle</button>
+              <button type="button" data-drift="components" aria-pressed="false">Components</button>
             </div>
           </div>
         </figure>
@@ -74,7 +155,7 @@
             </div>
           </div>
         </figure>
-        <p>A <strong>high-pass filter</strong> attenuates slow fluctuations while retaining faster ones. Because it acts only on frequency, it cannot tell sweat or electrode drift apart from slow brain activity&mdash;every setting is a trade-off between removing drift and distorting the signal you care about.</p>
+        <p>A <strong>high-pass filter</strong> attenuates slow fluctuations while retaining faster ones. Because it acts only on frequency, it cannot tell sweat or electrode drift apart from slow brain activity. Every setting is a trade-off between removing drift and distorting the signal you care about.</p>
       </section>
 
       <section aria-labelledby="choices">
@@ -85,7 +166,7 @@
             <tr><th>Choice</th><th>What it decides</th></tr>
           </thead>
           <tbody>
-            <tr><td><a href="#cutoff-freq">Cutoff frequency</a></td><td>How much slow activity is attenuated&mdash;0.1, 0.5, or 1 Hz.</td></tr>
+            <tr><td><a href="#cutoff-freq">Cutoff frequency</a></td><td>How much slow activity is attenuated (e.g. 0.1, 0.5, or 1 Hz).</td></tr>
             <tr><td><a href="#design">Design family</a></td><td>Why Butterworth, and how other IIR or FIR designs trade ripple, sharpness and delay.</td></tr>
             <tr><td><a href="#order">Order</a></td><td>How steeply the filter transitions from suppressed to retained frequencies.</td></tr>
             <tr><td><a href="#application">Application</a></td><td>Whether to run one causal pass or forward-and-backward zero-phase filtering.</td></tr>
@@ -125,7 +206,7 @@
             </tr>
             <tr>
               <td class="mono">1.0 Hz</td>
-              <td>Removes almost all slow drift. Too aggressive for slow ERPs&mdash;can create artificial opposite-polarity dips around large slow peaks.</td>
+              <td>Removes almost all slow drift. Too aggressive for slow ERPs, as it can create artificial opposite-polarity dips around large slow peaks.</td>
               <td>Training ICA weights; diagnostic quality audits (variance, channel correlations, PSD checks).</td>
             </tr>
           </tbody>
@@ -184,7 +265,7 @@
             </tr>
           </tbody>
         </table>
-        <p>Butterworth is widely used for EEG high-pass filtering because its passband is completely flat&mdash;frequencies you intend to keep are not unevenly scaled. <a href="eeg-filter-design-families.html">Compare filter design families in detail</a>.</p>
+        <p>Butterworth is widely used for EEG high-pass filtering because its passband is completely flat, so frequencies you intend to keep are not unevenly scaled. <a href="eeg-filter-design-families.html">Compare filter design families in detail</a>.</p>
       </section>
 
       <section aria-labelledby="order">
@@ -227,9 +308,9 @@
         <p>A <strong>one-pass (causal)</strong> IIR filter uses only past samples. It is required for real-time applications (BCI, neurofeedback) and whenever post-event activity must never leak backward in time, but it shifts the phase of each frequency differently, delaying and reshaping waveforms.</p>
         <p><strong>Forward-and-backward (zero-phase)</strong> filtering runs the filter forward, reverses the signal, and runs it again. Phase shifts cancel completely so peaks stay aligned in time, at three costs:</p>
         <ul>
-          <li><strong>Offline only</strong>&mdash;it needs samples after each time point.</li>
-          <li><strong>Squared attenuation</strong>&mdash;at the design cutoff, amplitude drops from <strong>71%</strong> (one pass) to <strong>50%</strong> (two passes), and power from 50% to 25%. The effective order doubles, though the cutoff attenuation differs from a single filter of twice the order.</li>
-          <li><strong>Pre-event leakage</strong>&mdash;abrupt changes can produce deflections <em>before</em> they actually occurred, which matters if you are measuring exact ERP onset latencies.</li>
+          <li><strong>Offline only:</strong> it needs samples after each time point.</li>
+          <li><strong>Squared attenuation:</strong> at the design cutoff, amplitude drops from <strong>71%</strong> (one pass) to <strong>50%</strong> (two passes), and power from 50% to 25%. The effective order doubles, though the cutoff attenuation differs from a single filter of twice the order.</li>
+          <li><strong>Pre-event leakage:</strong> abrupt changes can produce deflections <em>before</em> they actually occurred, which matters if you are measuring exact ERP onset latencies.</li>
         </ul>
         <figure class="hp-fig">
           <svg class="hp-plot" viewBox="0 0 600 150" role="img" aria-label="Comparison of an original peak, a one-pass causal filter that shifts the peak in time, and a forward-and-backward zero-phase filter that keeps the peak aligned">
@@ -251,7 +332,7 @@
 
       <section aria-labelledby="boundaries">
         <h2 id="boundaries">5. Recording Boundaries and Abrupt Changes</h2>
-        <p>Sharp frequency separation alters the time response. Switch orders and pass modes below to see how an abrupt step produces overshoots, ringing, and&mdash;in zero-phase mode&mdash;activity before the step itself.</p>
+        <p>Sharp frequency separation alters the time response. Switch orders and pass modes below to see how an abrupt step produces overshoots, ringing, and (in zero-phase mode) activity before the step itself.</p>
         <figure class="hp-fig" id="step-lab">
           <svg id="step" class="hp-plot" role="img" aria-label="An abrupt unit step and its filtered response"></svg>
           <div class="hp-bar">
@@ -273,10 +354,10 @@
           </div>
         </figure>
         <ul>
-          <li><strong>Filter continuous segments separately.</strong> Never filter across a recording pause or concatenated break&mdash;any jump in voltage rings into clean data on both sides.</li>
+          <li><strong>Filter continuous segments separately.</strong> Never filter across a recording pause or concatenated break, as any jump in voltage rings into clean data on both sides.</li>
           <li><strong>Filter before epoching.</strong> Cutting data into short epochs first forces every single epoch to carry start and end edge artefacts.</li>
           <li><strong>Allow margin at segment edges.</strong> Lower cutoffs have longer impulse responses; a 0.1 Hz filter can affect several seconds at the start and end of a segment even with mirror padding.</li>
-          <li><strong>Watch large steps and electrode pops.</strong> A high-pass filter does not erase a huge transient&mdash;it turns it into a ringing wave that spreads across nearby samples.</li>
+          <li><strong>Watch large steps and electrode pops.</strong> A high-pass filter does not erase a huge transient; it turns it into a ringing wave that spreads across nearby samples.</li>
         </ul>
         <figure class="hp-fig">
           <svg class="hp-plot" viewBox="0 0 600 148" role="img" aria-label="Filtering across a recording break spreads a ringing artefact into both segments, whereas filtering each continuous segment separately keeps the interior clean">

@@ -4,7 +4,7 @@
 'use strict';
 const FS = 500, NS = 'http://www.w3.org/2000/svg';
 const INK = '#1d1a16', DIM = 'rgba(29,26,22,.56)', HAIR = 'rgba(29,26,22,.16)';
-const RAW = 'rgba(29,26,22,.36)', AMP = '#875a12', FREQ = '#275ca8', POW = '#28744b';
+const RAW = 'rgba(29,26,22,.36)', AMP = '#875a12', FREQ = '#275ca8', POW = '#28744b', NEG = '#a63d40';
 const MONO = '"IBM Plex Mono",monospace';
 
 const $ = id => document.getElementById(id);
@@ -60,24 +60,269 @@ function bindChoices(attr, initial, onChange) {
   return () => current;
 }
 
+/* 0a. Continuous displacements forming one sinusoidal cycle */
+let showDispWave = false;
+function drawWaveDisplacements() {
+  const svgEl = $('wave-displacements');
+  if (!svgEl) return;
+  const p = plot('wave-displacements', 164, 16, 16, 14, 14);
+  const cy = 82, amp = 62;
+  const sx = t => p.L + t * (p.R - p.L);
+  line(p, p.L, cy, p.R, cy);
+
+  const count = 28;
+  const stemOpacity = showDispWave ? 0.28 : 1;
+  for (let i = 1; i < count; i++) {
+    const t = i / count;
+    const v = Math.sin(2 * Math.PI * t);
+    if (Math.abs(v) < 1e-6) continue;
+    const x = sx(t), y = cy - amp * v;
+    const col = v >= 0 ? POW : NEG;
+    el(p.svg, 'line', { x1: x, y1: cy, x2: x, y2: y, stroke: col, 'stroke-width': 1.6, 'stroke-opacity': stemOpacity, 'stroke-linecap': 'round' });
+    el(p.svg, 'circle', { cx: x, cy: y, r: 2.8, fill: col, 'fill-opacity': showDispWave ? 0.45 : 1 });
+  }
+
+  if (showDispWave) {
+    const half = (t0, t1, col) => {
+      const pts = Array.from({ length: 121 }, (_, i) => {
+        const t = t0 + (t1 - t0) * i / 120;
+        return [sx(t), cy - amp * Math.sin(2 * Math.PI * t)];
+      });
+      path(p, pts, col, 2.2);
+    };
+    half(0, 0.5, POW);
+    half(0.5, 1, NEG);
+  }
+}
+
+/* 0b. Basic point-by-point addition of two in-phase waves */
+function drawBasicAdd() {
+  const slider = $('basic-add-progress');
+  if (!slider) return;
+  syncSlider(slider);
+  const progress = +slider.value / 100;
+  $('basic-add-value').textContent = Math.round(progress * 100) + '%';
+
+  const p = plot('basic-add-waves', 196, 16, 16, 16, 16);
+  const cy = 98, sc = 25;
+  const sx = t => p.L + t * (p.R - p.L);
+  line(p, p.L, cy, p.R, cy);
+
+  const count = 24;
+  const wave1 = t => 2 * Math.sin(2 * Math.PI * t);
+  const wave2 = t => 1 * Math.sin(2 * Math.PI * t);
+
+  // Subtle dashed reference for wave 1 and wave 2
+  const refPts = fn => Array.from({ length: 161 }, (_, i) => {
+    const t = i / 160;
+    return [sx(t), cy - sc * fn(t)];
+  });
+  path(p, refPts(wave1), RAW, 1.1, '3 4', 0.65);
+
+  for (let i = 1; i < count; i++) {
+    const t = i / count;
+    const a = wave1(t), b = wave2(t);
+    if (Math.abs(a) < 1e-6) continue;
+    const x = sx(t);
+    const col1 = a >= 0 ? POW : NEG;
+    const col2 = b >= 0 ? '#5fa87d' : '#d47477';
+    const y1 = cy - sc * a;
+    const y2Start = cy - sc * (a * progress);
+    const y2End = cy - sc * (a * progress + b);
+
+    // First wave stem
+    el(p.svg, 'line', { x1: x, y1: cy, x2: x, y2: y1, stroke: col1, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-opacity': 0.85 });
+    // Second wave stem (offset slightly right when overlapping at 0%, aligns smoothly as it stacks)
+    const dx = 3 * (1 - progress);
+    el(p.svg, 'line', { x1: x + dx, y1: y2Start, x2: x + dx, y2: y2End, stroke: col2, 'stroke-width': 1.8, 'stroke-linecap': 'round' });
+    el(p.svg, 'circle', { cx: x + dx, cy: y2End, r: 2.7, fill: progress > 0.95 ? INK : col2 });
+  }
+
+  // Sum curve fades in as the second wave finishes stacking
+  if (progress > 0.7) {
+    const alpha = (progress - 0.7) / 0.3;
+    path(p, refPts(t => wave1(t) + wave2(t)), INK, 1.9, '', 0.85 * alpha);
+  }
+  label(p, p.L + 2, 14, 'wave 1 + wave 2', 'start', DIM);
+  if (progress > 0.95) label(p, p.R - 2, 14, 'sum', 'end', INK);
+}
+
+/* 0c. Three examples comparing slow, fast, and summed moving centre line */
+const centreExamples = [
+  { fSlow: 0.25, aSlow: 1.0, fFast: 3.0, aFast: 0.32, dur: 4 },
+  { fSlow: 0.5,  aSlow: 0.9, fFast: 5.0, aFast: 0.30, dur: 4 },
+  { fSlow: 0.2,  aSlow: 0.65, fFast: 4.0, aFast: 0.38, dur: 5 }
+];
+const centreState = { idx: 0, probeT: null };
+let centreGeom = null;
+
+function drawCentreCompare() {
+  const svgEl = $('centre-compare');
+  if (!svgEl) return;
+  const ex = centreExamples[centreState.idx];
+  const p = plot('centre-compare', 292, 10, 10, 14, 14);
+  const sx = t => p.L + (t / ex.dur) * (p.R - p.L);
+  centreGeom = { p, dur: ex.dur };
+
+  const slow = t => ex.aSlow * Math.sin(2 * Math.PI * ex.fSlow * t);
+  const fast = t => ex.aFast * Math.sin(2 * Math.PI * ex.fFast * t);
+  const pts = (fn, cy, sc, steps = 400) => Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps * ex.dur;
+    return [sx(t), cy - sc * fn(t)];
+  });
+
+  const rows = [
+    { cy: 52,  sc: 24, labelY: 16, name: `slow (${ex.fSlow} Hz)`, col: AMP, fn: slow, right: 'centre: 0' },
+    { cy: 136, sc: 24, labelY: 100, name: `fast (${ex.fFast} Hz)`, col: FREQ, fn: fast, right: 'centre: 0' },
+    { cy: 236, sc: 28, labelY: 184, name: 'sum', col: INK, fn: t => slow(t) + fast(t), right: 'moving centre: slow wave' }
+  ];
+
+  rows.forEach((r, idx) => {
+    line(p, p.L, r.cy, p.R, r.cy);
+    label(p, p.L + 2, r.labelY, r.name, 'start', r.col);
+    if (idx === 2) {
+      path(p, pts(slow, r.cy, r.sc, 240), AMP, 1.6, '5 4', 0.85);
+    }
+    path(p, pts(r.fn, r.cy, r.sc, idx === 0 ? 240 : 480), r.col, idx === 2 ? 1.8 : 1.7);
+    if (centreState.probeT === null || idx < 2) {
+      label(p, p.R - 2, r.labelY, r.right, 'end', idx === 2 ? AMP : DIM);
+    }
+  });
+
+  if (centreState.probeT !== null) {
+    const t = centreState.probeT;
+    const px = sx(t);
+    const sVal = slow(t);
+    const sign = sVal >= 0 ? '+' : '−';
+    line(p, px, 22, px, p.h - 10, AMP, '2 3', 1);
+    el(p.svg, 'circle', { cx: px, cy: rows[0].cy - rows[0].sc * sVal, r: 3.5, fill: AMP });
+    el(p.svg, 'circle', { cx: px, cy: rows[2].cy - rows[2].sc * sVal, r: 3.5, fill: AMP });
+    label(p, p.R - 2, rows[2].labelY, `local centre: ${sign}${Math.abs(sVal).toFixed(2)}`, 'end', AMP);
+  }
+}
+
+function handleCentrePointer(e) {
+  if (!centreGeom) return;
+  const rect = $('centre-compare').getBoundingClientRect();
+  if (!rect.width) return;
+  const x = (e.clientX - rect.left) / rect.width * centreGeom.p.w;
+  const u = Math.min(1, Math.max(0, (x - centreGeom.p.L) / (centreGeom.p.R - centreGeom.p.L)));
+  centreState.probeT = u * centreGeom.dur;
+  drawCentreCompare();
+}
+
+/* 0d. Ripple construction: slow + fast displacement addition */
+function drawRipple() {
+  const slider = $('ripple-progress');
+  if (!slider) return;
+  syncSlider(slider);
+  const progress = +slider.value / 1000;
+  $('ripple-progress-value').textContent = Math.round(progress * 100) + '%';
+
+  const p = plot('ripple-waves', 324, 8, 8, 12, 12);
+  const sx = t => p.L + t * (p.R - p.L);
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const slow = t => 3 * Math.sin(Math.PI * t);
+  const fast = t => 0.8 * Math.sin(8 * Math.PI * t);
+  const sc = 17, ySlow = 78, yFast = 158, ySum = 296;
+
+  // Gradient matching the 4 cycles (8 half-cycles) of the fast wave
+  const defs = el(p.svg, 'defs', {});
+  const grad = el(defs, 'linearGradient', { id: 'hp-ripple-grad', gradientUnits: 'userSpaceOnUse', x1: p.L, x2: p.R, y1: 0, y2: 0 });
+  for (let i = 0; i < 8; i++) {
+    const col = i % 2 === 0 ? POW : NEG;
+    el(grad, 'stop', { offset: (i * 12.5) + '%', 'stop-color': col });
+    el(grad, 'stop', { offset: ((i + 1) * 12.5) + '%', 'stop-color': col });
+  }
+  const paint = clamp(2 * progress);
+  const morph = clamp(2 * progress - 1);
+  const clip = el(defs, 'clipPath', { id: 'hp-ripple-clip' });
+  el(clip, 'rect', { x: p.L, y: 0, width: (p.R - p.L) * paint, height: p.h });
+
+  // Top: slow 0.5 Hz
+  line(p, p.L, ySlow, p.R, ySlow);
+  label(p, p.L + 2, 14, 'slow 0.5 Hz', 'start', AMP);
+  const slowPts = Array.from({ length: 241 }, (_, i) => {
+    const t = i / 240;
+    return [sx(t), ySlow - sc * slow(t)];
+  });
+  path(p, slowPts, AMP, 1.9);
+
+  // Middle: fast 4 Hz (green above, red below)
+  line(p, p.L, yFast, p.R, yFast);
+  label(p, p.L + 2, 124, 'fast 4 Hz', 'start', DIM);
+  for (let h = 0; h < 8; h++) {
+    const t0 = h / 8, t1 = (h + 1) / 8;
+    const pts = Array.from({ length: 31 }, (_, i) => {
+      const t = t0 + (t1 - t0) * i / 30;
+      return [sx(t), yFast - sc * fast(t)];
+    });
+    path(p, pts, h % 2 === 0 ? POW : NEG, 1.8);
+  }
+
+  // Bottom: sum
+  line(p, p.L, ySum, p.R, ySum);
+  label(p, p.L + 2, 224, 'their sum', 'start', INK);
+  const refPts = Array.from({ length: 241 }, (_, i) => {
+    const t = i / 240;
+    return [sx(t), ySum - sc * slow(t)];
+  });
+  path(p, refPts, AMP, 1.3, '4 5', 0.55);
+
+  const band = 0.035;
+  const front = morph * (1 + 2 * band) - band;
+  const val = t => {
+    const b = clamp((front - t + band) / (2 * band));
+    const w = b * b * (3 - 2 * b);
+    return slow(t) + w * fast(t);
+  };
+  const sumPts = Array.from({ length: 481 }, (_, i) => {
+    const t = i / 480;
+    return [sx(t), ySum - sc * val(t)];
+  });
+  path(p, sumPts, AMP, 2);
+  const colored = path(p, sumPts, 'url(#hp-ripple-grad)', 2);
+  colored.setAttribute('clip-path', 'url(#hp-ripple-clip)');
+
+  if (progress > 0 && progress < 1 && progress !== 0.5) {
+    const tFront = progress < 0.5 ? paint : clamp(front);
+    const fx = sx(tFront), fy = ySum - sc * val(tFront);
+    line(p, fx, 224, fx, ySum + 14, DIM, '2 4', 1);
+    el(p.svg, 'circle', { cx: fx, cy: fy, r: 3.5, fill: fast(tFront) >= 0 ? POW : NEG });
+  }
+}
+
 /* 1. Slow + fast wave */
-let showDrift = false;
+let driftMode = 'combined';
 function drawDrift() {
-  const p = plot('drift-waves', 180, 8, 8, 16, 16);
-  const cy = 92, scale = 52;
+  const p = plot('drift-waves', 184, 8, 8, 16, 16);
+  const cy = 94, scale = 52;
+  const sx = t => p.L + t / 4 * (p.R - p.L);
   const slow = t => Math.sin(2 * Math.PI * 0.25 * t);
   const fast = t => 0.35 * Math.sin(2 * Math.PI * 2 * t);
-  const pts = f => Array.from({ length: 601 }, (_, i) => {
-    const t = i / 600 * 4;
-    return [p.L + t / 4 * (p.R - p.L), cy - scale * f(t)];
+  const pts = (f, t0 = 0, t1 = 4, steps = 600) => Array.from({ length: steps + 1 }, (_, i) => {
+    const t = t0 + i / steps * (t1 - t0);
+    return [sx(t), cy - scale * f(t)];
   });
   line(p, p.L, cy, p.R, cy);
-  path(p, pts(t => slow(t) + fast(t)), INK, 1.9, '', showDrift ? 0.24 : 1);
-  if (showDrift) {
-    path(p, pts(slow), AMP, 2, '6 4');
-    path(p, pts(fast), FREQ, 1.6);
-    label(p, p.L + 2, 14, 'slow wave', 'start', AMP);
-    label(p, p.R - 2, 14, 'fast wave', 'end', FREQ);
+
+  if (driftMode === 'cycle') {
+    const x0 = sx(0.75), x1 = sx(1.25);
+    el(p.svg, 'rect', { x: x0, y: 14, width: x1 - x0, height: p.h - 26, fill: AMP, 'fill-opacity': 0.09, rx: 2 });
+    path(p, pts(t => slow(t) + fast(t)), INK, 1.8, '', 0.28);
+    path(p, pts(slow), AMP, 1.6, '6 4', 0.45);
+    path(p, pts(t => slow(t) + fast(t), 0.75, 1.25, 100), INK, 2.2);
+    path(p, pts(slow, 0.75, 1.25, 60), AMP, 2.2, '5 3');
+    label(p, x1 + 10, cy - scale * 0.96 + 4, 'slow wave is nearly flat', 'start', AMP);
+    label(p, x1 + 10, cy - scale * 0.96 + 18, 'over 1 fast cycle', 'start', DIM);
+  } else {
+    path(p, pts(t => slow(t) + fast(t)), INK, 1.9, '', driftMode === 'components' ? 0.24 : 1);
+    if (driftMode === 'components') {
+      path(p, pts(slow), AMP, 2, '6 4');
+      path(p, pts(fast), FREQ, 1.6);
+      label(p, p.L + 2, 14, 'slow wave', 'start', AMP);
+      label(p, p.R - 2, 14, 'fast wave', 'end', FREQ);
+    }
   }
 }
 
@@ -262,7 +507,25 @@ function drawStep() {
 }
 
 /* Bind interactions */
-bindChoices('data-drift', '0', v => { showDrift = v === '1'; drawDrift(); });
+const dispToggle = $('wave-displacements-toggle');
+if (dispToggle) {
+  dispToggle.addEventListener('click', () => {
+    showDispWave = !showDispWave;
+    dispToggle.setAttribute('aria-pressed', String(showDispWave));
+    dispToggle.textContent = showDispWave ? 'Hide wave' : 'Show wave';
+    drawWaveDisplacements();
+  });
+}
+$('basic-add-progress').addEventListener('input', drawBasicAdd);
+bindChoices('data-ce', '0', v => { centreState.idx = +v; centreState.probeT = null; drawCentreCompare(); });
+const centreSvg = $('centre-compare');
+if (centreSvg) {
+  centreSvg.addEventListener('pointermove', handleCentrePointer);
+  centreSvg.addEventListener('pointerdown', handleCentrePointer);
+  centreSvg.addEventListener('pointerleave', () => { centreState.probeT = null; drawCentreCompare(); });
+}
+$('ripple-progress').addEventListener('input', drawRipple);
+bindChoices('data-drift', 'combined', v => { driftMode = v; drawDrift(); });
 bindChoices('data-complex', '0', v => { showComplex = v === '1'; drawComplex(); });
 $('wave-cutoff').addEventListener('input', drawWaves);
 bindChoices('data-fc', '1', v => { respState.fc = +v; drawResponse(); });
@@ -276,7 +539,7 @@ respSvg.addEventListener('pointermove', handleResponsePointer);
 respSvg.addEventListener('pointerdown', handleResponsePointer);
 respSvg.addEventListener('pointerleave', () => { respState.probeF = null; drawResponse(); });
 
-const redrawAll = () => { drawDrift(); drawComplex(); drawWaves(); drawResponse(); drawStep(); };
+const redrawAll = () => { drawWaveDisplacements(); drawBasicAdd(); drawCentreCompare(); drawRipple(); drawDrift(); drawComplex(); drawWaves(); drawResponse(); drawStep(); };
 new ResizeObserver(redrawAll).observe(document.querySelector('.sheet'));
 redrawAll();
 
