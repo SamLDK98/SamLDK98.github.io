@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Adding Waves: Different Frequencies | Fourier Transform | Sam Kirwan</title>
-  <meta name="description" content="Why two waves of different frequencies add to a new shape: drifting alignment, the slower wave as a moving centre line, and what starting phase changes." />
+  <meta name="description" content="Why two waves of different frequencies add to a new shape: the slower wave as a moving centre line, how the sum changes with frequency, and what starting phase changes." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -355,6 +355,7 @@
           <div class="prose">
             <p>Imagine taking a flat line and adding values that decrease at a constant rate, from positive to negative.</p>
             <p>The first point is lifted the highest, the second a little less, and so on, until the points are pulled down instead.</p>
+            <p>Each is then pulled down a little further than the previous one.</p>
             <p>The overall effect is to tilt the line.</p>
           </div>
           <div class="visual">
@@ -367,7 +368,7 @@
         <section class="spread" aria-label="Two perspectives on adding a flat line and a sloped line">
           <div class="prose">
             <p>From the perspective of the flat line, it is tilted to match the slope of the sloped line.</p>
-            <p>From the perspective of the sloped line, it is lifted or lowered to the height of the flat line.</p>
+            <p>From the perspective of the sloped line, it is lifted or lowered by the height of the flat line.</p>
           </div>
           <div class="visual">
             <figure>
@@ -400,7 +401,7 @@
 
         <section class="spread" aria-label="Adding an oscillation to a flat line">
           <div class="prose">
-            <p>When we add an oscillation to a flat line, the values no longer change at a constant rate.</p>
+            <p>When we add an oscillating line to a flat line, the values no longer change at a constant rate.</p>
             <p>The points are lifted more and more, then less and less, and then pulled down in the same way.</p>
             <p>Instead of tilting, the line takes on the shape of the oscillation.</p>
           </div>
@@ -413,7 +414,7 @@
 
         <section class="spread" aria-label="A flat line changes the height of an oscillation">
           <div class="prose">
-            <p>From the perspective of the oscillating line, it is lifted or lowered to the height of the flat line.</p>
+            <p>From the perspective of the oscillating line, it is lifted or lowered by the height of the flat line.</p>
             <p>Think of it like adding the same value to every point on the oscillating line.</p>
           </div>
           <div class="visual">
@@ -425,7 +426,7 @@
 
         <section class="spread" aria-label="Adding an oscillation to a sloped line">
           <div class="prose">
-            <p>When we add the oscillation to a sloped line, the sum oscillates around the slope.</p>
+            <p>When we add the oscillating line to a sloped line, the sum oscillates around the slope.</p>
             <p>From the perspective of the oscillating line, each point has a little more added to it than the previous point, which tilts it.</p>
           </div>
           <div class="visual">
@@ -443,61 +444,30 @@
             <p>Neither is it quite like adding a sloped line, where the value being added changes at a constant rate.</p>
             <p>The slow wave is curved, so the rate keeps changing too.</p>
             <p>But it changes slowly. In the time it takes the fast wave to complete one cycle, the slow wave bends only a little, so each cycle is lifted and tilted almost as if we had added a sloped line.</p>
-            <p>Move the slider to follow the slow wave. From one cycle to the next, the height and tilt change with it, so the fast wave always seems to oscillate around it.</p>
+            <p>From one cycle to the next, the height and tilt change with the slow wave, so the fast wave always seems to oscillate around it.</p>
           </div>
           <div class="visual">
             <figure>
-              <svg id="follow-svg" viewBox="0 0 640 412" role="img" aria-label="Top: a 1 Hz wave, a dotted 4 Hz wave and their orange sum, with one cycle of the 4 Hz wave shaded. Below, the shaded part enlarged: on the left, arrows on the piece of slow wave show the pulls of the fast wave; on the right, the sum oscillates around that piece."></svg>
-              <input id="follow-slider" class="workshop-slider" type="range" min="0" max="75" step="0.5" value="37.5" autocomplete="off" aria-label="Move along the slow wave"/>
+              <svg id="follow-svg" viewBox="0 0 640 500" role="img" aria-label="Top: a 1 Hz wave, a dotted 4 Hz wave and their orange sum, with one cycle of the 4 Hz wave shaded. Below, the shaded part enlarged: arrows from the piece of slow wave to the orange sum show the pulls of the fast wave, which is drawn dotted underneath."></svg>
+              <input id="follow-slider" class="workshop-slider" type="range" min="0" max="75" step="0.5" value="0" autocomplete="off" aria-label="Move along the slow wave"/>
             </figure>
           </div>
         </section>
 
-        <div class="section-break" id="sec-shape"><h2>What if the fast wave is even faster?</h2></div>
-        <section class="spread" aria-label="Increasing the frequency of the fast wave">
+        <div class="section-break" id="sec-roles"><h2>What does the sum look like at different frequencies?</h2></div>
+        <section class="spread" aria-label="The sum at different frequencies">
           <div class="prose">
-            <p>The more cycles the fast wave completes in the same time, the less time each cycle takes.</p>
-            <p>That leaves the slow wave less time to change within each one.</p>
-            <p>Move the slider to increase the frequency of the fast wave. The shaded piece always contains one fast cycle.</p>
-            <p>As it gets narrower, the slow wave inside it gets flatter, and the sum looks more and more like the fast wave oscillating around it.</p>
-          </div>
-          <div class="visual">
-            <figure>
-              <svg id="freq-gap-svg" viewBox="0 -38 640 450" role="img" aria-label="Top: a 1 Hz wave, a dotted faster wave and their orange sum, with one fast cycle shaded around the peak of the slow wave. Below, the shaded piece enlarged to a fixed width. As the fast wave goes from 2 Hz to 12 Hz, the slow wave inside the piece flattens from a full arch to an almost straight line."></svg>
-              <input id="freq-gap-slider" class="workshop-slider" type="range" min="20" max="120" step="1" value="20" autocomplete="off" aria-label="Frequency of the fast wave, from 2 Hz to 12 Hz"/>
-            </figure>
-          </div>
-        </section>
-
-        <div class="section-break" id="sec-roles"><h2>Which wave is slow?</h2></div>
-        <section class="spread" aria-label="Which wave is slow">
-          <div class="prose">
-            <p>Neither wave is permanently the &ldquo;slow&rdquo; or &ldquo;fast&rdquo; one. Those roles depend only on which frequency is lower.</p>
-            <p>Below, Wave A stays fixed at 3 Hz while you vary Wave B from 9 Hz down to 0.5 Hz. Drag the slider past 3 Hz to watch them meet and trade places.</p>
-            <p>Close to 3 Hz, neither wave is clearly slower, and the sum no longer looks like one wave oscillating around the other.</p>
-            <p>Instead, the whole sum swells and shrinks over many cycles.</p>
-            <p>At exactly 3 Hz, the two frequencies match, and the sum collapses back into a single sinusoid.</p>
+            <p>Wave A stays at 3 Hz. Move the slider to the left to lower the frequency of Wave B from 6 Hz to 0.5 Hz.</p>
+            <p>At first, the sum looks like Wave B oscillating around Wave A.</p>
+            <p>As the frequencies get closer, that pattern fades, and the whole sum swells and shrinks instead.</p>
+            <p>It swells where the waves' peaks line up, and shrinks where the peaks of one meet the troughs of the other.</p>
+            <p>At exactly 3 Hz, the two waves match, and the sum is a single sinusoid.</p>
+            <p>As they move apart again, the pattern returns, but now Wave A oscillates around Wave B.</p>
           </div>
           <div class="visual">
             <figure class="role-flip-widget" id="role-flip-lab">
               <svg id="role-flip-svg" viewBox="0 0 640 240" role="img" aria-label="Wave A fixed at 3 Hz and Wave B adjustable from 0.5 Hz to 9 Hz at equal amplitude. Above 3 Hz, the orange sum looks like Wave B oscillating around the dashed 3 Hz wave; at 3 Hz it is a single 3 Hz wave; below 3 Hz the roles flip and it looks like Wave A oscillating around Wave B."></svg>
               <input id="role-flip-slider" class="workshop-slider" type="range" min="5" max="90" step="1" value="60" autocomplete="off" aria-label="Frequency of Wave B, from 0.5 Hz to 9 Hz"/>
-            </figure>
-          </div>
-        </section>
-
-        <div class="section-break" id="sec-alignment"><h2>Drifting in and out of alignment</h2></div>
-        <section class="spread" aria-label="Drifting in and out of alignment">
-          <div class="prose">
-            <p>When the two frequencies are close, it helps to look at how the waves line up.</p>
-            <p>Each white dot marks the height of the dotted wave when the solid wave reaches its peak.</p>
-            <p>In the first pair, both waves are 4 Hz. Their phase difference stays fixed, so every dot sits at the same height.</p>
-            <p>In the second pair, the dotted wave completes only three cycles while the solid wave completes four. At successive peaks of the solid wave, the dotted wave is at its peak, at zero, at its trough, at zero and back at its peak.</p>
-            <p>Follow the orange sum. Where the peaks meet, the waves reinforce each other. Where a peak meets a trough, they cancel at that instant.</p>
-          </div>
-          <div class="visual">
-            <figure class="drift-align-sketch" id="drift-align-fig">
-              <svg id="drift-align-svg" viewBox="0 0 640 330" role="img" aria-label="Top: a solid light blue 4 Hz wave and a dotted pink 4 Hz wave a fixed distance apart; at every solid peak the dotted wave is at the same height, and their orange sum is a steady sinusoid. Bottom: a solid light blue 4 Hz wave and a dotted pink 3 Hz wave; at the solid peaks the dotted wave slides from its peak, to zero, to its trough, to zero and back to its peak. Their orange sum is tall where peaks meet at the start and end, and almost flat in the middle where a peak meets a trough."></svg>
             </figure>
           </div>
         </section>
@@ -640,11 +610,11 @@
       const pulls = maker(document.getElementById('flat-pulls-svg'));
       const xL = u => 16 + 272 * u, xR = u => 352 + 272 * u;
       const yLine = v => 62 - 50 * v, yDotted = v => 184 - 50 * v;
-      for (const x of [xL, xR]) pulls('line', { ...line, x1: x(0), x2: x(1), y1: yLine(0), y2: yLine(0), stroke: 'var(--ink)' });
       for (const u of [0, 1/6, 1/3, 2/3, 5/6, 1]) {
         const tip = yLine(slope(u)), wing = tip + Math.sign(slope(u)) * 6;
-        pulls('path', { d: `M${xL(u)} ${yLine(0)} V${tip} M${xL(u)-4} ${wing} L${xL(u)} ${tip} L${xL(u)+4} ${wing}`, fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        pulls('path', { d: `M${xL(u)} ${yLine(0)} V${tip} M${xL(u)-4} ${wing} L${xL(u)} ${tip} L${xL(u)+4} ${wing}`, fill: 'none', stroke: slope(u) > 0 ? POS : NEG, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       }
+      for (const x of [xL, xR]) pulls('line', { ...line, x1: x(0), x2: x(1), y1: yLine(0), y2: yLine(0), stroke: 'var(--ink)' });
       pulls('line', { x1: xL(0), x2: xL(1), y1: yDotted(0), y2: yDotted(0), stroke: 'var(--ink)', opacity: .3, 'stroke-width': 1.5 });
       signedPath(pulls, slope, slope, xL, yDotted, 0, 1, 100, dotted);
       pulls('path', { ...line, d: pathD(slope, xR, yLine, 0, 1, 1), stroke: ORANGE });
@@ -667,11 +637,11 @@
       const tilt = maker(document.getElementById('slope-pulls-svg'));
       const rise = u => 1.35 * (2 * u - 1), fall = u => .95 * (1 - 2 * u);
       const yTilt = v => 78 - 50 * v, yAdded = v => 214 - 50 * v;
-      for (const x of [xL, xR]) tilt('path', { ...line, d: pathD(rise, x, yTilt, 0, 1, 1), stroke: 'var(--ink)' });
       for (const u of [0, 1/6, 1/3, 2/3, 5/6, 1]) {
         const tip = yTilt(rise(u) + fall(u)), wing = tip + Math.sign(fall(u)) * 6;
-        tilt('path', { d: `M${xL(u)} ${yTilt(rise(u))} V${tip} M${xL(u)-4} ${wing} L${xL(u)} ${tip} L${xL(u)+4} ${wing}`, fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        tilt('path', { d: `M${xL(u)} ${yTilt(rise(u))} V${tip} M${xL(u)-4} ${wing} L${xL(u)} ${tip} L${xL(u)+4} ${wing}`, fill: 'none', stroke: fall(u) > 0 ? POS : NEG, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       }
+      for (const x of [xL, xR]) tilt('path', { ...line, d: pathD(rise, x, yTilt, 0, 1, 1), stroke: 'var(--ink)' });
       tilt('line', { x1: xL(0), x2: xL(1), y1: yAdded(0), y2: yAdded(0), stroke: 'var(--ink)', opacity: .3, 'stroke-width': 1.5 });
       signedPath(tilt, fall, fall, xL, yAdded, 0, 1, 100, dotted);
       tilt('path', { ...line, d: pathD(u => rise(u) + fall(u), xR, yTilt, 0, 1, 1), stroke: ORANGE });
@@ -694,12 +664,12 @@
       // One cycle of a wave added to a flat line: the arrow tips trace the wave.
       const wavy = maker(document.getElementById('wave-pulls-svg'));
       const wave = u => Math.sin(TAU * u);
-      for (const x of [xL, xR]) wavy('line', { ...line, x1: x(0), x2: x(1), y1: yLine(0), y2: yLine(0), stroke: 'var(--ink)' });
       for (let i = 1; i < 16; i++) {
         if (i === 8) continue;
         const u = i / 16, tip = yLine(wave(u)), wing = tip + Math.sign(wave(u)) * 6;
-        wavy('path', { d: `M${xL(u)} ${yLine(0)} V${tip} M${xL(u)-4} ${wing} L${xL(u)} ${tip} L${xL(u)+4} ${wing}`, fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        wavy('path', { d: `M${xL(u)} ${yLine(0)} V${tip} M${xL(u)-4} ${wing} L${xL(u)} ${tip} L${xL(u)+4} ${wing}`, fill: 'none', stroke: wave(u) > 0 ? POS : NEG, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       }
+      for (const x of [xL, xR]) wavy('line', { ...line, x1: x(0), x2: x(1), y1: yLine(0), y2: yLine(0), stroke: 'var(--ink)' });
       wavy('line', { x1: xL(0), x2: xL(1), y1: yDotted(0), y2: yDotted(0), stroke: 'var(--ink)', opacity: .3, 'stroke-width': 1.5 });
       signedPath(wavy, wave, wave, xL, yDotted, 0, 1, 160, dotted);
       wavy('path', { ...line, d: pathD(wave, xR, yLine, 0, 1, 160), stroke: ORANGE });
@@ -722,12 +692,12 @@
       // The same wave added to a sloped line: the sum oscillates around the slope.
       const riding = maker(document.getElementById('wave-slope-svg'));
       const climb = u => .8 * (2 * u - 1);
-      for (const x of [xL, xR]) riding('path', { ...line, d: pathD(climb, x, yLine, 0, 1, 1), stroke: 'var(--ink)' });
       for (let i = 1; i < 16; i++) {
         if (i === 8) continue;
         const u = i / 16, tip = yLine(climb(u) + ripple(u)), wing = tip + Math.sign(ripple(u)) * 6;
-        riding('path', { d: `M${xL(u)} ${yLine(climb(u))} V${tip} M${xL(u)-4} ${wing} L${xL(u)} ${tip} L${xL(u)+4} ${wing}`, fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        riding('path', { d: `M${xL(u)} ${yLine(climb(u))} V${tip} M${xL(u)-4} ${wing} L${xL(u)} ${tip} L${xL(u)+4} ${wing}`, fill: 'none', stroke: ripple(u) > 0 ? POS : NEG, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       }
+      for (const x of [xL, xR]) riding('path', { ...line, d: pathD(climb, x, yLine, 0, 1, 1), stroke: 'var(--ink)' });
       riding('line', { x1: xL(0), x2: xL(1), y1: yDotted(0), y2: yDotted(0), stroke: 'var(--ink)', opacity: .3, 'stroke-width': 1.5 });
       signedPath(riding, ripple, ripple, xL, yDotted, 0, 1, 160, dotted);
       riding('path', { ...line, d: pathD(u => climb(u) + ripple(u), xR, yLine, 0, 1, 160), stroke: ORANGE });
@@ -749,23 +719,22 @@
       signedPath(el, slow, slow, X, Y, 0, 1, 480, { 'stroke-width': 2.8 });
       el('path', { d: pathD(sum, X, Y, 0, 1, 640), fill: 'none', stroke: ORANGE, 'stroke-width': 3, 'stroke-linecap': 'round' });
 
-      el('rect', { ...shade, x: 2, y: 172, width: 300, height: 240 });
-      el('rect', { ...shade, x: 338, y: 172, width: 300, height: 134 });
-      // Centre each enlarged piece on the slow wave's average height within it.
+      el('rect', { ...shade, x: 80, y: 172, width: 480, height: 326 });
+      // Centre the enlarged piece on the slow wave's average height within it.
       const middle = (Math.cos(TAU * t0) - Math.cos(TAU * t1)) / (TAU * (t1 - t0));
-      const xL = t => 16 + 272 * (t - t0) / (t1 - t0), xR = t => xL(t) + 336;
-      const yPiece = v => 239 - 46 * (v - middle), yFast = v => 356 - 46 * v;
-      signedPath(el, slow, slow, xL, yPiece, t0, t1, 120, thick);
+      const xP = t => 100 + 440 * (t - t0) / (t1 - t0);
+      const yPiece = v => 264 - 56 * (v - middle), yFast = v => 424 - 56 * v;
       for (let i = 0; i <= 16; i++) {
-        const t = t0 + (t1 - t0) * i / 16, pull = fast(t);
+        const t = t0 + (t1 - t0) * i / 16, pull = fast(t), up = Math.sign(pull);
         if (Math.abs(pull) < .2) continue;
-        const tip = yPiece(sum(t)), wing = tip + Math.sign(pull) * 6;
-        el('path', { d: `M${xL(t)} ${yPiece(slow(t))} V${tip} M${xL(t)-4} ${wing} L${xL(t)} ${tip} L${xL(t)+4} ${wing}`, fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        // Stop just short of the sum so the arrowheads stay clear of it.
+        const tip = yPiece(sum(t)) + up * 4, wing = tip + up * 6;
+        el('path', { d: `M${xP(t)} ${yPiece(slow(t))} V${tip} M${xP(t)-4} ${wing} L${xP(t)} ${tip} L${xP(t)+4} ${wing}`, fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       }
-      el('line', { x1: xL(t0), x2: xL(t1), y1: yFast(0), y2: yFast(0), stroke: 'var(--ink)', opacity: .3, 'stroke-width': 1.5 });
-      signedPath(el, fast, fast, xL, yFast, t0, t1, 160, { 'stroke-width': 3.6, 'stroke-dasharray': '1 8' });
-      signedPath(el, slow, slow, xR, yPiece, t0, t1, 120, thick);
-      el('path', { ...thick, d: pathD(sum, xR, yPiece, t0, t1, 160), stroke: ORANGE });
+      signedPath(el, slow, slow, xP, yPiece, t0, t1, 120, thick);
+      el('path', { ...thick, d: pathD(sum, xP, yPiece, t0, t1, 160), stroke: ORANGE });
+      el('line', { x1: xP(t0), x2: xP(t1), y1: yFast(0), y2: yFast(0), stroke: 'var(--ink)', opacity: .3, 'stroke-width': 1.5 });
+      signedPath(el, fast, fast, xP, yFast, t0, t1, 160, { 'stroke-width': 3.6, 'stroke-dasharray': '1 8' });
       return el;
     }
 
@@ -781,70 +750,6 @@
       }
       slider.addEventListener('input', draw);
       draw();
-    })();
-
-    // Raise the fast wave's frequency: one cycle, centred on the slow wave's peak, gets shorter.
-    (() => {
-      const svg = document.getElementById('freq-gap-svg');
-      const slider = document.getElementById('freq-gap-slider');
-      const PEAK = .25;
-      function draw() {
-        setPosition(slider);
-        const hz = slider.value / 10;
-        slider.setAttribute('aria-valuetext', `${hz} Hz`);
-        // Anchoring the phase at the peak makes the shaded cycle start at zero and rise at every frequency.
-        const fast = t => -Math.sin(TAU * hz * (t - PEAK));
-        const el = drawCloseUp(svg, fast, PEAK - .5 / hz, PEAK + .5 / hz);
-        const key = { y1: -22, y2: -22, stroke: 'var(--ink)', 'stroke-width': 2.5, 'stroke-linecap': 'round' };
-        el('line', { ...key, x1: 16, x2: 40 });
-        label(el, 48, -16, '1 Hz', 'var(--ink)', 'start', 17);
-        el('line', { ...key, x1: 112, x2: 136, 'stroke-dasharray': '1 5' });
-        label(el, 144, -16, `${hz} Hz`, 'var(--ink)', 'start', 17);
-      }
-      slider.addEventListener('input', draw);
-      draw();
-    })();
-  </script>
-  <script>
-    // 2. Static: same frequency keeps a fixed alignment; different frequencies drift.
-    (() => {
-      const svg = document.getElementById('drift-align-svg');
-      if (!svg) return;
-      const el = maker(svg);
-      const L = 132, R = 612, amp = 28;
-      const WAVE1 = '#2563eb', WAVE2 = '#db2777';
-      const X = t => L + t * (R - L);
-      const solid = t => Math.cos(TAU * 4 * t);
-      const rows = [
-        { cy: 84, other: '4 Hz', dotted: t => Math.cos(TAU * 4 * t - Math.PI / 3) },
-        { cy: 242, other: '3 Hz', dotted: t => Math.cos(TAU * 3 * t) }
-      ];
-      rows.forEach(row => {
-        const Y = v => row.cy - amp * v;
-        const sum = t => solid(t) + row.dotted(t);
-        el('line', { x1: 10, y1: row.cy - 26, x2: 32, y2: row.cy - 26, stroke: WAVE1, 'stroke-width': 2.4, 'stroke-linecap': 'round' });
-        label(el, 42, row.cy - 21, '4 Hz', WAVE1, 'start', 15);
-        el('line', { x1: 10, y1: row.cy, x2: 32, y2: row.cy, stroke: WAVE2, 'stroke-width': 2.8, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
-        label(el, 42, row.cy + 5, row.other, WAVE2, 'start', 15);
-        el('line', { x1: 10, y1: row.cy + 26, x2: 32, y2: row.cy + 26, stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
-        label(el, 42, row.cy + 31, 'Sum', ORANGE, 'start', 15);
-        el('line', { x1: L, y1: row.cy, x2: R, y2: row.cy, stroke: 'var(--ink)', 'stroke-opacity': '.18', 'stroke-width': 1 });
-        for (let k = 0; k <= 4; k++) {
-          const x = X(k / 4).toFixed(1);
-          el('line', { x1: x, y1: row.cy - amp - 8, x2: x, y2: row.cy + amp + 8, stroke: 'var(--ink)', 'stroke-opacity': '.14', 'stroke-width': 1, 'stroke-dasharray': '2 4' });
-        }
-        el('path', { d: pathD(solid, X, Y, 0, 1, 400), fill: 'none', stroke: WAVE1, 'stroke-width': 2.1, 'stroke-opacity': '.72', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-        el('path', { d: pathD(row.dotted, X, Y, 0, 1, 400), fill: 'none', stroke: WAVE2, 'stroke-width': 2.8, 'stroke-opacity': '.88', 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
-        el('path', { d: pathD(sum, X, Y, 0, 1, 480), fill: 'none', stroke: ORANGE, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-        for (let k = 0; k <= 4; k++) {
-          const t = k / 4;
-          el('circle', { cx: X(t).toFixed(1), cy: Y(row.dotted(t)).toFixed(1), r: 4.4, fill: '#ffffff', stroke: 'var(--ink)', 'stroke-width': 2.2 });
-        }
-      });
-      const cy2 = rows[1].cy;
-      label(el, X(0), cy2 - 2 * amp - 18, 'peaks meet', 'var(--ink)', 'middle', 13);
-      label(el, X(0.5), cy2 + amp + 24, 'peak meets trough', 'var(--ink)', 'middle', 13);
-      label(el, R + 10, cy2 - 2 * amp - 18, 'peaks meet', 'var(--ink)', 'end', 13);
     })();
   </script>
   <script>
@@ -863,8 +768,8 @@
         const waveB = t => Math.sin(TAU * fB * t);
         const sum = t => waveA(t) + waveB(t);
         const same = Math.abs(fB - fA) < 1e-6;
-        const close = !same && Math.abs(fB - fA) <= 0.6;
-        const status = same ? 'Same frequency: one sinusoid' : close ? 'Neither wave is clearly slower' : (fB > fA ? 'Wave B oscillates around Wave A' : 'Wave A oscillates around Wave B');
+        const close = !same && fB >= 2 && fB <= 4.5;
+        const status = same ? 'Same frequency: one sinusoid' : close ? 'The sum swells and shrinks' : (fB > fA ? 'Wave B oscillates around Wave A' : 'Wave A oscillates around Wave B');
         svg.replaceChildren();
         label(el, L, 20, `Wave A: 3 Hz  ·  Wave B: ${fBLabel} Hz`);
         label(el, R, 20, status, same ? ORANGE : 'var(--ink)', 'end');
