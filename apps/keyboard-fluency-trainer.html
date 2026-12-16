@@ -599,7 +599,7 @@
 
     function pool() {
       const out = [];
-      const seenChars = new Set();
+      const seenChars = new Set(["~"]); // Reserved for site navigation.
 
       // Prefer verified keys first so deduplication never drops a verified key in favour of an unverified default
       const charCodes = [...DIGITS, ...PUNCT, ...(S.letters ? LETTERS : [])].filter((c) => c !== "IntlBackslash" || S.iso);
@@ -725,15 +725,26 @@
       prompt = null;
       synth.cancel();
     }
-    function speakTarget(retry = false) {
+    function spokenKey(code, ch, mod) {
+      if (spokenNames[code]) return spokenNames[code];
+      if (spokenNames[ch]) return spokenNames[ch];
+      if (/^[A-Z0-9]$/i.test(ch)) return ch.toLowerCase();
+      const base = baseLabel(code);
+      const prefix = mod === "alt" ? "Option " : mod === "shift" ? "Shift " : "";
+      return prefix + (spokenNames[base] || base || ch || code);
+    }
+    function speakTarget(miss = null) {
       if (!S.spoken || !target || locked || kbOpen || document.hidden) return;
       stopPrompt();
       const { code, mod } = parseTarget(target);
-      const ch = glyph.textContent;
-      const key = spokenNames[code] || spokenNames[ch] ||
-        (/^[A-Z0-9]$/i.test(ch) ? ch : (mod === "alt" ? "Option " : mod === "shift" ? "Shift " : "") +
-          (spokenNames[baseLabel(code)] || baseLabel(code) || ch));
-      const utterance = new SpeechSynthesisUtterance((retry ? "Try again. " : "") + key);
+      const key = spokenKey(code, glyph.textContent, mod);
+      let message = key;
+      if (miss) {
+        const modifier = miss.altKey ? "alt" : miss.shiftKey ? "shift" : "base";
+        const actual = spokenKey(miss.code, miss.key, modifier);
+        message = `No, that was ${actual}. Try ${key}.`;
+      }
+      const utterance = new SpeechSynthesisUtterance(message);
       utterance.lang = "en-GB";
       prompt = utterance;
       utterance.onend = () => { if (prompt === utterance) prompt = null; };
@@ -854,7 +865,7 @@
         pressed.textContent = nameOfEvent(e);
         glyph.className = "glyph"; void glyph.offsetWidth; glyph.className = "glyph wrong";
         if (S.kbMode) paintGameTarget("wrong", e.code);
-        speakTarget(true);
+        speakTarget(e);
       }
     }
 
@@ -1156,5 +1167,6 @@
     show();
   })();
   </script>
+  <script src="../g-nav.js" data-home-only></script>
 </body>
 </html>
