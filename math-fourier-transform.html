@@ -7,217 +7,332 @@
   <title>Fourier Transform | Sam Kirwan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..800;1,400&family=Alegreya+SC:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    ul { list-style: none; }
+    a { color: inherit; }
 
     :root {
-      --beige: #e8dcc6;
-      --beige-deep: #ddcfb5;
-      --ink: #1d1a16;
-      --ink-deep: #0b0907;
-      --ink-soft: rgba(29, 26, 22, 0.55);
-      --black: #121110;
-      --cream: #efe6d6;
-      --cream-soft: rgba(239, 230, 214, 0.62);
-      --gold: #d9a441;
-      --gold-deep: #b5852b;
+      --bg: #ffffff;
+      --ink: #0c0c0c;
+      --ink-faint: rgba(12, 12, 12, 0.12);
+      --pill-bg: #f3f3f3;
     }
 
-    html, body { height: 100%; }
+    html { background: var(--bg); }
     body {
       min-height: 100svh;
-      display: grid;
-      grid-template-columns: 0.7fr 1.3fr;
-      font-family: "Alegreya", Georgia, serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* a fine grain over both halves, so the colours read as paper and matte card rather than flat screen */
-    .half { position: relative; overflow: hidden; }
-    .half::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* right: the sections, on beige */
-    .sections {
-      background: radial-gradient(ellipse 90% 80% at 40% 45%, var(--beige) 0%, var(--beige-deep) 100%);
+      background: var(--bg);
       color: var(--ink);
-      display: flex; align-items: center;
-      padding: clamp(2.5rem, 8vh, 5rem) clamp(2rem, 8vw, 7rem);
+      font-family: "Golos Text", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(4.5rem, 13vh, 8.5rem) clamp(1.5rem, 5vw, 3.5rem) max(3.5rem, calc(env(safe-area-inset-bottom) + 2.5rem));
     }
-    .sections::after { opacity: 0.16; mix-blend-mode: multiply; }
 
-    nav { position: relative; z-index: 1; width: 100%; max-width: 26rem; }
-    ul { list-style: none; }
-    .nav-level[hidden] { display: none; }
-    .nav-level:not([hidden]) { animation: rise 320ms ease both; }
-    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    .nav-level li + li { margin-top: 0.15rem; }
+    .stage {
+      width: 100%;
+      max-width: 68rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    header {
+      margin-bottom: clamp(3rem, 7.5vh, 5.2rem);
+    }
+
+    h1 {
+      font-weight: 400;
+      font-size: clamp(2.85rem, 5.8vw, 4.8rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    /* 3 bold minimal section emblems */
+    .emblems {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(1.5rem, 4.5vw, 4rem);
+      align-items: start;
+    }
+
+    .emblem-btn {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.35rem;
+      padding: 0.75rem 0.5rem;
+      border-radius: 18px;
+      transition: opacity 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .emblem-btn:focus-visible { outline: none; }
+
+    .emblem-btn svg {
+      width: clamp(7.2rem, 14.5vw, 10.5rem);
+      height: clamp(5.8rem, 11.5vw, 8.4rem);
+      display: block;
+      overflow: visible;
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .emblem-btn:hover svg,
+    .emblem-btn:focus-visible svg {
+      transform: translateY(-5px) scale(1.04);
+    }
+
+    .emblem-label {
+      font-size: clamp(0.96rem, 1.2vw, 1.12rem);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      padding: 0.42rem 1.05rem;
+      border-radius: 999px;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    .emblem-btn[aria-expanded="true"] .emblem-label {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .emblems.has-open .emblem-btn:not([aria-expanded="true"]) {
+      opacity: 0.32;
+    }
+    .emblems.has-open .emblem-btn:not([aria-expanded="true"]):hover {
+      opacity: 0.75;
+    }
+
+    /* collapsible drawer below the emblems */
+    .drawer {
+      width: 100%;
+      max-width: 42rem;
+      margin-top: clamp(2.2rem, 5vh, 3.4rem);
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer.is-open {
+      grid-template-rows: 1fr;
+    }
+    .drawer-inner {
+      overflow: hidden;
+    }
+
+    .part-panel {
+      display: none;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--ink-faint);
+      animation: fadeRise 260ms ease both;
+    }
+    .part-panel.is-open {
+      display: block;
+    }
+    @keyframes fadeRise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .part-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.32rem;
+    }
 
     .nav-item {
       display: inline-block;
-      padding: 0.2rem 0;
-      border: 0; background: none; cursor: pointer;
-      color: rgba(29, 26, 22, 0.82);
-      font-family: inherit;
-      font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+      padding: 0.46rem 1.05rem;
+      border-radius: 999px;
+      font-size: clamp(1.22rem, 1.65vw, 1.48rem);
       font-weight: 400;
-      line-height: 1.2;
-      text-align: left;
+      letter-spacing: -0.018em;
+      line-height: 1.35;
+      color: var(--ink);
       text-decoration: none;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .nav-item:hover,
+    .nav-item:focus-visible {
+      background: var(--pill-bg);
+      outline: none;
     }
 
-    /* on hover a name darkens and thickens, easing through the font's weights */
-    .nav-item { transition: color 350ms ease, font-weight 350ms ease; }
-    .nav-item:focus-visible { color: var(--ink-deep); font-weight: 700; outline: none; }
-    @media (hover: hover) {
-      .nav-item:hover { color: var(--ink-deep); font-weight: 700; outline: none; }
-    }
-
-
-
-    /* left: the overview, on matte black */
-    .about {
-      background: var(--black);
-      color: var(--cream);
-      display: flex; align-items: center;
-      padding: clamp(2.5rem, 8vh, 5rem) clamp(2rem, 6vw, 5.5rem);
-      box-shadow: inset -18px 0 40px -28px rgba(0, 0, 0, 0.9);
-    }
-    .about::after { opacity: 0.05; mix-blend-mode: screen; }
-    .about > div { position: relative; z-index: 1; max-width: 25rem; }
-    .about .kicker {
-      font-family: "Alegreya SC", Georgia, serif; font-weight: 700;
-      font-size: 0.95rem; line-height: 1.4; letter-spacing: 0.06em; color: var(--gold);
-      margin-top: 2.6rem;
-    }
-    .about .kicker .dot { margin: 0 0.45rem; }
-    .about h1 {
-      font-weight: 500; font-size: clamp(1.6rem, 2.6vw, 2.15rem); line-height: 1.22;
-      color: var(--cream); margin-bottom: 1.4rem;
-    }
-    .about p { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; color: var(--cream-soft); }
-    .about p + p { margin-top: 0.9rem; }
-    .about .intro.title { font-size: clamp(2.6rem, 4.6vw, 3.8rem); line-height: 1.1; }
-    .about a.kicker { display: inline-block; text-decoration: none; transition: color 200ms ease; }
-    .about a.kicker:hover, .about a.kicker:focus-visible { color: var(--cream); outline: none; }
-    .about .intro { font-weight: 500; font-size: clamp(1.4rem, 2.2vw, 1.85rem); line-height: 1.3; color: var(--cream); }
-
-    /* phones: black header stacked above beige sections, divided by a gold hairline */
-    @media (max-width: 760px) {
-      html, body { height: auto; }
-      body { display: flex; flex-direction: column; min-height: 100svh; background: var(--beige-deep); }
-      .half { position: relative; overflow: hidden; }
-      .about {
-        align-items: flex-start;
-        padding: 2.5rem 1.6rem 2rem;
-        box-shadow: none;
-        border-bottom: 1px solid rgba(181, 133, 43, 0.55);
+    @media (max-width: 720px) {
+      body {
+        padding-top: 2.2rem;
       }
-      .about > div { max-width: none; }
-      .about .intro.title { font-size: 2.35rem; }
-      .sections {
-        flex: 1;
-        align-items: flex-start; justify-content: flex-start;
-        padding: 2rem 1.6rem max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem));
+      header {
+        margin-bottom: 2.4rem;
       }
-      nav { max-width: none; text-align: left; }
-      .nav-item { font-size: 1.5rem; padding: 0.28rem 0; text-align: left; }
-      .nav-level li + li { margin-top: 0.1rem; }
+      .emblems {
+        gap: 0.75rem;
+      }
+      .emblem-btn {
+        gap: 0.9rem;
+      }
+      .emblem-btn svg {
+        width: 5.4rem;
+        height: 4.4rem;
+      }
+      .emblem-label {
+        font-size: 0.85rem;
+        padding: 0.3rem 0.65rem;
+      }
+      .nav-item {
+        font-size: 1.2rem;
+      }
     }
+
     @media (prefers-reduced-motion: reduce) {
-      .nav-level:not([hidden]) { animation: none; }
-      .nav-item { transition: none; }
-    }
-    /* three sections side by side on wide screens, wrapping cleanly and stacked on phones */
-    @media (min-width: 761px) {
-      .sections { padding: clamp(2.5rem, 8vh, 5rem) clamp(2rem, 5vw, 5rem); }
-      nav { max-width: 60rem; }
-      .nav-item { font-size: clamp(1.25rem, 1.65vw, 1.55rem); }
-    }
-    .nav-columns:not([hidden]) {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
-      align-items: start;
-      gap: clamp(1.5rem, 3vw, 2.75rem);
-    }
-    .nav-columns > li + li { margin-top: 0; }
-    .col-num {
-      display: block;
-      margin-bottom: 0.85rem;
-      font-family: "Alegreya SC", Georgia, serif;
-      font-weight: 700;
-      font-size: 1.08rem;
-      letter-spacing: 0.07em;
-      color: var(--gold-deep);
-    }
-    .nav-column { min-width: 0; }
-    @media (max-width: 760px) {
-      .nav-columns:not([hidden]) { display: flex; flex-direction: column; align-items: flex-start; gap: 1.75rem; }
-      .nav-column { flex: none; }
-      .col-num { font-size: 1.05rem; margin-bottom: 0.4rem; }
-      .nav-item { font-size: 1.38rem; }
+      .emblem-btn, .emblem-btn svg, .drawer, .part-panel, .nav-item {
+        transition: none;
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
-  <aside class="half about" aria-label="About this site">
-    <div>
-      <h1 class="intro title">Fourier Transform</h1>
+  <main class="stage" aria-label="Fourier Transform">
+    <header>
+      <h1>Fourier Transform</h1>
+    </header>
+
+    <div class="emblems" id="emblems">
+      <!-- I: Superposition (two quiet component sine waves summing into a bold black compound wave) -->
+      <button class="emblem-btn" type="button" data-part="0" aria-expanded="false">
+        <svg id="emblem-superposition" viewBox="0 0 160 124" aria-hidden="true"></svg>
+        <span class="emblem-label">Superposition</span>
+      </button>
+
+      <!-- II: Extrema & Derivatives (bold curve with pinned peak/trough dots and horizontal zero-slope tangents) -->
+      <button class="emblem-btn" type="button" data-part="1" aria-expanded="false">
+        <svg id="emblem-extrema" viewBox="0 0 160 124" aria-hidden="true"></svg>
+        <span class="emblem-label">Extrema &amp; Derivatives</span>
+      </button>
+
+      <!-- III: Spectral Decomposition (chunky rounded frequency spectrum bars rising from a baseline) -->
+      <button class="emblem-btn" type="button" data-part="2" aria-expanded="false">
+        <svg viewBox="0 0 160 124" aria-hidden="true">
+          <line x1="14" y1="100" x2="146" y2="100" stroke="#0c0c0c" stroke-width="5" stroke-linecap="round" opacity="0.2" />
+          <rect x="20" y="64" width="16" height="36" rx="8" fill="#0c0c0c" />
+          <rect x="46" y="24" width="16" height="76" rx="8" fill="#0c0c0c" />
+          <rect x="72" y="76" width="16" height="24" rx="8" fill="#0c0c0c" />
+          <rect x="98" y="42" width="16" height="58" rx="8" fill="#0c0c0c" />
+          <rect x="124" y="84" width="16" height="16" rx="8" fill="#0c0c0c" />
+        </svg>
+        <span class="emblem-label">Spectral Decomposition</span>
+      </button>
     </div>
-  </aside>
 
-
-  <main class="half sections" aria-label="Sections">
-    <nav aria-label="Fourier Transform pages">
-      <ul class="nav-level nav-columns" data-level="home">
-        <li class="nav-column"><span class="col-num">I &middot; Superposition</span><ul>
-          <li><a class="nav-item" href="fourier-transform-displacement.html">Displacement</a></li>
-          <li><a class="nav-item" href="fourier-transform-same-frequency.html">Adding Waves: Same Frequency</a></li>
-          <li><a class="nav-item" href="fourier-transform-different-frequencies.html">Adding Waves: Different Frequencies</a></li>
-          <li><a class="nav-item" href="fourier-transform-baseline.html">Baselines and Drift</a></li>
-          <li><a class="nav-item" href="fourier-transform-time-scales.html">Superposition and Time Scales</a></li>
-        </ul></li>
-        <li class="nav-column"><span class="col-num">II &middot; Extrema &amp; Derivatives</span><ul>
-          <li><a class="nav-item" href="fourier-transform-oscillations.html">Oscillations</a></li>
-          <li><a class="nav-item" href="fourier-transform-turning-points.html">Turning Points</a></li>
-          <li><a class="nav-item" href="fourier-transform-workshop.html">Wave Addition and Reversals</a></li>
-          <li><a class="nav-item" href="fourier-transform-successive-rates-of-change.html">Successive Rates of Change</a></li>
-          <li><a class="nav-item" href="fourier-transform-workshop-notes.html">Workshop</a></li>
-        </ul></li>
-        <li class="nav-column"><span class="col-num">III &middot; Spectral Decomposition</span><ul>
-          <li><a class="nav-item" href="fourier-transform-zero-average.html">Why Non-Matching Frequencies Average to Zero</a></li>
-          <li><a class="nav-item" href="fourier-transform-visualisation.html">Fourier Transform Visualisation</a></li>
-        </ul></li>
-      </ul>
-    </nav>
+    <div class="drawer" id="drawer">
+      <div class="drawer-inner">
+        <nav aria-label="Fourier Transform pages">
+          <ul class="nav-level" data-level="home">
+            <li class="part-panel" data-panel="0">
+              <ul class="part-list">
+                <li><a class="nav-item" href="fourier-transform-displacement.html">Displacement</a></li>
+                <li><a class="nav-item" href="fourier-transform-same-frequency.html">Adding Waves: Same Frequency</a></li>
+                <li><a class="nav-item" href="fourier-transform-different-frequencies.html">Adding Waves: Different Frequencies</a></li>
+                <li><a class="nav-item" href="fourier-transform-baseline.html">Baselines and Drift</a></li>
+                <li><a class="nav-item" href="fourier-transform-time-scales.html">Superposition and Time Scales</a></li>
+              </ul>
+            </li>
+            <li class="part-panel" data-panel="1">
+              <ul class="part-list">
+                <li><a class="nav-item" href="fourier-transform-oscillations.html">Oscillations</a></li>
+                <li><a class="nav-item" href="fourier-transform-turning-points.html">Turning Points</a></li>
+                <li><a class="nav-item" href="fourier-transform-workshop.html">Wave Addition and Reversals</a></li>
+                <li><a class="nav-item" href="fourier-transform-successive-rates-of-change.html">Successive Rates of Change</a></li>
+                <li><a class="nav-item" href="fourier-transform-workshop-notes.html">Workshop</a></li>
+              </ul>
+            </li>
+            <li class="part-panel" data-panel="2">
+              <ul class="part-list">
+                <li><a class="nav-item" href="fourier-transform-zero-average.html">Why Non-Matching Frequencies Average to Zero</a></li>
+                <li><a class="nav-item" href="fourier-transform-visualisation.html">Fourier Transform Visualisation</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
   </main>
 
-
   <script>
-    const nav = document.querySelector("nav");
-    const levels = [...document.querySelectorAll("[data-level]")];
-    const levelNames = { home: "Fourier Transform pages", math: "Math chapters", physics: "Physics chapters", random: "Random chapters" };
+    (() => {
+      const NS = "http://www.w3.org/2000/svg";
+      function svgEl(tag, attrs, parent) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+        parent.appendChild(n);
+        return n;
+      }
+      function wavePath(fn, x0, x1, cy, steps = 96) {
+        let d = "";
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = x0 + u * (x1 - x0);
+          const y = cy - fn(u);
+          d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(2);
+        }
+        return d;
+      }
 
-    function showLevel(level) {
-      const nextLevel = levelNames[level] ? level : "home";
-      levels.forEach((list) => { list.hidden = list.dataset.level !== nextLevel; });
-      nav.setAttribute("aria-label", levelNames[nextLevel]);
-    }
+      // Emblem I: Superposition — two soft component sines + bold black exact sum
+      const sup = document.getElementById("emblem-superposition");
+      const f1 = (u) => 22 * Math.sin(2 * Math.PI * 1 * u);
+      const f2 = (u) => 15 * Math.sin(2 * Math.PI * 2 * u + 0.35);
+      svgEl("path", { d: wavePath(f1, 14, 146, 62), fill: "none", stroke: "#0c0c0c", "stroke-width": 5.5, "stroke-linecap": "round", opacity: 0.18 }, sup);
+      svgEl("path", { d: wavePath(f2, 14, 146, 62), fill: "none", stroke: "#0c0c0c", "stroke-width": 5.5, "stroke-linecap": "round", opacity: 0.18 }, sup);
+      svgEl("path", { d: wavePath((u) => f1(u) + f2(u), 14, 146, 62), fill: "none", stroke: "#0c0c0c", "stroke-width": 10.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, sup);
 
-    document.querySelectorAll("[data-open-level]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const level = button.dataset.openLevel;
-        showLevel(level);
-        history.pushState({ level }, "", `#${level}`);
+      // Emblem II: Extrema & Derivatives — bold sine with peak/trough dots and horizontal zero-slope tangent bars
+      const ext = document.getElementById("emblem-extrema");
+      const g = (u) => 30 * Math.sin(2 * Math.PI * u);
+      svgEl("path", { d: wavePath(g, 16, 144, 62), fill: "none", stroke: "#0c0c0c", "stroke-width": 9.5, "stroke-linecap": "round" }, ext);
+      // Peak at u = 0.25 (x = 48, y = 32), Trough at u = 0.75 (x = 112, y = 92)
+      const peakX = 48, peakY = 32, troughX = 112, troughY = 92;
+      svgEl("line", { x1: peakX - 24, y1: peakY - 14, x2: peakX + 24, y2: peakY - 14, stroke: "#0c0c0c", "stroke-width": 5.5, "stroke-linecap": "round", opacity: 0.24 }, ext);
+      svgEl("line", { x1: troughX - 24, y1: troughY + 14, x2: troughX + 24, y2: troughY + 14, stroke: "#0c0c0c", "stroke-width": 5.5, "stroke-linecap": "round", opacity: 0.24 }, ext);
+      svgEl("circle", { cx: peakX, cy: peakY, r: 9.5, fill: "#0c0c0c", stroke: "#ffffff", "stroke-width": 3.5 }, ext);
+      svgEl("circle", { cx: troughX, cy: troughY, r: 9.5, fill: "#0c0c0c", stroke: "#ffffff", "stroke-width": 3.5 }, ext);
+
+      // Collapsible drawer behaviour
+      const emblems = document.getElementById("emblems");
+      const drawer = document.getElementById("drawer");
+      const btns = [...document.querySelectorAll(".emblem-btn")];
+      const panels = [...document.querySelectorAll(".part-panel")];
+      let active = -1;
+
+      function setOpen(idx) {
+        active = active === idx ? -1 : idx;
+        emblems.classList.toggle("has-open", active >= 0);
+        drawer.classList.toggle("is-open", active >= 0);
+        btns.forEach((b, i) => b.setAttribute("aria-expanded", String(i === active)));
+        panels.forEach((p, i) => p.classList.toggle("is-open", i === active));
+      }
+
+      btns.forEach((btn, idx) => {
+        btn.addEventListener("click", () => setOpen(idx));
       });
-    });
 
-    addEventListener("popstate", () => showLevel(location.hash.slice(1)));
-    showLevel(location.hash.slice(1));
-
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && active >= 0) setOpen(active);
+      });
+    })();
   </script>
   <script src="g-nav.js"></script>
 </body>
