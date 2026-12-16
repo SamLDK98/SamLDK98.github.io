@@ -7,109 +7,142 @@
   <meta name="description" content="Explore sinusoidal oscillations, changing extremes and smaller oscillations within larger waves." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Spectral:ital,wght@0,300;0,400;0,500;1,400&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="eeg.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    main { min-height: 70vh; }
-    .workshop-slider { appearance: none; -webkit-appearance: none; display: block; width: min(18rem, 85%); height: 44px; padding: 0; margin: .2rem auto; background: transparent; cursor: pointer; --accent: #e8a33d; }
-    .workshop-slider.fast-amplitude { --accent: #7aa7ff; }
-    .workshop-slider::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--accent) var(--position, 0%), #fff var(--position, 0%)); }
-    .workshop-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--accent); }
-    .workshop-slider::-moz-range-track { height: 2px; background: #fff; }
-    .workshop-slider::-moz-range-progress { height: 2px; background: var(--accent); }
-    .workshop-slider::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); }
-    .workshop-slider:focus-visible, .next-turn:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
-    .displacement-workshop { margin: 1.5rem 0 3rem; }
-    .displacement-workshop svg { display: block; width: 100%; height: auto; }
-    .displacement-workshop-label { display: block; text-align: center; color: var(--dim); font-size: 1rem; }
-    .fast-view-toggle { display: block; min-height: 44px; margin: .5rem auto 1rem; padding: .4rem .9rem; border: 1px solid var(--faint); border-radius: 2rem; color: var(--body); background: transparent; font: inherit; font-size: 1rem; cursor: pointer; }
-    .fast-view-toggle:hover { border-color: var(--dim); }
-    .fast-view-toggle:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
-    .fast-displacement-mark, .fast-smooth-view { transition: opacity .25s ease; }
-    .fast-smooth-view { opacity: 0; }
-    .fast-wave-smooth .fast-displacement-mark { opacity: 0; }
-    .fast-wave-smooth .fast-smooth-view { opacity: 1; }
-    @media (prefers-reduced-motion: reduce) { .fast-displacement-mark, .fast-smooth-view { transition: none; } }
-    .slope-sign-comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 1.5rem 0 2rem; }
-    .slope-sign-comparison figure { min-width: 0; margin: 0; }
-    .slope-sign-comparison figcaption { text-align: center; color: var(--body); font-size: clamp(.8rem, 2.5vw, 1rem); }
-    .reversal-threshold-widget { margin: 1.5rem 0 2rem; }
-    .reversal-threshold-widget svg { display: block; width: 100%; height: auto; }
-    .reversal-threshold-widget > label, .threshold-result { display: block; text-align: center; font-size: 1rem; }
-    .threshold-cases { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
-    .threshold-cases button { min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--faint); border-radius: 2rem; background: transparent; color: var(--body); font: inherit; font-size: 1rem; cursor: pointer; }
-    .threshold-cases button:hover { border-color: var(--dim); }
-    .threshold-cases button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
-    .threshold-result { min-height: 3em; color: var(--body); }
-    .curve-zoom-widget { margin: 1.5rem 0 2rem; }
-    .curve-zoom-widget svg { overflow: hidden; }
-    .curve-zoom-control { display: block; text-align: center; color: var(--dim); font-size: 1rem; }
-    .slope-explorer { margin: 1.5rem 0 2rem; }
-    .slope-explorer svg { display: block; width: 100%; height: auto; overflow: hidden; }
-    .opening-slope-explorer { margin: 1.5rem 0 2rem; }
-    .opening-slope-explorer > svg { display: block; width: 100%; height: auto; }
-    .workshop-section { margin-bottom: 2rem; }
-    .workshop-section > summary { display: flex; align-items: center; gap: .8rem; cursor: pointer; list-style: none; }
-    .workshop-section > summary::-webkit-details-marker { display: none; }
-    .workshop-section > summary h2, .workshop-section > summary h3 { margin: 0; }
-    .workshop-section > summary::after { content: ""; width: .4rem; height: .4rem; flex-shrink: 0; border-right: 1px solid var(--dim); border-bottom: 1px solid var(--dim); transform: rotate(-45deg); }
-    .workshop-section[open] > summary::after { transform: rotate(45deg); }
-    .workshop-section > summary:focus-visible { outline: 1px solid var(--dim); outline-offset: 5px; }
-    .workshop-section[open] > summary { margin-bottom: 1.2rem; }
-    .sloped-wave-representations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
-    .sloped-wave-representations figure { min-width: 0; margin: 0; }
-    .sloped-wave-representations figcaption { text-align: center; color: var(--dim); font-size: .9rem; }
-    .ripple-construction { margin: 1.5rem 0 2.2rem; }
-    .ripple-construction svg { display: block; width: 100%; }
-    .ripple-construction label { display: block; text-align: center; color: var(--dim); font-size: 1rem; }
-    .ripple-construction .ripple-progress { margin: .4rem auto 0; }
-    .tilted-reference-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: 1.5rem 0 2rem; }
-    .tilted-reference-comparison figure { min-width: 0; margin: 0; }
-    .tilted-reference-comparison figcaption { text-align: center; color: var(--dim); font-size: .9rem; }
-    @media (max-width: 36rem) { .tilted-reference-comparison { grid-template-columns: 1fr; } }
-    .derivative-flight { margin: 1.5rem 0 3rem; }
-    .derivative-flight-level { text-align: center; color: var(--ink); min-height: 1.6em; font-size: 1.05rem; }
-    .derivative-flight-canvas { display: block; width: 100%; height: 410px; }
-    .derivative-flight-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; }
-    .derivative-flight-controls .fast-view-toggle { margin: .4rem 0; }
-    .derivative-flight-controls .workshop-slider { margin: .4rem 0; }
-    .turning-points .sinusoidal-displacement { margin: 2rem 0; }
-    .turning-points .sinusoidal-displacement svg { display: block; width: 100%; }
-    .turning-points .sinusoidal-displacement .axis { stroke: var(--dim); stroke-width: 1; }
-    .turning-points .sinusoidal-displacement .centre { stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 3 4; }
-    .turning-points .sinusoidal-displacement .wave { fill: none; stroke: #e8a33d; stroke-width: 1.8; }
-    .turning-points .sinusoidal-displacement .journey { stroke: #e8a33d; stroke-opacity: 0.25; stroke-width: 1.5; stroke-dasharray: 2 5; }
-    .turning-points .sinusoidal-displacement .displacement { stroke: #e8a33d; stroke-width: 2.5; }
-    .turning-points .sinusoidal-displacement .graph-point, .sinusoidal-displacement .value-point { fill: #e8a33d; }
-    .turning-points .sinusoidal-displacement .reference { fill: #fff; }
-    .turning-points .sinusoidal-displacement text { font-family: "Spectral", Georgia, serif; font-size: 16px; fill: var(--ink); }
-    .turning-points .sinusoidal-displacement .readout { font-size: 14px; }
-    .turning-points .sinusoidal-displacement .displacement-value { font-size: 20px; font-variant-numeric: tabular-nums; }
-    .turning-points .sinusoidal-displacement .motion-hit { fill: transparent; cursor: pointer; }
-    .turning-points .sinusoidal-displacement .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
-    .turning-points .drifting-oscillation { margin: 1.5rem auto 2rem; }
-    .turning-points .drifting-oscillation svg { display: block; width: 100%; }
-    .turning-points .drifting-oscillation .number-axis, .drifting-oscillation .scale-tick line { stroke: var(--dim); stroke-width: 1; }
-    .turning-points .drifting-oscillation text { font-family: "Spectral", Georgia, serif; font-size: 17px; fill: var(--ink); font-variant-numeric: tabular-nums; }
-    .turning-points .drifting-oscillation .moving-point { fill: #e8a33d; }
-    .turning-points .drifting-oscillation .trend-graph { margin-top: 1.5rem; }
-    .turning-points .drifting-oscillation .trend-wave { fill: none; stroke: #e8a33d; stroke-width: 1.8; }
-    .turning-points .drifting-oscillation .graph-point { fill: #e8a33d; }
-    .turning-points .drifting-oscillation .graph-hit { fill: transparent; cursor: pointer; }
-    .turning-points .drifting-oscillation .graph-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
-    .turning-points .drifting-oscillation .current-value { fill: #e8a33d; font-size: 16px; }
-    .turning-points .drifting-oscillation .motion-hit { fill: transparent; cursor: pointer; }
-    .turning-points .drifting-oscillation .motion-hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1; }
-    .turning-points .drift-modes { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem 2rem; margin-top: .6rem; }
-    .turning-points .drift-modes label { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; font-size: 1.05rem; color: var(--dim); cursor: pointer; }
-    .turning-points .drift-modes input { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin: 0; border: 1.5px solid var(--dim); border-radius: 50%; cursor: pointer; }
-    .turning-points .drift-modes input:checked { background: #e8a33d; border-color: #e8a33d; }
-    .turning-points .drift-modes input:checked + span { color: var(--ink); }
-    .turning-points .drift-modes input:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    .turning-points .nested-fixed-oscillation .fixed-limit { stroke: var(--faint); stroke-width: 1; }
+    :root {
+      --bg: #ffffff;
+      --ink: #0c0c0c;
+      --ink-body: #1f1f1f;
+      --ink-soft: rgba(12, 12, 12, 0.54);
+      --hair: rgba(12, 12, 12, 0.11);
+      --surface: #f7f7f6;
+      --pill: #f1f1ef;
+      --accent: #e06d10;
+      --ok: #15803d;
+      --neg: #dc2626;
+    }
 
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
 
+    body {
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Golos Text", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 86rem;
+      margin: 0 auto;
+      padding: clamp(3rem, 7.5vh, 5.5rem) clamp(1.5rem, 4.5vw, 4rem);
+    }
+
+    header {
+      margin-bottom: clamp(4.5rem, 11vh, 7.5rem);
+    }
+
+    h1 {
+      font-weight: 400;
+      font-size: clamp(2.4rem, 4.8vw, 4.15rem);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      text-wrap: balance;
+      max-width: 24ch;
+    }
+
+    /* Wide 2-column gallery spreads: readable prose left, spacious frameless interactive visual right */
+    .spread {
+      display: grid;
+      grid-template-columns: minmax(19rem, 0.78fr) minmax(28rem, 1.35fr);
+      gap: clamp(2rem, 5vw, 5.5rem);
+      align-items: start;
+    }
+    .spread + .spread {
+      margin-top: clamp(3.5rem, 8vh, 5.5rem);
+    }
+
+    .prose p {
+      font-size: clamp(1.04rem, 1.2vw, 1.15rem);
+      line-height: 1.68;
+      color: var(--ink-body);
+      letter-spacing: -0.008em;
+    }
+    .prose p + p {
+      margin-top: 1.15rem;
+    }
+
+    .visual {
+      min-width: 0;
+    }
+
+    figure {
+      margin: 0;
+      width: 100%;
+    }
+    figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Figures: green above zero, red below, orange for a sum, black otherwise */
+    figure text { font-family: "Golos Text", sans-serif; font-size: 15px; fill: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .axis, .number-axis, .scale-tick line { stroke: var(--ink); stroke-opacity: .3; stroke-width: 1.2; }
+    .centre { stroke: var(--ink); stroke-opacity: .25; stroke-width: 1.2; stroke-dasharray: 3 4; }
+    .fixed-limit { stroke: var(--ink); stroke-opacity: .14; stroke-width: 1.2; }
+    .wave, .trend-wave { fill: none; stroke: var(--wave); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+    .journey { stroke: var(--ink); stroke-opacity: .2; stroke-width: 1.5; stroke-dasharray: 2 5; }
+    .displacement { stroke: var(--now); stroke-width: 3.6; stroke-linecap: round; }
+    .graph-point, .value-point, .moving-point { r: 6.5px; fill: var(--now); stroke: #ffffff; stroke-width: 2; }
+    .reference { r: 4.5px; fill: var(--ink); }
+    figure .displacement-value, figure .current-value { fill: var(--now); font-weight: 500; }
+    figure .displacement-value { font-size: 20px; }
+    figure .current-value { font-size: 17px; }
+    .sinusoidal-displacement { --wave: url(#signed-wave); --now: var(--neg); }
+    .sinusoidal-displacement.above { --now: var(--ok); }
+    .drifting-oscillation { --wave: var(--ink); --now: var(--ink); }
+    .nested-fixed-oscillation, .nested-fixed-oscillation.above { --wave: var(--accent); --now: var(--accent); }
+    .trend-graph { margin-top: 1.5rem; }
+    .motion-hit, .graph-hit { fill: transparent; cursor: pointer; }
+    .motion-hit:focus, .graph-hit:focus { outline: none; }
+    .motion-hit:focus-visible, .graph-hit:focus-visible { stroke: var(--ink); stroke-width: 1.5; }
+
+    /* Rising / falling: radio buttons drawn as the site's pills */
+    .drift-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.25rem; }
+    .drift-modes label { position: relative; cursor: pointer; }
+    .drift-modes input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .drift-modes span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: .44rem 1.05rem;
+      border: 1px solid rgba(12, 12, 12, .16);
+      border-radius: 999px;
+      font-size: .92rem;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      line-height: 1.2;
+      transition: background .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .drift-modes label:hover span { background: var(--pill); border-color: rgba(12, 12, 12, .35); }
+    .drift-modes input:checked + span { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .drift-modes input:focus-visible + span { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+
+    @media (max-width: 960px) {
+      .spread { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    }
+    @media (max-width: 640px) {
+      .sheet { padding-block: 2.2rem; }
+    }
   </style>
   <script src="motion-shortcut.js"></script>
 </head>
@@ -117,11 +150,14 @@
   <div class="sheet">
     <header><h1>Oscillations</h1></header>
     <main>
-      <details class="turning-points workshop-section">
-          <summary><h2>Oscillations: Turning Points</h2></summary>
-        <p>A sinusoidal oscillation repeats between fixed maximum and minimum values.</p>
-    <div class="sinusoidal-displacement">
+        <section class="spread" aria-label="Fixed extremes">
+          <div class="prose">
+            <p>A sinusoidal oscillation repeats between fixed maximum and minimum values.</p>
+          </div>
+          <div class="visual">
+            <figure class="sinusoidal-displacement">
       <svg viewBox="0 0 640 255" role="group" aria-label="A sinusoidal wave between minus one and one, with a fixed centre line at zero. A linked vertical indicator shows the same oscillation and displacement.">
+        <defs><linearGradient id="signed-wave" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="45" y2="175"><stop offset=".5" stop-color="#15803d"/><stop offset=".5" stop-color="#dc2626"/></linearGradient></defs>
         <line class="centre" x1="60" x2="570" y1="110" y2="110"/>
         <line class="axis" x1="60" x2="60" y1="32" y2="195"/>
         <line class="axis" x1="60" x2="410" y1="195" y2="195"/>
@@ -143,11 +179,16 @@
         <text class="displacement-value" x="530" y="238" text-anchor="middle">−1.00</text>
         <rect class="motion-hit" x="50" y="28" width="560" height="165" rx="8" role="button" tabindex="0" aria-label="Pause animation"/>
       </svg>
-    </div>
+            </figure>
+          </div>
+        </section>
 
-        <p>However, let’s imagine an oscillation in which the minimum and maximum change.</p>
-    <div class="drifting-oscillation">
-
+        <section class="spread" aria-label="Changing extremes">
+          <div class="prose">
+            <p>However, let’s imagine an oscillation in which the minimum and maximum change.</p>
+          </div>
+          <div class="visual">
+            <figure class="drifting-oscillation">
       <svg viewBox="0 0 640 140" role="group" aria-label="A point repeatedly increases and decreases while its overall value rises. The number line scrolls to reveal larger values.">
         <defs><clipPath id="drifting-number-line-clip"><rect x="40" y="15" width="560" height="110"/></clipPath></defs>
         <g clip-path="url(#drifting-number-line-clip)">
@@ -180,10 +221,17 @@
         <label><input type="radio" name="drift-mode" value="rising" checked><span>Rising</span></label>
         <label><input type="radio" name="drift-mode" value="falling"><span>Falling</span></label>
       </div>
-    </div>
+            </figure>
+          </div>
+        </section>
 
-        <p>Finally, imagine oscillations between a fixed maximum and minimum, but with smaller oscillations along the way.</p>
-    <div class="sinusoidal-displacement nested-fixed-oscillation">
+        <section class="spread" aria-label="Smaller oscillations within a larger one">
+          <div class="prose">
+            <p>Finally, imagine oscillations between a fixed maximum and minimum, but with smaller oscillations along the way.</p>
+            <p>Adding two sinusoids can produce a composite wave with faster oscillations superimposed on a slower oscillation, just as is shown here.</p>
+          </div>
+          <div class="visual">
+            <figure class="sinusoidal-displacement nested-fixed-oscillation">
       <svg viewBox="0 0 640 255" role="group" aria-label="Two full cycles of a signal between fixed extremes of minus one and one, making smaller reversals during each larger rise and fall. The vertical indicator follows the same motion.">
         <line class="centre" x1="60" x2="570" y1="110" y2="110"/>
         <line class="fixed-limit" x1="60" x2="410" y1="45" y2="45"/>
@@ -208,9 +256,9 @@
         <text class="displacement-value" x="530" y="238" text-anchor="middle">−1.00</text>
         <rect class="motion-hit" x="50" y="28" width="560" height="165" rx="8" role="button" tabindex="0" aria-label="Pause animation"/>
       </svg>
-    </div>
-        <p>Adding two sinusoids can produce a composite wave with faster oscillations superimposed on a slower oscillation, just as is shown above.</p>
-        </details>
+            </figure>
+          </div>
+        </section>
     </main>
   </div>
   <script>
@@ -224,6 +272,7 @@
         const value = -Math.cos(2 * Math.PI * elapsed / period), y = 110 - 65 * value;
         set(q('.graph-point'), {cx: 60 + 350 * elapsed / (2 * period), cy: y});
         set(q('.value-point'), {cy: y}); set(q('.displacement'), {y2: y});
+        box.classList.toggle('above', value > 0);
         const v = Math.abs(value) < .005 ? 0 : value;
         q('.displacement-value').textContent = v > 0 ? `+${v.toFixed(2)}` : v < 0 ? `−${Math.abs(v).toFixed(2)}` : '0.00';
       }
