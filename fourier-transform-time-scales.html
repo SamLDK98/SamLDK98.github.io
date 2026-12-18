@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Superposition and Time Scales | Fourier Transform | Sam Kirwan</title>
+  <title>Misc | Fourier Transform | Sam Kirwan</title>
   <meta name="description" content="How slow and fast sinusoidal components combine, and how a moving baseline differs from beats and a changing amplitude envelope." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,18 +45,6 @@
     .next-reading { margin-top: 3rem; }
     @media (max-width: 36rem) { .scale-comparison { grid-template-columns: 1fr; gap: 1.5rem; } .scales-controls { gap: .6rem; } .scales-control { flex-basis: 100%; } }
 
-    .component-reveal [hidden], .ripple-trace [hidden] { display: none; }
-    .scales-action { display: block; min-height: 44px; padding: .35rem 1rem; margin: .5rem auto; border: 1px solid var(--faint); border-radius: 2rem; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; cursor: pointer; }
-    .scales-action:hover { border-color: var(--dim); }
-    .scales-action:focus-visible, .ripple-steps button:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
-    .ripple-trace .ripple-band { fill: #e8a33d; fill-opacity: .08; }
-    .ripple-trace .ripple-bounds { stroke: #e8a33d; stroke-opacity: .4; stroke-width: 1; }
-    .ripple-trace .ripple-slow { stroke: #e8a33d; stroke-width: 2; }
-    .ripple-steps { display: flex; justify-content: center; gap: .3rem; }
-    .ripple-steps button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; border-radius: 50%; }
-    .ripple-steps button::before { content: ""; width: 13px; height: 13px; border: 1.5px solid var(--dim); border-radius: 50%; }
-    .ripple-steps button[aria-pressed="true"]::before { background: #e8a33d; border-color: #e8a33d; }
-    .ripple-caption { font-size: 1rem; text-align: center; margin-top: .3rem; }
     .shimmy-flip-widget { margin: 1.8rem 0 2.6rem; }
     .shimmy-flip-widget svg { display: block; width: 100%; }
     .shimmy-flip-widget .wave-point-bar { display: flex; justify-content: center; margin-top: 1.25rem; }
@@ -70,37 +58,9 @@
 </head>
 <body>
   <div class="sheet">
-    <header><h1>Superposition and Time Scales</h1></header>
+    <header><h1>Misc</h1></header>
     <main>
       <section>
-        <p>A single sinusoid repeats the same rise and fall. When we add sinusoids of different frequencies, the result can have quicker wiggles within a slower rise and fall. These are variations at different <strong>time scales</strong>.</p>
-        <p>We saw how point-by-point addition works in <a href="fourier-transform-adding-waves.html">Adding Waves</a>. Here we will look at the shapes that <strong>superposition</strong> can produce, and how easily we can recognise the components by eye.</p>
-      </section>
-      <section>
-        <h2>A Slow Wave and a Fast Wave</h2>
-        <p>Here is a composite wave made by adding a slow sinusoid and a faster one. Reveal the components to see the two simple waves inside it.</p>
-        <div class="scales-widget component-reveal">
-          <svg viewBox="0 0 640 230" role="img" aria-label="A composite wave. Reveal its 0.5 hertz and 4 hertz components.">
-            <line class="axis" x1="20" x2="620" y1="115" y2="115"/>
-            <path class="line slow revealed-slow" hidden=""/><path class="line fast revealed-fast" hidden=""/><path class="line combined"/>
-          </svg>
-          <button class="scales-action reveal-components" type="button" aria-pressed="false">Show components</button>
-        </div>
-        <p>The faster wave contributes the ripples. The slower wave acts as a <strong>moving baseline</strong>, carrying those ripples up and down.</p>
-        <p>With well-separated frequencies, tracing the middle of the ripples can help us recognise the slow component. The highest and lowest groups of ripples give clues to its crests and troughs.</p>
-        <div class="scales-widget ripple-trace">
-          <svg viewBox="0 0 640 230" role="img" aria-label="Step through a composite wave, the band around its slow baseline, and the slow component revealed.">
-            <line class="axis" x1="20" x2="620" y1="115" y2="115"/>
-            <path class="ripple-band" hidden=""/><path class="line ripple-bounds" hidden=""/><path class="line ripple-slow" hidden=""/><path class="line combined"/>
-          </svg>
-          <div class="ripple-steps" role="group" aria-label="Reveal the slow component in three steps">
-            <button type="button" data-stage="0" aria-label="Step 1: composite wave" aria-pressed="true"></button>
-            <button type="button" data-stage="1" aria-label="Step 2: a band around the slow component" aria-pressed="false"></button>
-            <button type="button" data-stage="2" aria-label="Step 3: reveal the slow component" aria-pressed="false"></button>
-          </div>
-          <p class="ripple-caption" aria-live="polite">Start with the composite wave.</p>
-        </div>
-        <p>The orange curve is the known slow component; tracing it by eye is an approximation.</p>
         <h2>Which Component Is Easier to See?</h2>
         <p>When the slow component has a large amplitude and the fast component has a small amplitude, the ripples follow an obvious slow rise and fall. As the fast component grows, those ripples get larger and the slow baseline becomes harder to pick out.</p>
         <div class="scales-widget scales-sum">
@@ -213,42 +173,6 @@
         progress(beatInput);
       }
       beatInput.addEventListener('input', drawBeats); drawBeats();
-    })();
-  </script>
-  <script>
-    (() => {
-      const TAU = 2 * Math.PI, slow = t => Math.sin(TAU * .5 * t), fast = t => .4 * Math.sin(TAU * 4 * t);
-      function path(fn) { return Array.from({length: 1601}, (_, i) => `${i ? 'L' : 'M'}${(20 + 600 * i / 1600).toFixed(3)} ${(115 - 48 * fn(4 * i / 1600)).toFixed(3)}`).join(' '); }
-      const box = document.querySelector('.component-reveal'), button = box.querySelector('button');
-      box.querySelector('.revealed-slow').setAttribute('d', path(slow));
-      box.querySelector('.revealed-fast').setAttribute('d', path(fast));
-      box.querySelector('.combined').setAttribute('d', path(t => slow(t) + fast(t)));
-      button.addEventListener('click', () => {
-        const show = button.getAttribute('aria-pressed') !== 'true';
-        button.setAttribute('aria-pressed', String(show));
-        button.textContent = show ? 'Hide components' : 'Show components';
-        box.querySelector('.revealed-slow').toggleAttribute('hidden', !show);
-        box.querySelector('.revealed-fast').toggleAttribute('hidden', !show);
-        box.querySelector('.combined').setAttribute('opacity', show ? '.45' : '1');
-      });
-      const trace = document.querySelector('.ripple-trace');
-      trace.querySelector('.combined').setAttribute('d', path(t => slow(t) + fast(t)));
-      trace.querySelector('.ripple-slow').setAttribute('d', path(slow));
-      trace.querySelector('.ripple-bounds').setAttribute('d', path(t => slow(t) + .4) + ' ' + path(t => slow(t) - .4));
-      const upper = Array.from({length: 801}, (_, i) => `${(20 + 600 * i / 800).toFixed(3)} ${(115 - 48 * (slow(4 * i / 800) + .4)).toFixed(3)}`);
-      const lower = Array.from({length: 801}, (_, i) => { const t = 1 - i / 800; return `${(20 + 600 * t).toFixed(3)} ${(115 - 48 * (slow(4 * t) - .4)).toFixed(3)}`; });
-      trace.querySelector('.ripple-band').setAttribute('d', 'M' + upper.join(' L') + ' L' + lower.join(' L') + ' Z');
-      const captions = ['Start with the composite wave.', 'The fast oscillation stays within a band around the slow component.', 'The middle of the ripples traces the slow component.'];
-      function stage(n) {
-        trace.querySelector('.ripple-band').toggleAttribute('hidden', n !== 1);
-        trace.querySelector('.ripple-bounds').toggleAttribute('hidden', n !== 1);
-        trace.querySelector('.ripple-slow').toggleAttribute('hidden', n !== 2);
-        trace.querySelector('.combined').setAttribute('opacity', n === 2 ? '.4' : '1');
-        trace.querySelector('.ripple-caption').textContent = captions[n];
-        trace.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === n)));
-      }
-      trace.querySelectorAll('[data-stage]').forEach(b => b.addEventListener('click', () => stage(Number(b.dataset.stage))));
-      stage(0);
     })();
   </script>
   <script>

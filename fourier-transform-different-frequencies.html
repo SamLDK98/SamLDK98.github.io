@@ -311,6 +311,14 @@
       font-weight: 500;
     }
 
+    .ripple-caption {
+      margin-top: 0.85rem;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      text-align: center;
+      color: var(--ink-soft);
+    }
+
     @media (max-width: 960px) {
       .spread,
       .game-grid {
@@ -341,7 +349,8 @@
         <section class="spread" aria-label="Introduction">
           <div class="prose">
             <p>When we <button type="button" id="diff-freq-intro-toggle" class="wave-point-toggle" aria-pressed="false">add</button> sinusoids of different frequencies, there is a faster and a slower wave.</p>
-            <p>The sum often looks like the fast wave oscillating around the slow wave.</p>
+            <p>The sum varies at different <strong>time scales</strong>: quicker wiggles within a slower rise and fall.</p>
+            <p>It often looks like the fast wave oscillating around the slow wave.</p>
             <p><strong>Why?</strong></p>
           </div>
           <div class="visual">
@@ -450,6 +459,26 @@
             <figure>
               <svg id="follow-svg" viewBox="0 0 640 500" role="img" aria-label="Top: a 1 Hz wave, a dotted 4 Hz wave and their orange sum, with one cycle of the 4 Hz wave shaded. Below, the shaded part enlarged: arrows from the piece of slow wave to the orange sum show the pulls of the fast wave, which is drawn dotted underneath."></svg>
               <input id="follow-slider" class="workshop-slider" type="range" min="0" max="75" step="0.5" value="0" autocomplete="off" aria-label="Move along the slow wave"/>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Tracing the slow wave by eye">
+          <div class="prose">
+            <p>With well-separated frequencies, tracing the middle of the ripples can help us recognise the slow component. The highest and lowest groups of ripples give clues to its crests and troughs.</p>
+            <p>Here the slow component is known, so we can check the tracing against it. Tracing it by eye is an approximation.</p>
+          </div>
+          <div class="visual">
+            <figure id="ripple-trace-lab">
+              <svg id="ripple-trace-svg" viewBox="0 0 640 240" role="img" aria-label="Step through the orange sum of a 0.5 Hz and a 4 Hz wave, the band its ripples stay within, and the slow 0.5 Hz component running through the middle of the ripples."></svg>
+              <div class="wave-point-bar">
+                <div class="wave-point-choices" role="group" aria-label="Reveal the slow component in three steps">
+                  <button type="button" data-stage="0" aria-pressed="true">Sum</button>
+                  <button type="button" data-stage="1" aria-pressed="false">Band</button>
+                  <button type="button" data-stage="2" aria-pressed="false">Middle</button>
+                </div>
+              </div>
+              <p class="ripple-caption" aria-live="polite">Start with the sum.</p>
             </figure>
           </div>
         </section>
@@ -750,6 +779,44 @@
       }
       slider.addEventListener('input', draw);
       draw();
+    })();
+  </script>
+  <script>
+    // Tracing the slow wave by eye: the sum, the band its ripples stay within, then the slow wave through their middle.
+    (() => {
+      const svg = document.getElementById('ripple-trace-svg');
+      const lab = document.getElementById('ripple-trace-lab');
+      if (!svg || !lab) return;
+      const el = maker(svg);
+      const L = 24, R = 616, cy = 124, k = 56, kF = 0.4;
+      const X = t => L + (t / 4) * (R - L), Y = v => cy - k * v;
+      const slow = t => Math.sin(TAU * 0.5 * t);
+      const fast = t => kF * Math.sin(TAU * 4 * t);
+      const sum = t => slow(t) + fast(t);
+      const captions = [
+        'Start with the sum.',
+        'The fast ripples stay within a band around the slow component.',
+        'The middle of the ripples traces the slow component.'
+      ];
+      const buttons = [...lab.querySelectorAll('[data-stage]')];
+      const caption = lab.querySelector('.ripple-caption');
+      function draw(stage) {
+        svg.replaceChildren();
+        label(el, R, 22, '0.5 Hz + 4 Hz', 'var(--ink)', 'end', 15);
+        el('line', { x1: L, y1: cy, x2: R, y2: cy, stroke: 'var(--ink)', 'stroke-opacity': '.18', 'stroke-width': 1 });
+        if (stage === 1) {
+          const up = pathD(u => slow(u) + kF, X, Y, 0, 4, 400);
+          const down = pathD(u => slow(4 - u) - kF, u => X(4 - u), Y, 0, 4, 400).replace(/^M/, 'L');
+          el('path', { d: `${up} ${down} Z`, fill: 'var(--ink)', 'fill-opacity': '.06' });
+          [kF, -kF].forEach(off => el('path', { d: pathD(u => slow(u) + off, X, Y, 0, 4, 400), fill: 'none', stroke: 'var(--ink)', 'stroke-opacity': '.3', 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
+        }
+        el('path', { d: pathD(sum, X, Y, 0, 4, 1600), fill: 'none', stroke: ORANGE, 'stroke-width': 2.8, 'stroke-opacity': stage === 2 ? '.4' : '1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        if (stage === 2) el('path', { d: pathD(slow, X, Y, 0, 4, 400), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+        caption.textContent = captions[stage];
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === stage)));
+      }
+      buttons.forEach(b => b.addEventListener('click', () => draw(Number(b.dataset.stage))));
+      draw(0);
     })();
   </script>
   <script>

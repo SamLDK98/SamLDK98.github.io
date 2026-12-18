@@ -1,7 +1,8 @@
 // Shared page-wide pause. Individual widget pause states remain independent.
 (() => {
   if (window.pageMotion) return;
-  let paused = false;
+  // A page can start with everything stopped until S is pressed: <html data-motion-start="paused">.
+  let paused = document.documentElement.dataset.motionStart === 'paused';
   const listeners = new Set();
   const motion = Object.freeze({
     get paused() { return paused; },

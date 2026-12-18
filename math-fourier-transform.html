@@ -211,13 +211,13 @@
     </header>
 
     <div class="emblems" id="emblems">
-      <!-- I: Superposition (two quiet component sine waves summing into a bold black compound wave) -->
+      <!-- I: Superposition (two in-phase coloured sine waves reinforcing into a taller bold black wave) -->
       <button class="emblem-btn" type="button" data-part="0" aria-expanded="false">
         <svg id="emblem-superposition" viewBox="0 0 160 124" aria-hidden="true"></svg>
         <span class="emblem-label">Superposition</span>
       </button>
 
-      <!-- II: Extrema & Derivatives (bold curve with pinned peak/trough dots and horizontal zero-slope tangents) -->
+      <!-- II: Extrema & Derivatives (bold curve with coloured peak/trough dots) -->
       <button class="emblem-btn" type="button" data-part="1" aria-expanded="false">
         <svg id="emblem-extrema" viewBox="0 0 160 124" aria-hidden="true"></svg>
         <span class="emblem-label">Extrema &amp; Derivatives</span>
@@ -228,7 +228,7 @@
         <svg viewBox="0 0 160 124" aria-hidden="true">
           <line x1="14" y1="100" x2="146" y2="100" stroke="#0c0c0c" stroke-width="5" stroke-linecap="round" opacity="0.2" />
           <rect x="20" y="64" width="16" height="36" rx="8" fill="#0c0c0c" />
-          <rect x="46" y="24" width="16" height="76" rx="8" fill="#0c0c0c" />
+          <rect x="46" y="24" width="16" height="76" rx="8" fill="#e06d10" />
           <rect x="72" y="76" width="16" height="24" rx="8" fill="#0c0c0c" />
           <rect x="98" y="42" width="16" height="58" rx="8" fill="#0c0c0c" />
           <rect x="124" y="84" width="16" height="16" rx="8" fill="#0c0c0c" />
@@ -246,8 +246,8 @@
                 <li><a class="nav-item" href="fourier-transform-displacement.html">Displacement</a></li>
                 <li><a class="nav-item" href="fourier-transform-same-frequency.html">Adding Waves: Same Frequency</a></li>
                 <li><a class="nav-item" href="fourier-transform-different-frequencies.html">Adding Waves: Different Frequencies</a></li>
-                <li><a class="nav-item" href="fourier-transform-baseline.html">Baselines and Drift</a></li>
-                <li><a class="nav-item" href="fourier-transform-time-scales.html">Superposition and Time Scales</a></li>
+                <li><a class="nav-item" href="fourier-transform-baseline.html">Averages and Offsets</a></li>
+                <li><a class="nav-item" href="fourier-transform-time-scales.html">Misc</a></li>
               </ul>
             </li>
             <li class="part-panel" data-panel="1">
@@ -291,24 +291,22 @@
         return d;
       }
 
-      // Emblem I: Superposition — two soft component sines + bold black exact sum
+      // Emblem I: Superposition: two in-phase coloured sines reinforcing into a taller bold black sum
       const sup = document.getElementById("emblem-superposition");
-      const f1 = (u) => 22 * Math.sin(2 * Math.PI * 1 * u);
-      const f2 = (u) => 15 * Math.sin(2 * Math.PI * 2 * u + 0.35);
-      svgEl("path", { d: wavePath(f1, 14, 146, 62), fill: "none", stroke: "#0c0c0c", "stroke-width": 5.5, "stroke-linecap": "round", opacity: 0.18 }, sup);
-      svgEl("path", { d: wavePath(f2, 14, 146, 62), fill: "none", stroke: "#0c0c0c", "stroke-width": 5.5, "stroke-linecap": "round", opacity: 0.18 }, sup);
-      svgEl("path", { d: wavePath((u) => f1(u) + f2(u), 14, 146, 62), fill: "none", stroke: "#0c0c0c", "stroke-width": 10.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, sup);
+      const f1 = (u) => 20 * Math.sin(2 * Math.PI * 1.5 * u);
+      const f2 = (u) => 11 * Math.sin(2 * Math.PI * 1.5 * u);
+      svgEl("path", { d: wavePath(f1, 14, 146, 62), fill: "none", stroke: "#2563eb", "stroke-width": 5, "stroke-linecap": "round", opacity: 0.6 }, sup);
+      svgEl("path", { d: wavePath(f2, 14, 146, 62), fill: "none", stroke: "#e06d10", "stroke-width": 5, "stroke-linecap": "round", opacity: 0.6 }, sup);
+      svgEl("path", { d: wavePath((u) => f1(u) + f2(u), 14, 146, 62), fill: "none", stroke: "#0c0c0c", "stroke-width": 8.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, sup);
 
-      // Emblem II: Extrema & Derivatives — bold sine with peak/trough dots and horizontal zero-slope tangent bars
+      // Emblem II: Extrema & Derivatives — bold sine with coloured peak/trough dots
       const ext = document.getElementById("emblem-extrema");
       const g = (u) => 30 * Math.sin(2 * Math.PI * u);
       svgEl("path", { d: wavePath(g, 16, 144, 62), fill: "none", stroke: "#0c0c0c", "stroke-width": 9.5, "stroke-linecap": "round" }, ext);
       // Peak at u = 0.25 (x = 48, y = 32), Trough at u = 0.75 (x = 112, y = 92)
       const peakX = 48, peakY = 32, troughX = 112, troughY = 92;
-      svgEl("line", { x1: peakX - 24, y1: peakY - 14, x2: peakX + 24, y2: peakY - 14, stroke: "#0c0c0c", "stroke-width": 5.5, "stroke-linecap": "round", opacity: 0.24 }, ext);
-      svgEl("line", { x1: troughX - 24, y1: troughY + 14, x2: troughX + 24, y2: troughY + 14, stroke: "#0c0c0c", "stroke-width": 5.5, "stroke-linecap": "round", opacity: 0.24 }, ext);
-      svgEl("circle", { cx: peakX, cy: peakY, r: 9.5, fill: "#0c0c0c", stroke: "#ffffff", "stroke-width": 3.5 }, ext);
-      svgEl("circle", { cx: troughX, cy: troughY, r: 9.5, fill: "#0c0c0c", stroke: "#ffffff", "stroke-width": 3.5 }, ext);
+      svgEl("circle", { cx: peakX, cy: peakY, r: 9.5, fill: "#15803d", stroke: "#ffffff", "stroke-width": 3.5 }, ext);
+      svgEl("circle", { cx: troughX, cy: troughY, r: 9.5, fill: "#dc2626", stroke: "#ffffff", "stroke-width": 3.5 }, ext);
 
       // Collapsible drawer behaviour
       const emblems = document.getElementById("emblems");
