@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Turning Points | Fourier Transform | Sam Kirwan</title>
-  <meta name="description" content="Explore turning points, wave addition and successive derivatives." />
+  <title>Making a Reversal by Adding Waves | Fourier Transform | Sam Kirwan</title>
+  <meta name="description" content="How adding waves produces reversals, and successive derivatives." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -218,218 +218,45 @@
     .light-bold { font-weight: 500; }
     .slope-closeup svg { max-width: 38rem; margin: 0 auto; }
     .tangent-explorer .workshop-slider { margin-top: .6rem; }
+    .as-controls { display: flex; justify-content: center; gap: .75rem; margin-top: .4rem; }
+    .as-controls .fast-view-toggle { display: inline-flex; flex-direction: column; align-items: center; margin: 0; border-radius: 999px; padding: .5rem 1.1rem; }
+    .as-controls svg { width: 15px; height: 20px; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .as-controls .fast-view-toggle:disabled { opacity: .35; cursor: default; }
+    .as-reset { display: block; margin: .6rem auto 0; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .spread.centred { align-items: center; }
+    .ca-turns { opacity: 0; transition: opacity .4s; }
+    .ca-turns.shown { opacity: 1; }
+    .ca-line { overflow: visible; }
+    .ca-panels { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; align-items: center; }
+    .ca-square { transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+    .ca-arrow { cursor: pointer; transition: opacity .3s; }
+    .ca-arrow:hover path, .ca-arrow:focus-visible path { stroke-width: 3; }
+    .ca-arrow:focus { outline: none; }
+    .ca-arrow.used { opacity: .25; cursor: default; }
+    .slow-fast-question svg { max-width: 34rem; margin: 0 auto; }
+    .ts-equation { margin: .4rem 0 0; text-align: center; font-size: .95rem; color: var(--ink-body); font-variant-numeric: tabular-nums; }
+    .triple-slope-explorer .workshop-slider { margin-top: .8rem; }
   </style>
   <script src="motion-shortcut.js"></script>
 </head>
 <body>
   <div class="sheet">
-    <header><h1>Turning Points</h1></header>
+    <header><h1>Making a Reversal by Adding Waves</h1></header>
     <main>
-        <div class="section-break"><h2>Oscillations in Height</h2></div>
-
-        <section class="spread" aria-label="Oscillation in height">
+        <section class="spread centred" aria-label="Raising one point on a horizontal line">
           <div class="prose">
-            <p>An oscillation in height requires a reversal from rising to falling, followed by a reversal back to rising.</p>
-          </div>
-          <div class="visual">
-      <figure class="height-oscillation">
-        <svg viewBox="0 20 640 210" role="img" aria-labelledby="height-osc-title height-osc-description">
-          <title id="height-osc-title">An oscillation in height</title>
-          <desc id="height-osc-description">One cycle of a sinusoid: it rises from the middle to a peak, falls to a trough, then rises back to the middle. The peak and the trough are marked with points, each labelled turning point.</desc>
-          <defs>
-            <marker id="tp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </marker>
-          </defs>
-          <path d="M120.0 122.0 L121.7 120.7 L123.3 119.4 L125.0 118.1 L126.7 116.8 L128.3 115.5 L130.0 114.2 L131.7 112.9 L133.3 111.6 L135.0 110.3 L136.7 109.1 L138.3 107.8 L140.0 106.5 L141.7 105.3 L143.3 104.1 L145.0 102.9 L146.7 101.7 L148.3 100.5 L150.0 99.3 L151.7 98.1 L153.3 97.0 L155.0 95.9 L156.7 94.8 L158.3 93.7 L160.0 92.6 L161.7 91.6 L163.3 90.5 L165.0 89.5 L166.7 88.5 L168.3 87.6 L170.0 86.6 L171.7 85.7 L173.3 84.8 L175.0 84.0 L176.7 83.1 L178.3 82.3 L180.0 81.5 L181.7 80.8 L183.3 80.1 L185.0 79.4 L186.7 78.7 L188.3 78.1 L190.0 77.4 L191.7 76.9 L193.3 76.3 L195.0 75.8 L196.7 75.3 L198.3 74.9 L200.0 74.4 L201.7 74.1 L203.3 73.7 L205.0 73.4 L206.7 73.1 L208.3 72.8 L210.0 72.6 L211.7 72.4 L213.3 72.3 L215.0 72.2 L216.7 72.1 L218.3 72.0 L220.0 72.0 L221.7 72.0 L223.3 72.1 L225.0 72.2 L226.7 72.3 L228.3 72.4 L230.0 72.6 L231.7 72.8 L233.3 73.1 L235.0 73.4 L236.7 73.7 L238.3 74.1 L240.0 74.4 L241.7 74.9 L243.3 75.3 L245.0 75.8 L246.7 76.3 L248.3 76.9 L250.0 77.4 L251.7 78.1 L253.3 78.7 L255.0 79.4 L256.7 80.1 L258.3 80.8 L260.0 81.5 L261.7 82.3 L263.3 83.1 L265.0 84.0 L266.7 84.8 L268.3 85.7 L270.0 86.6 L271.7 87.6 L273.3 88.5 L275.0 89.5 L276.7 90.5 L278.3 91.6 L280.0 92.6 L281.7 93.7 L283.3 94.8 L285.0 95.9 L286.7 97.0 L288.3 98.1 L290.0 99.3 L291.7 100.5 L293.3 101.7 L295.0 102.9 L296.7 104.1 L298.3 105.3 L300.0 106.5 L301.7 107.8 L303.3 109.1 L305.0 110.3 L306.7 111.6 L308.3 112.9 L310.0 114.2 L311.7 115.5 L313.3 116.8 L315.0 118.1 L316.7 119.4 L318.3 120.7 L320.0 122.0 L321.7 123.3 L323.3 124.6 L325.0 125.9 L326.7 127.2 L328.3 128.5 L330.0 129.8 L331.7 131.1 L333.3 132.4 L335.0 133.7 L336.7 134.9 L338.3 136.2 L340.0 137.5 L341.7 138.7 L343.3 139.9 L345.0 141.1 L346.7 142.3 L348.3 143.5 L350.0 144.7 L351.7 145.9 L353.3 147.0 L355.0 148.1 L356.7 149.2 L358.3 150.3 L360.0 151.4 L361.7 152.4 L363.3 153.5 L365.0 154.5 L366.7 155.5 L368.3 156.4 L370.0 157.4 L371.7 158.3 L373.3 159.2 L375.0 160.0 L376.7 160.9 L378.3 161.7 L380.0 162.5 L381.7 163.2 L383.3 163.9 L385.0 164.6 L386.7 165.3 L388.3 165.9 L390.0 166.6 L391.7 167.1 L393.3 167.7 L395.0 168.2 L396.7 168.7 L398.3 169.1 L400.0 169.6 L401.7 169.9 L403.3 170.3 L405.0 170.6 L406.7 170.9 L408.3 171.2 L410.0 171.4 L411.7 171.6 L413.3 171.7 L415.0 171.8 L416.7 171.9 L418.3 172.0 L420.0 172.0 L421.7 172.0 L423.3 171.9 L425.0 171.8 L426.7 171.7 L428.3 171.6 L430.0 171.4 L431.7 171.2 L433.3 170.9 L435.0 170.6 L436.7 170.3 L438.3 169.9 L440.0 169.6 L441.7 169.1 L443.3 168.7 L445.0 168.2 L446.7 167.7 L448.3 167.1 L450.0 166.6 L451.7 165.9 L453.3 165.3 L455.0 164.6 L456.7 163.9 L458.3 163.2 L460.0 162.5 L461.7 161.7 L463.3 160.9 L465.0 160.0 L466.7 159.2 L468.3 158.3 L470.0 157.4 L471.7 156.4 L473.3 155.5 L475.0 154.5 L476.7 153.5 L478.3 152.4 L480.0 151.4 L481.7 150.3 L483.3 149.2 L485.0 148.1 L486.7 147.0 L488.3 145.9 L490.0 144.7 L491.7 143.5 L493.3 142.3 L495.0 141.1 L496.7 139.9 L498.3 138.7 L500.0 137.5 L501.7 136.2 L503.3 134.9 L505.0 133.7 L506.7 132.4 L508.3 131.1 L510.0 129.8 L511.7 128.5 L513.3 127.2 L515.0 125.9 L516.7 124.6 L518.3 123.3 L520.0 122.0" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <g stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.4" fill="none" marker-end="url(#tp-arrow)">
-            <path d="M312 42 Q 260 40 232 64"/>
-            <path d="M328 202 Q 380 204 408 180"/>
-          </g>
-          <g fill="var(--ink)">
-            <circle cx="220.0" cy="72.0" r="6.5" stroke="#ffffff" stroke-width="2"/>
-            <circle cx="420.0" cy="172.0" r="6.5" stroke="#ffffff" stroke-width="2"/>
-          </g>
-          <g fill="var(--ink)" style="font: 500 17px 'Golos Text', sans-serif">
-            <text x="318" y="47">turning point</text>
-            <text x="322" y="207" text-anchor="end">turning point</text>
-          </g>
-        </svg>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="Zooming in on a reversal">
-          <div class="prose">
-            <p>Imagine zooming in around one of these reversals. We would see points increasing in height (on the y-axis) as we move forward in time (on the x-axis).</p>
-          </div>
-          <div class="visual">
-      <figure class="rising-squares">
-        <svg viewBox="0 60 640 125" role="img" aria-label="Four green squares climbing from left to right. Each is higher than the one before it">
-          <rect x="148" y="153" width="24" height="24" fill="#15803d"/>
-          <rect x="198" y="128" width="24" height="24" fill="#15803d"/>
-          <rect x="248" y="103" width="24" height="24" fill="#15803d"/>
-          <rect x="298" y="78" width="24" height="24" fill="#15803d"/>
-        </svg>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="The slope">
-          <div class="prose">
-            <p>The height difference from one point to the next, per unit of time, is the <strong>slope</strong>.</p>
-            <p>When the slope points upwards, it is positive: as time passes the height increases.</p>
-          </div>
-          <div class="visual">
-      <figure class="slope-closeup">
-        <svg viewBox="150 45 500 195" role="img" aria-label="Two green squares, the second higher, with blue points at their centres joined by a blue line. A right triangle beneath the line shows one unit of time along the bottom and the height difference up the side.">
-          <rect x="220" y="110" width="60" height="60" fill="#15803d" fill-opacity=".28"/>
-          <rect x="360" y="75" width="60" height="60" fill="#15803d" fill-opacity=".28"/>
-          <path d="M250 140 L390 140 L390 105 Z" fill="#2563eb" fill-opacity=".08"/>
-          <path d="M250 140 H390" stroke="var(--ink)" stroke-width="1.6"/>
-          <path d="M390 140 V105" stroke="var(--ink)" stroke-width="1.6"/>
-          <path d="M250 140 L390 105" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>
-          <g fill="#2563eb"><circle cx="250" cy="140" r="5"/><circle cx="390" cy="105" r="5"/></g>
-          <g fill="var(--ink)" style="font: 15px 'Golos Text', sans-serif">
-            <text x="320" y="196" text-anchor="middle">1 unit of time</text>
-            <text x="432" y="127">height difference</text>
-          </g>
-        </svg>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="A reversal">
-          <div class="prose">
-            <p>A reversal occurs when a point follows that is below the height of the previous point.</p>
-          </div>
-          <div class="visual">
-      <figure class="rising-level-falling-squares">
-        <svg viewBox="0 60 640 125" role="img" aria-label="Four green squares climb, then a red square. The red square is lower than the green square before it">
-          <rect x="148" y="153" width="24" height="24" fill="#15803d"/>
-          <rect x="198" y="128" width="24" height="24" fill="#15803d"/>
-          <rect x="248" y="103" width="24" height="24" fill="#15803d"/>
-          <rect x="298" y="78" width="24" height="24" fill="#15803d"/>
-          <rect x="348" y="103" width="24" height="24" fill="#dc2626"/>
-        </svg>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="A negative slope">
-          <div class="prose">
-            <p>The slope is now negative: as time passes the height decreases.</p>
-          </div>
-          <div class="visual">
-      <figure class="slope-closeup">
-        <svg viewBox="150 45 500 195" role="img" aria-label="A higher green square followed by a lower red square, with blue points at their centres joined by a blue line. A right triangle beneath the line shows one unit of time along the bottom and the height difference (negative) up the side.">
-          <rect x="220" y="75" width="60" height="60" fill="#15803d" fill-opacity=".28"/>
-          <rect x="360" y="110" width="60" height="60" fill="#dc2626" fill-opacity=".28"/>
-          <path d="M250 105 L390 105 L390 140 Z" fill="#2563eb" fill-opacity=".08"/>
-          <path d="M250 105 H390" stroke="var(--ink)" stroke-width="1.6"/>
-          <path d="M390 105 V140" stroke="var(--ink)" stroke-width="1.6"/>
-          <path d="M250 105 L390 140" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>
-          <g fill="#2563eb"><circle cx="250" cy="105" r="5"/><circle cx="390" cy="140" r="5"/></g>
-          <g fill="var(--ink)" style="font: 15px 'Golos Text', sans-serif">
-            <text x="320" y="64" text-anchor="middle">1 unit of time</text>
-            <text x="432" y="127">height difference (negative)</text>
-          </g>
-        </svg>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="The slope changes sign at the peak">
-          <div class="prose">
-            <p>So another way to think about an oscillation on a graph is the slope switching signs.</p>
-            <p>We can imagine a hypothetical point at which the height is neither increasing nor decreasing as the turning point itself. This point is also the <strong>peak</strong> of the graph.</p>
-          </div>
-          <div class="visual">
-      <figure class="tangent-explorer" data-curve="peak">
-        <svg viewBox="0 0 640 300" role="img" aria-label="A curve rising to a peak and falling. Slide a point along it: its slope line is green and positive while the curve rises, zero at the peak, and red and negative as it falls.">
-          <path d="M60 30 V270 H590" fill="none" stroke="var(--ink-soft)" stroke-width="1"/>
-          <g fill="var(--ink-soft)" style="font: 16px 'Golos Text', sans-serif"><text x="60" y="20">Height</text><text x="590" y="292" text-anchor="end">Time</text></g>
-          <path class="te-curve" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <line class="te-tangent" stroke-width="3" stroke-linecap="round"/>
-          <circle class="te-point" r="6" fill="var(--ink)" stroke="#ffffff" stroke-width="2"/>
-          <text class="te-readout" x="590" y="20" text-anchor="end" style="font: 500 18px 'Golos Text', sans-serif"></text>
-        </svg>
-        <input class="workshop-slider te-slider" type="range" min="0" max="1" step=".001" value=".12" autocomplete="off" aria-label="Move the point and its slope along the curve"/>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="The trough">
-          <div class="prose">
-            <p>Imagine the curve then starts falling. Each point is at a lesser height than the point that precedes it.</p>
-            <p>A second reversal occurs when a point follows that is greater in height than the point that preceded it. The lowest point before the second reversal is called the <strong>trough</strong>.</p>
-          </div>
-          <div class="visual">
-      <figure class="full-square-oscillation">
-        <svg viewBox="0 60 640 125" role="img" aria-label="Green squares climb, red squares fall, then one green square rises. The final green square is higher than the red square before it, the second reversal">
-          <rect x="148" y="153" width="24" height="24" fill="#15803d"/>
-          <rect x="198" y="128" width="24" height="24" fill="#15803d"/>
-          <rect x="248" y="103" width="24" height="24" fill="#15803d"/>
-          <rect x="298" y="78" width="24" height="24" fill="#15803d"/>
-          <rect x="348" y="103" width="24" height="24" fill="#dc2626"/>
-          <rect x="398" y="128" width="24" height="24" fill="#dc2626"/>
-          <rect x="448" y="153" width="24" height="24" fill="#dc2626"/>
-          <rect x="498" y="128" width="24" height="24" fill="#15803d"/>
-        </svg>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="The slope over a full cycle">
-          <div class="prose">
-            <p>Again, we can think about this in terms of the slope changing from negative to positive, with a slope of 0 at the trough.</p>
-            <p>Next, let’s see how adding waves can produce a reversal like the one above.</p>
-          </div>
-          <div class="visual">
-      <figure class="tangent-explorer" data-curve="dip">
-        <svg viewBox="0 0 640 300" role="img" aria-label="A curve that rises overall but dips once along the way. Slide a point along it: the slope is positive while rising, zero at the small peak, negative through the dip, zero at the trough, then positive again.">
-          <path d="M60 30 V270 H590" fill="none" stroke="var(--ink-soft)" stroke-width="1"/>
-          <g fill="var(--ink-soft)" style="font: 16px 'Golos Text', sans-serif"><text x="60" y="20">Height</text><text x="590" y="292" text-anchor="end">Time</text></g>
-          <path class="te-curve" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <line class="te-tangent" stroke-width="3" stroke-linecap="round"/>
-          <circle class="te-point" r="6" fill="var(--ink)" stroke="#ffffff" stroke-width="2"/>
-          <text class="te-readout" x="590" y="20" text-anchor="end" style="font: 500 18px 'Golos Text', sans-serif"></text>
-        </svg>
-        <input class="workshop-slider te-slider" type="range" min="0" max="1" step=".001" value=".12" autocomplete="off" aria-label="Move the point and its slope along the curve"/>
-      </figure>
-          </div>
-        </section>
-
-        <div class="section-break"><h2>How to create an oscillation by adding waves</h2></div>
-
-        <div class="section-break sub"><h3>Adding a Wave to a Horizontal Line</h3></div>
-
-        <section class="spread" aria-label="A horizontal line">
-          <div class="prose">
-            <p>Imagine a straight horizontal line.</p>
-          </div>
-          <div class="visual">
-      <figure class="horizontal-line-example">
-        <svg viewBox="0 0 640 220" role="img" aria-label="A straight black horizontal line at a constant height, shown on horizontal and vertical axes.">
-          <path d="M60 35 V190 H590" fill="none" stroke="var(--ink-soft)" stroke-width="1"/>
-          <text x="60" y="23" fill="var(--ink-soft)" style="font: 16px 'Golos Text', sans-serif">Height</text>
-          <path d="M90 110 H560" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="Raising one point">
-          <div class="prose">
-            <p>If we add some positive value to a point there, the next point must be lower than it. The only difference in the height of the first and second point is what was added to the first.</p>
+            <p>Imagine adding a positive value to a point on a horizontal line.</p>
+            <p>The next point on the line must be lower than it, because the only difference between their heights is that positive value.</p>
           </div>
           <div class="visual">
       <figure class="horizontal-plus-two-example">
-        <svg viewBox="110 55 400 120" role="img" aria-labelledby="horizontal-plus-two-title horizontal-plus-two-description">
+        <svg viewBox="125 20 370 175" role="img" aria-labelledby="horizontal-plus-two-title horizontal-plus-two-description">
           <title id="horizontal-plus-two-title">A raised square and its lower neighbour</title>
-          <desc id="horizontal-plus-two-description">A thin orange horizontal line has a small gap. An orange square raised by plus 2 sits above the gap, and an equally sized square marks the start of the line to its right. A green upward arrow labelled plus 2 is below the raised square. A small red arrow beside the two squares points diagonally downwards to the right.</desc>
-          <g fill="#e06d10"><rect x="295" y="81" width="8" height="8" /><rect x="317" y="106" width="8" height="8" /></g>
-          <g transform="translate(310 110) scale(1.3) translate(-310 -110)"><path d="M205 110 H297 M321 110 H415" fill="none" stroke="#e06d10" stroke-width="2" stroke-linecap="round" />
+          <desc id="horizontal-plus-two-description">A thin black horizontal line has a small gap. A black square raised by plus 2 sits above the gap, and an equally sized square marks the start of the line to its right. A green upward arrow labelled plus 2 is below the raised square. A small red arrow beside the two squares points diagonally downwards to the right.</desc>
+          <path d="M150 40 V172 H475" fill="none" stroke="var(--ink-soft)" stroke-width=".6"/>
+          <g fill="var(--ink-soft)" style="font: 9.5px 'Golos Text', sans-serif"><text x="150" y="33">Height</text><text x="475" y="185" text-anchor="end">Time</text></g>
+          <g fill="var(--ink)"><rect x="295" y="81" width="8" height="8" /><rect x="317" y="106" width="8" height="8" /></g>
+          <g transform="translate(310 110) scale(1.3) translate(-310 -110)"><path d="M205 110 H297 M321 110 H415" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" />
           <path d="M299 148 V127 M296 132 L299 127 L302 132" fill="none" stroke="#15803d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
           <text x="311" y="145" fill="#15803d" style="font: 16px 'Golos Text', sans-serif">+2</text>
           <path d="M-8 0 H8 M3 -3.5 L8 0 L3 3.5" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(319 92) rotate(48.652)" />
@@ -438,82 +265,32 @@
           </div>
         </section>
 
-        <section class="spread" aria-label="Building up gradually">
+        <section class="spread centred" aria-label="Raising one point on a sloped line">
           <div class="prose">
-            <p>Of course, when adding waves, it isn’t just one point that will be affected. So let’s imagine that instead of adding a positive value to just one point, we build up to it by adding +0.1, +0.2, and so on to successive points.</p>
-          </div>
-          <div class="visual">
-      <figure class="gradual-positive-additions">
-        <svg viewBox="110 55 400 120" role="img" aria-labelledby="gradual-positive-additions-title gradual-positive-additions-description">
-          <title id="gradual-positive-additions-title">Build up a positive contribution gradually</title>
-          <desc id="gradual-positive-additions-description">A smooth orange curve rises gradually from the original horizontal height to the raised left square, representing successive increasing positive contributions building up to the raised point. The right side is unchanged: the next square begins the lower horizontal segment, with a red diagonal downward arrow beside the gap.  Six green upward arrows beneath the rising portion share a lower baseline and grow longer as the positive contribution increases.</desc>
-          <path d="M173.5 110 C225 110 260 85 299 85" fill="none" stroke="#e06d10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /><g fill="#e06d10"><rect x="295" y="81" width="8" height="8" /><rect x="317" y="106" width="8" height="8" /></g>
-          <g transform="translate(310 110) scale(1.3) translate(-310 -110)"><path d="M321 110 H415" fill="none" stroke="#e06d10" stroke-width="2" stroke-linecap="round" />
-          <path d="M-8 0 H8 M3 -3.5 L8 0 L3 3.5" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(319 92) rotate(48.652)" />
-        </g><g class="increasing-contribution-arrows" fill="none" stroke="#15803d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M191.363 148 V144.006 M188.363 149.006 L191.363 144.006 L194.363 149.006" /><path d="M214.642 148 V139.912 M211.642 144.912 L214.642 139.912 L217.642 144.912" /><path d="M236.091 148 V133.997 M233.091 138.997 L236.091 133.997 L239.091 138.997" /><path d="M256.314 148 V127.735 M253.314 132.735 L256.314 127.735 L259.314 132.735" /><path d="M275.916 148 V122.600 M272.916 127.600 L275.916 122.600 L278.916 127.600" /><path d="M299.000 148 V120.000 M296.000 125.000 L299.000 120.000 L302.000 125.000" /></g></svg>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="Building up and down">
-          <div class="prose">
-            <p>Let’s decrease these contributions gradually as well to make our graph a little smoother.</p>
-          </div>
-          <div class="visual">
-      <figure class="smooth-positive-contributions">
-        <svg viewBox="110 55 400 120" role="img" aria-labelledby="smooth-positive-contributions-title smooth-positive-contributions-description">
-          <title id="smooth-positive-contributions-title">Increasing and then decreasing positive contributions make a smooth peak</title>
-          <desc id="smooth-positive-contributions-description">A connected orange curve rises smoothly and then falls back to the original height. Green upward arrows share a lower baseline, growing longer on the left and shorter on the right. All contributions remain positive while the curve falls. A white point marks the peak, where rising changes to falling.</desc>
-          <path d="M173.5 110 C225 110 265 85 310 85" fill="none" stroke="#e06d10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /><g fill="#e06d10" />
-          <g transform="translate(310 110) scale(1.3) translate(-310 -110)"><path d="M-8 0 H8 M3 -3.5 L8 0 L3 3.5" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(345 75) rotate(15)" />
-        </g><g class="increasing-contribution-arrows" fill="none" stroke="#15803d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M191.572 148 V144.006 M188.572 149.006 L191.572 144.006 L194.572 149.006" /><path d="M428.428 148 V144.006 M425.428 149.006 L428.428 144.006 L431.428 149.006" /><path d="M215.806 148 V139.912 M212.806 144.912 L215.806 139.912 L218.806 144.912" /><path d="M404.194 148 V139.912 M401.194 144.912 L404.194 139.912 L407.194 144.912" /><path d="M238.876 148 V133.997 M235.876 138.997 L238.876 133.997 L241.876 138.997" /><path d="M381.124 148 V133.997 M378.124 138.997 L381.124 133.997 L384.124 138.997" /><path d="M261.268 148 V127.735 M258.268 132.735 L261.268 127.735 L264.268 132.735" /><path d="M358.732 148 V127.735 M355.732 132.735 L358.732 127.735 L361.732 132.735" /><path d="M283.468 148 V122.600 M280.468 127.600 L283.468 122.600 L286.468 127.600" /><path d="M336.532 148 V122.600 M333.532 127.600 L336.532 122.600 L339.532 127.600" /><path d="M310.000 148 V120.000 M307.000 125.000 L310.000 120.000 L313.000 125.000" /></g><path d="M310 85 C355 85 395 110 446.5 110" fill="none" stroke="#e06d10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /><circle cx="310" cy="85" r="4.5" fill="var(--ink)" /></svg>
-      </figure>
-          </div>
-        </section>
-
-        <section class="spread" aria-label="The same as adding two waves">
-          <div class="prose">
-            <p>This is just the same as adding these two waves:</p>
-          </div>
-          <div class="visual">
-      <figure class="horizontal-positive-wave-sum">
-        <svg viewBox="0 35 640 105" role="img" aria-labelledby="horizontal-positive-sum-title horizontal-positive-sum-description">
-          <title id="horizontal-positive-sum-title">Constant plus positive wave equals a raised bump</title>
-          <desc id="horizontal-positive-sum-description">A compact visual equation shows a black constant, plus a green positive bump, equals an orange bump raised by the constant amount. Each miniature plot has the same faint zero reference and uses the same vertical scale. A dashed black line in the sum marks the constant offset.</desc>
-          <g fill="none" stroke="var(--ink-soft)" stroke-opacity=".35" stroke-width="1"><path d="M30 100 H170 M240 100 H380 M450 100 H590"/></g>
-          <g fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M30 70 H170" stroke="var(--ink)"/>
-            <path d="M240 100 C267 100 287 75 310 75 C333 75 353 100 380 100" stroke="#15803d"/>
-            <path d="M450 70 C477 70 497 45 520 45 C543 45 563 70 590 70" stroke="#e06d10"/>
-          </g>
-          <path d="M450 70 H590" fill="none" stroke="var(--ink)" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3 4"/>
-          <g fill="var(--ink-body)" text-anchor="middle" style="font: 25px 'Golos Text', sans-serif"><text x="205" y="85">+</text><text x="415" y="85">=</text></g>
-          <g fill="var(--ink-soft)" text-anchor="middle" style="font: 14px 'Golos Text', sans-serif"><text x="100" y="130">Constant</text><text x="310" y="130">Positive wave</text><text x="520" y="130">Sum</text></g>
-        </svg>
-      </figure>
-          </div>
-        </section>
-
-        <div class="section-break sub"><h3>Adding a Wave to a Diagonal Line</h3></div>
-
-        <section class="spread" aria-label="A diagonal line">
-          <div class="prose">
-            <p>However, what about if our line is diagonal and has a positive slope?</p>
+            <p>Now imagine adding a positive value to a point on a sloped line.</p>
+            <p>Must the next point be lower than it?</p>
+            <p>Not necessarily. Every point on a sloped line has a difference in height from the next, and perhaps that difference is still greater than what was added to it.</p>
           </div>
           <div class="visual">
       <figure class="plain-diagonal-line-example">
-        <svg viewBox="0 0 640 220" role="img" aria-label="A straight black diagonal line rising from left to right, with positive slope.">
+        <svg viewBox="0 0 640 220" role="img" aria-label="A straight black diagonal line rising from left to right, with positive slope. One black point on the line, with a green upward arrow labelled x beneath it.">
           <path d="M60 35 V190 H590" fill="none" stroke="var(--ink-soft)" stroke-width="1"/>
           <text x="60" y="23" fill="var(--ink-soft)" style="font: 16px 'Golos Text', sans-serif">Height</text>
+          <text x="590" y="213" text-anchor="end" fill="var(--ink-soft)" style="font: 16px 'Golos Text', sans-serif">Time</text>
           <path d="M90 160 L560 65" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="295" y="112.6" width="10" height="10" fill="var(--ink)"/>
+          <path d="M300 169.6 V135.6 M295 142.6 L300 135.6 L305 142.6" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="312" y="165.6" fill="#15803d" style="font: 24px 'Golos Text', sans-serif">x</text>
         </svg>
       </figure>
           </div>
         </section>
 
-        <section class="spread" aria-label="Neighbouring points on a slope">
+        <section class="spread centred" aria-label="Zooming into a sloped line">
           <div class="prose">
-            <p>Let’s consider the same situation. Imagine a point on the diagonal line. The point just next to it is at a greater height. No matter how close we make the points, because this line has a positive slope, the next point must be slightly higher.</p>
+            <p>Imagine zooming, as far as we could go, into some line with a positive slope.</p>
+            <p>There is still some tiny difference in height between the successive points.</p>
+            <p>We could technically add some positive value to the first and still not rise above the point that follows.</p>
           </div>
           <div class="visual">
       <figure class="curve-zoom-widget">
@@ -528,19 +305,97 @@
           <g fill="var(--ink)"><rect class="curve-zoom-first"/><rect class="curve-zoom-second"/></g>
         </svg>
         <label class="curve-zoom-control" for="curve-zoom-slider">Slide to zoom in</label>
-        <input id="curve-zoom-slider" class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" aria-label="Zoom into two nearby points on the rising straight line"/>
+        <input id="curve-zoom-slider" class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Zoom into two nearby points on the rising straight line"/>
       </figure>
           </div>
         </section>
 
-        <section class="spread" aria-label="Adding a positive wave to a slope">
+        <section class="spread centred" aria-label="Adding to one point and taking from the next">
           <div class="prose">
-            <p>When it came to horizontal lines, adding a positive value was enough to guarantee that the next point would be at a lower height. However, when a line has a positive slope we know that the next point to that which we add to has a greater height already, so if we want to raise this point above it we must reach a certain threshold. Given there is some height difference, we could theoretically add some amount that is less than this height difference.</p>
+            <p>Further, after adding some positive value to the first, we could subtract some value from the second, and still the first point might remain below the second.</p>
+            <p>The first point stays below as long as the total change is smaller than the gap.</p>
+          </div>
+          <div class="visual">
+      <figure class="add-subtract-widget">
+        <svg viewBox="150 60 380 150" role="img" aria-label="Two touching squares, the second higher than the first. A blue line beside them marks the gap in height. Pressing Add raises the first square and pressing Subtract lowers the second; each press shrinks the gap.">
+          <g class="as-guides" fill="none" stroke="#2563eb" stroke-opacity=".6" stroke-width="1.2" stroke-dasharray="3 5"><path class="as-guide-first"/><path class="as-guide-second"/></g>
+          <path class="as-gap" fill="none" stroke="#2563eb" stroke-width="2"/>
+          <g fill="var(--ink)"><rect class="as-first" width="56" height="56"/><rect class="as-second" width="56" height="56"/></g>
+        </svg>
+        <div class="as-controls">
+          <button type="button" class="fast-view-toggle as-add" aria-label="Add: raise the first square"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15 V2 M1.5 6.5 L6 2 L10.5 6.5" stroke="#15803d"/></svg></button>
+          <button type="button" class="fast-view-toggle as-subtract" aria-label="Subtract: lower the second square"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1 V14 M1.5 9.5 L6 14 L10.5 9.5" stroke="#dc2626"/></svg></button>
+        </div>
+        <button type="button" class="as-reset">Reset</button>
+      </figure>
+          </div>
+        </section>
+
+        <div class="section-break sub"><h3>Adding a Wave to a Horizontal Line</h3></div>
+
+        <section class="spread" aria-label="A wave on a horizontal line at 0">
+          <div class="prose">
+            <p>Now imagine adding a positive wave to a horizontal line at a height of 0. The wave adds a little more at each successive point, then begins adding a little less.</p>
+            <p>The effect on the horizontal line is direct. It simply turns into the shape of the wave being added.</p>
+          </div>
+          <div class="visual">
+      <figure class="horizontal-zero-wave-sum">
+        <svg viewBox="0 35 640 80" role="img" aria-label="A visual equation: a black line at height 0, plus a green positive wave, equals an orange curve with exactly the shape of the wave.">
+          <g fill="none" stroke="var(--ink-soft)" stroke-opacity=".35" stroke-width="1"><path d="M240 100 H380 M450 100 H590"/></g>
+          <g fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M30 100 H170" stroke="var(--ink)"/>
+            <path d="M240 100 C267 100 287 75 310 75 C333 75 353 100 380 100" stroke="#15803d"/>
+            <path d="M450 100 C477 100 497 75 520 75 C543 75 563 100 590 100" stroke="#e06d10"/>
+          </g>
+          <g fill="var(--ink-body)" text-anchor="middle" style="font: 25px 'Golos Text', sans-serif"><text x="205" y="85">+</text><text x="415" y="85">=</text></g>
+        </svg>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="A wave on a horizontal line at 4">
+          <div class="prose">
+            <p>If the horizontal line consists of points all at a height of 4, the addition of the wave still changes the shape directly.</p>
+            <p>(We could also think about this as adding a constant value to the wave. The absolute values change, all increasing by 4, while the values relative to each other remain exactly the same.)</p>
+            <p>Now let’s imagine adding a positive wave to a sloped line.</p>
+          </div>
+          <div class="visual">
+      <figure class="horizontal-positive-wave-sum">
+        <svg viewBox="0 35 640 80" role="img" aria-labelledby="horizontal-positive-sum-title horizontal-positive-sum-description">
+          <title id="horizontal-positive-sum-title">A line at height 4 plus a positive wave equals the wave raised by 4</title>
+          <desc id="horizontal-positive-sum-description">A compact visual equation shows a black constant, plus a green positive bump, equals an orange bump raised by the constant amount. Each miniature plot has the same faint zero reference and uses the same vertical scale. A dashed black line in the sum marks the constant offset.</desc>
+          <g fill="none" stroke="var(--ink-soft)" stroke-opacity=".35" stroke-width="1"><path d="M30 100 H170 M240 100 H380 M450 100 H590"/></g>
+          <g fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M30 70 H170" stroke="var(--ink)"/>
+            <path d="M240 100 C267 100 287 75 310 75 C333 75 353 100 380 100" stroke="#15803d"/>
+            <path d="M450 70 C477 70 497 45 520 45 C543 45 563 70 590 70" stroke="#e06d10"/>
+          </g>
+          <path d="M450 70 H590" fill="none" stroke="var(--ink)" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3 4"/>
+          <g fill="var(--ink-body)" text-anchor="middle" style="font: 25px 'Golos Text', sans-serif"><text x="205" y="85">+</text><text x="415" y="85">=</text></g>
+        </svg>
+      </figure>
+          </div>
+        </section>
+
+        <div class="section-break sub"><h3>Adding a Wave to a Diagonal Line</h3></div>
+
+        <section class="spread centred" aria-label="Adding a positive wave to a slope">
+          <div class="prose">
+            <p>While adding a positive value to a point on a horizontal line was enough to guarantee it would be higher than the point that followed, on a diagonal line there is already a height difference between successive points that must be exceeded.</p>
             <p>For the horizontal line example, the turning point when we added the positively contributing wave was at exactly the same location as the turning point on that contributing wave. However, since the sloped line’s points already differ in height, this is not necessarily the case. We must account for this difference. Let’s take an exaggerated example.</p>
             <p>Let’s say we are adding a positive wave to a sloped line as shown here:</p>
           </div>
           <div class="visual">
       <div class="sloped-wave-representations">
+        <figure class="sloped-line-positive-wave">
+          <svg viewBox="140 15 320 275" role="img" aria-labelledby="continuous-sloped-title continuous-sloped-description">
+            <title id="continuous-sloped-title">The same sloped line and positive wave</title>
+            <desc id="continuous-sloped-description">A black straight rising line passes through the centres represented by the five staircase squares. Below it, a smooth green positive wave passes through the contribution heights represented by the green arrows: 18, 40, 62, 40 and 18. The two panels show the same sampled heights and contributions.</desc>
+            <path d="M176 177 L416 27" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M152 258 H440" fill="none" stroke="var(--ink-soft)" stroke-opacity=".4" stroke-width="1"/>
+            <path d="M152.0 258.0 L154.0 258.0 L156.0 257.9 L158.0 257.7 L160.0 257.5 L162.0 257.3 L164.0 256.9 L166.0 256.6 L168.0 256.1 L170.0 255.6 L172.0 255.1 L174.0 254.5 L176.0 253.8 L178.0 253.1 L180.0 252.4 L182.0 251.6 L184.0 250.7 L186.0 249.9 L188.0 248.9 L190.0 247.9 L192.0 246.9 L194.0 245.9 L196.0 244.8 L198.0 243.7 L200.0 242.5 L202.0 241.3 L204.0 240.1 L206.0 238.9 L208.0 237.6 L210.0 236.3 L212.0 235.0 L214.0 233.7 L216.0 232.4 L218.0 231.0 L220.0 229.7 L222.0 228.4 L224.0 227.0 L226.0 225.6 L228.0 224.3 L230.0 223.0 L232.0 221.6 L234.0 220.3 L236.0 219.0 L238.0 217.7 L240.0 216.4 L242.0 215.1 L244.0 213.9 L246.0 212.7 L248.0 211.5 L250.0 210.3 L252.0 209.2 L254.0 208.1 L256.0 207.1 L258.0 206.1 L260.0 205.1 L262.0 204.1 L264.0 203.3 L266.0 202.4 L268.0 201.6 L270.0 200.9 L272.0 200.2 L274.0 199.5 L276.0 198.9 L278.0 198.4 L280.0 197.9 L282.0 197.4 L284.0 197.1 L286.0 196.7 L288.0 196.5 L290.0 196.3 L292.0 196.1 L294.0 196.0 L296.0 196.0 L298.0 196.0 L300.0 196.1 L302.0 196.3 L304.0 196.5 L306.0 196.7 L308.0 197.1 L310.0 197.4 L312.0 197.9 L314.0 198.4 L316.0 198.9 L318.0 199.5 L320.0 200.2 L322.0 200.9 L324.0 201.6 L326.0 202.4 L328.0 203.3 L330.0 204.1 L332.0 205.1 L334.0 206.1 L336.0 207.1 L338.0 208.1 L340.0 209.2 L342.0 210.3 L344.0 211.5 L346.0 212.7 L348.0 213.9 L350.0 215.1 L352.0 216.4 L354.0 217.7 L356.0 219.0 L358.0 220.3 L360.0 221.6 L362.0 223.0 L364.0 224.3 L366.0 225.6 L368.0 227.0 L370.0 228.4 L372.0 229.7 L374.0 231.0 L376.0 232.4 L378.0 233.7 L380.0 235.0 L382.0 236.3 L384.0 237.6 L386.0 238.9 L388.0 240.1 L390.0 241.3 L392.0 242.5 L394.0 243.7 L396.0 244.8 L398.0 245.9 L400.0 246.9 L402.0 247.9 L404.0 248.9 L406.0 249.9 L408.0 250.7 L410.0 251.6 L412.0 252.4 L414.0 253.1 L416.0 253.8 L418.0 254.5 L420.0 255.1 L422.0 255.6 L424.0 256.1 L426.0 256.6 L428.0 256.9 L430.0 257.3 L432.0 257.5 L434.0 257.7 L436.0 257.9 L438.0 258.0 L440.0 258.0" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </figure>
         <figure class="stair-step-contributions">
         <svg viewBox="140 15 320 275" role="img" aria-labelledby="stair-contributions-title stair-contributions-description">
           <title id="stair-contributions-title">Rising points with contributions that grow and then shrink</title>
@@ -552,112 +407,119 @@
             <rect x="332" y="65" width="24" height="24" />
             <rect x="380" y="40" width="24" height="24" />
           </g>
+          <g fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"><path d="M212 140 H231" stroke-dasharray="2 3" stroke-opacity=".7"/><path d="M231 140 V115 M227 140 H235 M227 115 H235"/><path d="M260 115 H279" stroke-dasharray="2 3" stroke-opacity=".7"/><path d="M279 115 V90 M275 115 H283 M275 90 H283"/><path d="M308 90 H327" stroke-dasharray="2 3" stroke-opacity=".7"/><path d="M327 90 V65 M323 90 H331 M323 65 H331"/><path d="M356 65 H375" stroke-dasharray="2 3" stroke-opacity=".7"/><path d="M375 65 V40 M371 65 H379 M371 40 H379"/></g>
           <g fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M200 258 V240 M195 247 L200 240 L205 247" />
-            <path d="M248 258 V218 M243 225 L248 218 L253 225" />
-            <path d="M296 258 V196 M291 203 L296 196 L301 203" />
-            <path d="M344 258 V218 M339 225 L344 218 L349 225" />
-            <path d="M392 258 V240 M387 247 L392 240 L397 247" />
+            <path d="M200 258 V242.5 M195 249.5 L200 242.5 L205 249.5" />
+            <path d="M248 258 V211.5 M243 218.5 L248 211.5 L253 218.5" />
+            <path d="M296 258 V196.0 M291 203.0 L296 196.0 L301 203.0" />
+            <path d="M344 258 V211.5 M339 218.5 L344 211.5 L349 218.5" />
+            <path d="M392 258 V242.5 M387 249.5 L392 242.5 L397 249.5" />
           </g>
-        </svg>
-      <figcaption>Point by point</figcaption></figure>
-        <figure class="sloped-line-positive-wave">
-          <svg viewBox="140 15 320 275" role="img" aria-labelledby="continuous-sloped-title continuous-sloped-description">
-            <title id="continuous-sloped-title">The same sloped line and positive wave</title>
-            <desc id="continuous-sloped-description">A black straight rising line passes through the centres represented by the five staircase squares. Below it, a smooth green positive wave passes through the contribution heights represented by the green arrows: 18, 40, 62, 40 and 18. The two panels show the same sampled heights and contributions.</desc>
-            <path d="M176 177 L416 27" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M152 258 H440" fill="none" stroke="var(--ink-soft)" stroke-opacity=".4" stroke-width="1"/>
-            <path d="M152 258 C176 258 184 248 200 240 C216 232 232 230 248 218 C264 206 280 196 296 196 C312 196 328 206 344 218 C360 230 376 232 392 240 C408 248 416 258 440 258" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <figcaption>Continuous view</figcaption>
-        </figure>
+        </svg></figure>
       </div>
           </div>
         </section>
 
-        <section class="spread" aria-label="Horizontal and rising lines compared">
+        <section class="spread centred" aria-label="Never exceeding the difference">
           <div class="prose">
-            <p>Consider the two examples side by side:</p>
+            <p>Let’s imagine one situation where the wave never falls by more than this difference from one point to the next.</p>
           </div>
           <div class="visual">
-      <figure class="horizontal-staircase-sum-comparison">
-        <svg viewBox="0 0 640 570" role="img" aria-labelledby="horizontal-stair-sum-title horizontal-stair-sum-description">
-          <title id="horizontal-stair-sum-title">The same positive contributions produce different sums</title>
-          <desc id="horizontal-stair-sum-description">Two columns compare identical contributions of 18, 40, 62, 40 and 18 drawing units. Left: five original squares are level, so their sum above rises to the middle square then falls. Right: five original squares climb by 25 units per step, so their sum above keeps rising, even after the contributions start decreasing. Both columns use the same scale. The input points and green contribution arrows appear below their corresponding sums.</desc>
-          <g fill="var(--ink-body)" text-anchor="middle" style="font: 18px 'Golos Text', sans-serif"><text x="155" y="25">Their sum</text><text x="475" y="25">Their sum</text></g>
-          <path d="M320 42 V540" fill="none" stroke="var(--ink-soft)" stroke-width="1" stroke-opacity=".25" />
-          <path d="M71 130.0 V112.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <path d="M113 130.0 V90.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <path d="M155 130.0 V68.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <path d="M197 130.0 V90.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <path d="M239 130.0 V112.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <rect x="61" y="102" width="20" height="20" fill="#e06d10" />
-          <rect x="103" y="80" width="20" height="20" fill="#e06d10" />
-          <rect x="145" y="58" width="20" height="20" fill="#e06d10" />
-          <rect x="187" y="80" width="20" height="20" fill="#e06d10" />
-          <rect x="229" y="102" width="20" height="20" fill="#e06d10" />
-          <rect x="61" y="340" width="20" height="20" fill="var(--ink)" />
-          <rect x="103" y="340" width="20" height="20" fill="var(--ink)" />
-          <rect x="145" y="340" width="20" height="20" fill="var(--ink)" />
-          <rect x="187" y="340" width="20" height="20" fill="var(--ink)" />
-          <rect x="229" y="340" width="20" height="20" fill="var(--ink)" />
-          <path d="M71 520 V502 M67 508 L71 502 L75 508" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M113 520 V480 M109 486 L113 480 L117 486" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M155 520 V458 M151 464 L155 458 L159 464" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M197 520 V480 M193 486 L197 480 L201 486" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M239 520 V502 M235 508 L239 502 L243 508" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <text x="155" y="224" text-anchor="middle" fill="var(--ink-body)" style="font: 17px 'Golos Text', sans-serif">Horizontal line</text>
-          <path d="M391 180.0 V162.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <path d="M433 155.0 V115.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <path d="M475 130.0 V68.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <path d="M517 105.0 V65.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <path d="M559 80.0 V62.0" fill="none" stroke="#15803d" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4" />
-          <rect x="381" y="152" width="20" height="20" fill="#e06d10" />
-          <rect x="423" y="105" width="20" height="20" fill="#e06d10" />
-          <rect x="465" y="58" width="20" height="20" fill="#e06d10" />
-          <rect x="507" y="55" width="20" height="20" fill="#e06d10" />
-          <rect x="549" y="52" width="20" height="20" fill="#e06d10" />
-          <rect x="381" y="390" width="20" height="20" fill="var(--ink)" />
-          <rect x="423" y="365" width="20" height="20" fill="var(--ink)" />
-          <rect x="465" y="340" width="20" height="20" fill="var(--ink)" />
-          <rect x="507" y="315" width="20" height="20" fill="var(--ink)" />
-          <rect x="549" y="290" width="20" height="20" fill="var(--ink)" />
-          <path d="M391 520 V502 M387 508 L391 502 L395 508" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M433 520 V480 M429 486 L433 480 L437 486" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M475 520 V458 M471 464 L475 458 L479 464" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M517 520 V480 M513 486 L517 480 L521 486" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M559 520 V502 M555 508 L559 502 L563 508" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <text x="475" y="224" text-anchor="middle" fill="var(--ink-body)" style="font: 17px 'Golos Text', sans-serif">Rising line</text>
-          <text x="320" y="558" text-anchor="middle" fill="var(--ink-soft)" style="font: 15px 'Golos Text', sans-serif">Same contributions · same scale</text>
+      <figure class="click-add-widget" data-step="30" data-amp="24" data-n="7">
+        <div class="ca-panels">
+          <svg class="ca-points" viewBox="20 30 360 315" role="img" aria-label="A staircase of squares rising from left to right, with green arrows beneath them shaped like a hump. Click an arrow to add it to the square above it.">
+            <g fill="var(--ink)"><rect class="ca-square" data-k="0" x="39" y="239" width="22" height="22"/><rect class="ca-square" data-k="1" x="87" y="209" width="22" height="22"/><rect class="ca-square" data-k="2" x="135" y="179" width="22" height="22"/><rect class="ca-square" data-k="3" x="183" y="149" width="22" height="22"/><rect class="ca-square" data-k="4" x="231" y="119" width="22" height="22"/><rect class="ca-square" data-k="5" x="279" y="89" width="22" height="22"/><rect class="ca-square" data-k="6" x="327" y="59" width="22" height="22"/></g>
+            <g class="ca-arrows" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="ca-arrow" data-k="1" data-add="6.00" role="button" tabindex="0" aria-label="Add 6 to point 2"><rect x="82" y="316.0" width="32" height="22.0" fill="transparent" stroke="none"/><path d="M98 330 V324.0 M93 331.0 L98 324.0 L103 331.0"/></g><g class="ca-arrow" data-k="2" data-add="18.00" role="button" tabindex="0" aria-label="Add 18 to point 3"><rect x="130" y="304.0" width="32" height="34.0" fill="transparent" stroke="none"/><path d="M146 330 V312.0 M141 319.0 L146 312.0 L151 319.0"/></g><g class="ca-arrow" data-k="3" data-add="24.00" role="button" tabindex="0" aria-label="Add 24 to point 4"><rect x="178" y="298.0" width="32" height="40.0" fill="transparent" stroke="none"/><path d="M194 330 V306.0 M189 313.0 L194 306.0 L199 313.0"/></g><g class="ca-arrow" data-k="4" data-add="18.00" role="button" tabindex="0" aria-label="Add 18 to point 5"><rect x="226" y="304.0" width="32" height="34.0" fill="transparent" stroke="none"/><path d="M242 330 V312.0 M237 319.0 L242 312.0 L247 319.0"/></g><g class="ca-arrow" data-k="5" data-add="6.00" role="button" tabindex="0" aria-label="Add 6 to point 6"><rect x="274" y="316.0" width="32" height="22.0" fill="transparent" stroke="none"/><path d="M290 330 V324.0 M285 331.0 L290 324.0 L295 331.0"/></g></g>
+          </svg>
+          <svg class="ca-line" viewBox="0 0 300 300" role="img" aria-label="A rising line through the points. It updates after each click, bending upwards but always rising: no addition is big enough to lift a point above the next.">
+            <path class="ca-line-path" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="curve-zoom-control ca-hint">Click each arrow to add it</p>
+        <button type="button" class="as-reset ca-reset">Reset</button>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread centred" aria-label="Exceeding the difference">
+          <div class="prose">
+            <p>Now let’s imagine where every addition is enough to lift the point above the following point.</p>
+          </div>
+          <div class="visual">
+      <figure class="click-add-widget" data-mark-turns data-step="30" data-amp="140" data-n="7">
+        <div class="ca-panels">
+          <svg class="ca-points" viewBox="20 0 360 345" role="img" aria-label="A staircase of squares rising from left to right, with taller green arrows beneath them shaped like a hump; each is big enough on its own to lift its square above the next. Click an arrow to add it to the square above it.">
+            <g fill="var(--ink)"><rect class="ca-square" data-k="0" x="39" y="239" width="22" height="22"/><rect class="ca-square" data-k="1" x="87" y="209" width="22" height="22"/><rect class="ca-square" data-k="2" x="135" y="179" width="22" height="22"/><rect class="ca-square" data-k="3" x="183" y="149" width="22" height="22"/><rect class="ca-square" data-k="4" x="231" y="119" width="22" height="22"/><rect class="ca-square" data-k="5" x="279" y="89" width="22" height="22"/><rect class="ca-square" data-k="6" x="327" y="59" width="22" height="22"/></g>
+            <g class="ca-arrows" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="ca-arrow" data-k="1" data-add="35" role="button" tabindex="0" aria-label="Add 35 to point 2"><rect x="82" y="287" width="32" height="51" fill="transparent" stroke="none"/><path d="M98 330 V295 M93 302 L98 295 L103 302"/></g><g class="ca-arrow" data-k="2" data-add="105" role="button" tabindex="0" aria-label="Add 105 to point 3"><rect x="130" y="217" width="32" height="121" fill="transparent" stroke="none"/><path d="M146 330 V225 M141 232 L146 225 L151 232"/></g><g class="ca-arrow" data-k="3" data-add="140" role="button" tabindex="0" aria-label="Add 140 to point 4"><rect x="178" y="182" width="32" height="156" fill="transparent" stroke="none"/><path d="M194 330 V190 M189 197 L194 190 L199 197"/></g><g class="ca-arrow" data-k="4" data-add="105" role="button" tabindex="0" aria-label="Add 105 to point 5"><rect x="226" y="217" width="32" height="121" fill="transparent" stroke="none"/><path d="M242 330 V225 M237 232 L242 225 L247 232"/></g><g class="ca-arrow" data-k="5" data-add="35" role="button" tabindex="0" aria-label="Add 35 to point 6"><rect x="274" y="287" width="32" height="51" fill="transparent" stroke="none"/><path d="M290 330 V295 M285 302 L290 295 L295 302"/></g></g>
+          </svg>
+          <svg class="ca-line" viewBox="0 0 300 300" role="img" aria-label="A rising line through the points. It updates after each click; once every arrow is added it rises to a peak, falls, then rises again: a reversal.">
+            <path class="ca-line-path" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs><marker id="ca-turn-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L8 5 L1 9" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+            <g class="ca-turns" aria-hidden="true">
+              <g fill="none" stroke="var(--ink-soft)" stroke-width="1.4" stroke-linecap="round"><path class="ca-peak-arrow" marker-end="url(#ca-turn-arrow)"/><path class="ca-trough-arrow" marker-end="url(#ca-turn-arrow)"/></g>
+              <g fill="var(--ink)" stroke="#ffffff" stroke-width="2"><circle class="ca-peak-dot" r="6"/><circle class="ca-trough-dot" r="6"/></g>
+              <g fill="var(--ink)" style="font: 500 16px 'Golos Text', sans-serif"><text class="ca-peak-label" text-anchor="end">peak</text><text class="ca-trough-label" text-anchor="end">trough</text></g>
+            </g>
+          </svg>
+        </div>
+        <p class="curve-zoom-control ca-hint">Click each arrow to add it</p>
+        <button type="button" class="as-reset ca-reset">Reset</button>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread centred" aria-label="Adding a slow and a fast wave">
+          <div class="prose">
+            <p>Let’s consider adding a slow and a fast wave together.</p>
+          </div>
+          <div class="visual">
+      <figure class="slow-fast-question">
+        <svg viewBox="0 20 640 100" role="img" aria-label="A visual equation: a pink slow wave plus a dark blue fast wave equals a question mark.">
+          <g fill="none" stroke="var(--ink-soft)" stroke-opacity=".3" stroke-width="1"><path d="M30 70 H200 M270 70 H440"/></g>
+          <path d="M30.0 70.0 L31.7 67.6 L33.4 65.2 L35.1 62.9 L36.8 60.5 L38.5 58.3 L40.2 56.0 L41.9 53.8 L43.6 51.7 L45.3 49.6 L47.0 47.7 L48.7 45.8 L50.4 44.0 L52.1 42.3 L53.8 40.7 L55.5 39.3 L57.2 37.9 L58.9 36.7 L60.6 35.6 L62.3 34.7 L64.0 33.9 L65.7 33.2 L67.4 32.7 L69.1 32.3 L70.8 32.1 L72.5 32.0 L74.2 32.1 L75.9 32.3 L77.6 32.7 L79.3 33.2 L81.0 33.9 L82.7 34.7 L84.4 35.6 L86.1 36.7 L87.8 37.9 L89.5 39.3 L91.2 40.7 L92.9 42.3 L94.6 44.0 L96.3 45.8 L98.0 47.7 L99.7 49.6 L101.4 51.7 L103.1 53.8 L104.8 56.0 L106.5 58.3 L108.2 60.5 L109.9 62.9 L111.6 65.2 L113.3 67.6 L115.0 70.0 L116.7 72.4 L118.4 74.8 L120.1 77.1 L121.8 79.5 L123.5 81.7 L125.2 84.0 L126.9 86.2 L128.6 88.3 L130.3 90.4 L132.0 92.3 L133.7 94.2 L135.4 96.0 L137.1 97.7 L138.8 99.3 L140.5 100.7 L142.2 102.1 L143.9 103.3 L145.6 104.4 L147.3 105.3 L149.0 106.1 L150.7 106.8 L152.4 107.3 L154.1 107.7 L155.8 107.9 L157.5 108.0 L159.2 107.9 L160.9 107.7 L162.6 107.3 L164.3 106.8 L166.0 106.1 L167.7 105.3 L169.4 104.4 L171.1 103.3 L172.8 102.1 L174.5 100.7 L176.2 99.3 L177.9 97.7 L179.6 96.0 L181.3 94.2 L183.0 92.3 L184.7 90.4 L186.4 88.3 L188.1 86.2 L189.8 84.0 L191.5 81.7 L193.2 79.5 L194.9 77.1 L196.6 74.8 L198.3 72.4 L200.0 70.0" fill="none" stroke="#db2777" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M270.0 70.0 L271.7 67.6 L273.4 65.2 L275.1 63.0 L276.8 61.1 L278.5 59.5 L280.2 58.2 L281.9 57.4 L283.6 57.0 L285.3 57.1 L287.0 57.6 L288.7 58.6 L290.4 60.0 L292.1 61.7 L293.8 63.7 L295.5 66.0 L297.2 68.4 L298.9 70.8 L300.6 73.2 L302.3 75.5 L304.0 77.6 L305.7 79.5 L307.4 81.0 L309.1 82.1 L310.8 82.8 L312.5 83.0 L314.2 82.8 L315.9 82.1 L317.6 81.0 L319.3 79.5 L321.0 77.6 L322.7 75.5 L324.4 73.2 L326.1 70.8 L327.8 68.4 L329.5 66.0 L331.2 63.7 L332.9 61.7 L334.6 60.0 L336.3 58.6 L338.0 57.6 L339.7 57.1 L341.4 57.0 L343.1 57.4 L344.8 58.2 L346.5 59.5 L348.2 61.1 L349.9 63.0 L351.6 65.2 L353.3 67.6 L355.0 70.0 L356.7 72.4 L358.4 74.8 L360.1 77.0 L361.8 78.9 L363.5 80.5 L365.2 81.8 L366.9 82.6 L368.6 83.0 L370.3 82.9 L372.0 82.4 L373.7 81.4 L375.4 80.0 L377.1 78.3 L378.8 76.3 L380.5 74.0 L382.2 71.6 L383.9 69.2 L385.6 66.8 L387.3 64.5 L389.0 62.4 L390.7 60.5 L392.4 59.0 L394.1 57.9 L395.8 57.2 L397.5 57.0 L399.2 57.2 L400.9 57.9 L402.6 59.0 L404.3 60.5 L406.0 62.4 L407.7 64.5 L409.4 66.8 L411.1 69.2 L412.8 71.6 L414.5 74.0 L416.2 76.3 L417.9 78.3 L419.6 80.0 L421.3 81.4 L423.0 82.4 L424.7 82.9 L426.4 83.0 L428.1 82.6 L429.8 81.8 L431.5 80.5 L433.2 78.9 L434.9 77.0 L436.6 74.8 L438.3 72.4 L440.0 70.0" fill="none" stroke="#1e3a8a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="var(--ink-body)" text-anchor="middle" style="font: 25px 'Golos Text', sans-serif"><text x="235" y="79">+</text><text x="475" y="79">=</text></g>
+          <text x="555" y="86" text-anchor="middle" fill="#e06d10" style="font: 500 44px 'Golos Text', sans-serif">?</text>
         </svg>
       </figure>
           </div>
         </section>
 
-        <section class="spread" aria-label="Lifting by less than the gap">
+        <section class="spread centred" aria-label="Slopes of the slow, fast and summed waves">
           <div class="prose">
-            <p>In the second example, the amount we add to each point does not determine how high it will be relative to its preceding and successive point. This is because there is some value that is being added to these neighbouring points that is not the same as is being added to it.</p>
+            <p>As you move the slider, observe the slopes and their signs and the absolute values of the slow, fast, and summed wave.</p>
           </div>
           <div class="visual">
-      <figure class="diagonal-square-lift-comparison">
-        <svg viewBox="0 65 640 180" role="img" aria-labelledby="diagonal-square-lift-title diagonal-square-lift-description">
-          <title id="diagonal-square-lift-title">A small first lift reduces the gap without reversing the points</title>
-          <desc id="diagonal-square-lift-description">Left: two adjacent black squares at the end of the zoom, with the second slightly higher. Blue guides and a bracket mark their height difference. Right: a green upward arrow indicates a small lift of the first square. The second square remains higher, so the blue height-gap bracket is shorter but still present.</desc>
-          <g fill="var(--ink)">
-            <rect x="80" y="102" width="60" height="60"/><rect x="140" y="76.8" width="60" height="60"/>
-            <rect x="400" y="90" width="60" height="60"/><rect x="460" y="76.8" width="60" height="60"/>
-          </g>
-          <g fill="none" stroke="#2563eb" stroke-opacity=".65" stroke-width="1.2" stroke-dasharray="3 5">
-            <path d="M143 162 H245 M203 136.8 H245 M463 150 H565 M523 136.8 H565"/>
-          </g>
-          <g fill="none" stroke="#2563eb" stroke-width="1.5">
-            <path d="M240 136.8 H250 M245 136.8 V162 M240 162 H250 M560 136.8 H570 M565 136.8 V150 M560 150 H570"/>
-          </g>
-          <path d="M430 198 V162 M425 169 L430 162 L435 169" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <g fill="var(--ink-body)" text-anchor="middle" style="font: 16px 'Golos Text', sans-serif">
-            <text x="160" y="236">Original height gap</text><text x="480" y="236">Lift by less than the gap</text>
-          </g>
+      <figure class="triple-slope-explorer">
+        <svg viewBox="0 30 640 395" role="img" aria-label="Three stacked graphs sharing one time axis: a pink slow wave, a dark blue fast wave, and their orange sum. A slider moves a point along all three; each shows its slope line, green when rising and red when falling, with the slope's value.">
+          <line class="ts-cursor" y1="40" y2="420" stroke="var(--ink-soft)" stroke-opacity=".35" stroke-dasharray="3 5"/>
+            <g class="ts-row" data-row="slow">
+              <path d="M60 95 H510" fill="none" stroke="var(--ink-soft)" stroke-opacity=".3" stroke-width="1"/>
+              <text x="20" y="100" fill="#db2777" style="font: 500 15px 'Golos Text', sans-serif">Slow</text>
+              <path class="ts-curve" fill="none" stroke="#db2777" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <line class="ts-tangent" stroke-width="3" stroke-linecap="round"/>
+              <circle class="ts-point" r="5.5" fill="var(--ink)" stroke="#ffffff" stroke-width="2"/>
+              <text class="ts-readout" x="630" y="100" text-anchor="end" style="font: 500 15px 'Golos Text', sans-serif"></text>
+            </g>
+            <g class="ts-row" data-row="fast">
+              <path d="M60 215 H510" fill="none" stroke="var(--ink-soft)" stroke-opacity=".3" stroke-width="1"/>
+              <text x="20" y="220" fill="#1e3a8a" style="font: 500 15px 'Golos Text', sans-serif">Fast</text>
+              <path class="ts-curve" fill="none" stroke="#1e3a8a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <line class="ts-tangent" stroke-width="3" stroke-linecap="round"/>
+              <circle class="ts-point" r="5.5" fill="var(--ink)" stroke="#ffffff" stroke-width="2"/>
+              <text class="ts-readout" x="630" y="220" text-anchor="end" style="font: 500 15px 'Golos Text', sans-serif"></text>
+            </g>
+            <g class="ts-row" data-row="sum">
+              <path d="M60 345 H510" fill="none" stroke="var(--ink-soft)" stroke-opacity=".3" stroke-width="1"/>
+              <text x="20" y="350" fill="#e06d10" style="font: 500 15px 'Golos Text', sans-serif">Sum</text>
+              <path class="ts-curve" fill="none" stroke="#e06d10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <line class="ts-tangent" stroke-width="3" stroke-linecap="round"/>
+              <circle class="ts-point" r="5.5" fill="var(--ink)" stroke="#ffffff" stroke-width="2"/>
+              <text class="ts-readout" x="630" y="350" text-anchor="end" style="font: 500 15px 'Golos Text', sans-serif"></text>
+            </g>
         </svg>
+        <p class="ts-equation" aria-live="polite"></p>
+        <input class="workshop-slider ts-slider" type="range" min="0" max="1" step=".001" value=".1" autocomplete="off" aria-label="Move along the slow, fast and summed waves"/>
       </figure>
           </div>
         </section>
@@ -1076,6 +938,7 @@
       const widget = document.querySelector('.curve-zoom-widget');
       if (!widget) return;
       const slider = widget.querySelector('input');
+      slider.value = 0;   // always start zoomed out, even if the browser restores an old position
       const curve = widget.querySelector('.curve-zoom-line');
       const first = widget.querySelector('.curve-zoom-first');
       const second = widget.querySelector('.curve-zoom-second');
@@ -1363,67 +1226,159 @@
     })();
   </script>
   <script>
-    // Slide a point along a curve and show its slope: green and positive while rising, blue at 0, red and negative while falling.
-    // Each curve gives its position and direction (in SVG units) at u, from 0 to 1 along the slider.
-    function sineCurve(cycles, mid, amp) {
-      const k = 2 * Math.PI * cycles;
-      return { pos: u => [60 + 530 * u, mid - amp * Math.sin(k * u)], dir: u => [530, -amp * k * Math.cos(k * u)] };
-    }
-    function bezierCurve(segments, breaks) {
-      // Piecewise cubic Bézier; breaks are the slider positions where each segment ends.
-      const locate = u => {
-        let start = 0;
-        for (let n = 0; n < segments.length; n++) {
-          const end = breaks[n];
-          if (u <= end || n === segments.length - 1) return [segments[n], (u - start) / (end - start), end - start];
-          start = end;
-        }
-      };
-      const at = (P, t, axis) => { const v = 1 - t; return v*v*v*P[0][axis] + 3*v*v*t*P[1][axis] + 3*v*t*t*P[2][axis] + t*t*t*P[3][axis]; };
-      const d = (P, t, axis) => { const v = 1 - t; return 3 * (v*v*(P[1][axis]-P[0][axis]) + 2*v*t*(P[2][axis]-P[1][axis]) + t*t*(P[3][axis]-P[2][axis])); };
-      return {
-        pos: u => { const [P, t] = locate(u); return [at(P, t, 0), at(P, t, 1)]; },
-        dir: u => { const [P, t, span] = locate(u); return [d(P, t, 0) / span, d(P, t, 1) / span]; }
-      };
-    }
-    const CURVES = {
-      peak: () => sineCurve(.5, 245, 180),
-      cycle: () => sineCurve(1, 150, 100),
-      dip: () => bezierCurve([
-        [[90,235],[145,220],[225,135],[285,135]],
-        [[285,135],[309,135],[321,160],[345,160]],
-        [[345,160],[390,160],[480,80],[570,55]]
-      ], [.4, .6, 1])
-    };
-    document.querySelectorAll('.tangent-explorer').forEach(box => {
-      const curve = CURVES[box.dataset.curve]();
-      const q = sel => box.querySelector(sel), slider = q('.te-slider');
-      const slopeAt = u => { const [dx, dy] = curve.dir(u); return -dy / dx; };   // up is positive
-      const samples = Array.from({ length: 501 }, (_, i) => i / 500);
-      const maxSlope = Math.max(...samples.map(u => Math.abs(slopeAt(u))));
-      q('.te-curve').setAttribute('d', samples.map((u, i) => { const [x, y] = curve.pos(u); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join(' '));
-      function draw() {
-        const u = Number(slider.value), slope = slopeAt(u) / maxSlope;
-        const [x, y] = curve.pos(u), [dx, dy] = curve.dir(u);
-        const len = Math.hypot(dx, dy) || 1, hx = 48 * dx / len, hy = 48 * dy / len;
-        const flat = Math.abs(slope) < .025;
-        const colour = flat ? '#2563eb' : slope > 0 ? '#15803d' : '#dc2626';
-        const t = q('.te-tangent');
-        t.setAttribute('x1', x - hx); t.setAttribute('y1', y - hy); t.setAttribute('x2', x + hx); t.setAttribute('y2', y + hy);
-        t.setAttribute('stroke', colour);
-        q('.te-point').setAttribute('cx', x); q('.te-point').setAttribute('cy', y);
-        // At a flat point, rising just before means a peak; falling just before means a trough.
-        const before = slopeAt(Math.max(0, u - .03));
-        const where = before > 0 ? 'peak' : 'trough';
-        const r = q('.te-readout');
-        r.setAttribute('fill', colour);
-        r.textContent = flat ? `Slope 0: turning point (${where})` : `Slope ${slope > 0 ? '+' : '−'}${Math.abs(slope).toFixed(2)}`;
-        slider.style.setProperty('--position', `${u * 100}%`);
-        slider.setAttribute('aria-valuetext', r.textContent);
+    // Add raises the first square, Subtract lowers the second; the blue line shows the gap between them shrinking.
+    (() => {
+      const box = document.querySelector('.add-subtract-widget');
+      if (!box) return;
+      const q = sel => box.querySelector(sel);
+      const SIZE = 56, X1 = 262, X2 = X1 + SIZE, LINE_X = 420;
+      const START_FIRST = 162, START_SECOND = 120, STEP = 7;   // centre heights in SVG units; the gap starts at 42, so the squares overlap by a quarter
+      let first = START_FIRST, second = START_SECOND, shownFirst = first, shownSecond = second, frame = 0;
+      function paint() {
+        q('.as-first').setAttribute('x', X1); q('.as-first').setAttribute('y', shownFirst - SIZE / 2);
+        q('.as-second').setAttribute('x', X2); q('.as-second').setAttribute('y', shownSecond - SIZE / 2);
+        q('.as-guide-first').setAttribute('d', `M${X1 + SIZE / 2} ${shownFirst} H${LINE_X}`);
+        q('.as-guide-second').setAttribute('d', `M${X2 + SIZE / 2} ${shownSecond} H${LINE_X}`);
+        q('.as-gap').setAttribute('d', `M${LINE_X} ${shownFirst} V${shownSecond} M${LINE_X - 6} ${shownFirst} H${LINE_X + 6} M${LINE_X - 6} ${shownSecond} H${LINE_X + 6}`);
       }
+      function animate() {
+        cancelAnimationFrame(frame);
+        const step = () => {
+          shownFirst += (first - shownFirst) * .2; shownSecond += (second - shownSecond) * .2;
+          if (Math.abs(first - shownFirst) < .3 && Math.abs(second - shownSecond) < .3) { shownFirst = first; shownSecond = second; paint(); return; }
+          paint(); frame = requestAnimationFrame(step);
+        };
+        step();
+      }
+      function update() {
+        const closed = first - second <= STEP;   // stop once one more press would close the gap
+        q('.as-add').disabled = closed; q('.as-subtract').disabled = closed;
+        box.setAttribute('aria-description', `Gap in height: ${Math.round((first - second) / STEP)} steps.`);
+        animate();
+      }
+      q('.as-add').addEventListener('click', () => { first -= STEP; update(); });
+      q('.as-subtract').addEventListener('click', () => { second += STEP; update(); });
+      q('.as-reset').addEventListener('click', () => { first = START_FIRST; second = START_SECOND; update(); });
+      paint(); update();
+    })();
+  </script>
+  <script>
+    // Click each green arrow to add it to the square above. The line on the right passes through every point
+    // (a smooth curve through the line's height plus whatever has been added so far), so it updates after each click.
+    document.querySelectorAll('.click-add-widget').forEach(box => {
+      const STEP = +box.dataset.step, AMP = +box.dataset.amp, N = +box.dataset.n;
+      const arrows = [...box.querySelectorAll('.ca-arrow')];
+      const path = box.querySelector('.ca-line-path');
+      // Same proportions as the squares panel (48 units across per point, heights 1:1).
+      const X = u => 30 + 240 * (u + .5) / N, Y = v => 285 - v * (240 / N) / 48;
+      const target = Array(N).fill(0), shown = Array(N).fill(0);
+      const at = k => (k < 0 || k >= N) ? 0 : shown[k];
+      // Catmull-Rom interpolation of the added amounts between the points
+      function added(u) {
+        const k = Math.floor(u), t = u - k;
+        const p0 = at(k - 1), p1 = at(k), p2 = at(k + 1), p3 = at(k + 2);
+        return .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+      }
+      const us = Array.from({ length: 161 }, (_, i) => -.5 + i * N / 160);
+      const drawLine = () => path.setAttribute('d', us.map((u, i) => `${i ? 'L' : 'M'}${X(u).toFixed(1)} ${Y(STEP * (u + .5) + added(u)).toFixed(1)}`).join(' '));
+      // Once every arrow is added, mark the peak and trough of the line (only in widgets with data-mark-turns).
+      const turns = box.querySelector('.ca-turns');
+      function markTurns() {
+        if (!turns) return;
+        const done = arrows.every(a => a.classList.contains('used'));
+        turns.classList.toggle('shown', done);
+        if (!done) return;
+        const v = us.map(u => STEP * (u + .5) + added(u));
+        let peak = -1, trough = -1;
+        for (let i = 1; i < v.length - 1; i++) {
+          if (peak < 0 && v[i] > v[i - 1] && v[i] >= v[i + 1]) peak = i;
+          else if (peak >= 0 && trough < 0 && v[i] < v[i - 1] && v[i] <= v[i + 1]) trough = i;
+        }
+        if (peak < 0 || trough < 0) { turns.classList.remove('shown'); return; }
+        const px = X(us[peak]), py = Y(v[peak]), tx = X(us[trough]), ty = Y(v[trough]);
+        const set = (sel, attrs) => { const el = turns.querySelector(sel); for (const k in attrs) el.setAttribute(k, attrs[k]); };
+        set('.ca-peak-dot', { cx: px, cy: py }); set('.ca-trough-dot', { cx: tx, cy: ty });
+        set('.ca-peak-label', { x: px - 34, y: py - 34 });
+        set('.ca-peak-arrow', { d: `M${px - 30} ${py - 39} Q ${px - 8} ${py - 40} ${px - 4} ${py - 11}` });
+        set('.ca-trough-label', { x: tx - 14, y: ty + 46 });
+        set('.ca-trough-arrow', { d: `M${tx - 10} ${ty + 41} Q ${tx - 2} ${ty + 36} ${tx - 1} ${ty + 12}` });
+      }
+      let frame = 0;
+      function animate() {
+        cancelAnimationFrame(frame);
+        const step = () => {
+          let moving = false;
+          for (let k = 0; k < N; k++) { shown[k] += (target[k] - shown[k]) * .14; if (Math.abs(target[k] - shown[k]) > .05) moving = true; else shown[k] = target[k]; }
+          drawLine();
+          if (moving) frame = requestAnimationFrame(step); else markTurns();
+        };
+        step();
+      }
+      function add(arrow) {
+        if (arrow.classList.contains('used')) return;
+        arrow.classList.add('used');
+        const k = +arrow.dataset.k;
+        target[k] = +arrow.dataset.add;
+        box.querySelector(`.ca-square[data-k="${k}"]`).style.transform = `translateY(${-target[k]}px)`;
+        animate();
+      }
+      arrows.forEach(a => {
+        a.addEventListener('click', () => add(a));
+        a.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); add(a); } });
+      });
+      box.querySelector('.ca-reset').addEventListener('click', () => {
+        arrows.forEach(a => a.classList.remove('used'));
+        box.querySelectorAll('.ca-square').forEach(q => q.style.transform = '');
+        target.fill(0); animate();
+      });
+      drawLine();
+    });
+  </script>
+  <script>
+    // One slider moves along a slow wave, a fast wave and their sum. Each row shows its slope line and value;
+    // the line below shows that the sum's slope is the slow slope plus the fast slope.
+    (() => {
+      const box = document.querySelector('.triple-slope-explorer');
+      if (!box) return;
+      const TAU = 2 * Math.PI, SCALE = 2 * Math.PI;   // slopes are shown relative to the slow wave's steepest slope
+      const waves = {
+        slow: { h: u => Math.sin(TAU * u), d: u => TAU * Math.cos(TAU * u), cy: 95 },
+        fast: { h: u => .3 * Math.sin(3 * TAU * u), d: u => .3 * 3 * TAU * Math.cos(3 * TAU * u), cy: 215 },
+      };
+      waves.sum = { h: u => waves.slow.h(u) + waves.fast.h(u), d: u => waves.slow.d(u) + waves.fast.d(u), cy: 345 };
+      const AMP = 50, X = u => 60 + 450 * u;
+      const colourOf = v => Math.abs(v) < .03 ? '#2563eb' : v > 0 ? '#15803d' : '#dc2626';
+      const fmt = v => Math.abs(v) < .005 ? '0.00' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}`;
+      const span = (v, text) => `<span style="color:${colourOf(v)};font-weight:500">${text ?? fmt(v)}</span>`;
+      const slider = box.querySelector('.ts-slider');
+      for (const key in waves) {
+        const w = waves[key], row = box.querySelector(`[data-row="${key}"]`);
+        row.querySelector('.ts-curve').setAttribute('d', Array.from({ length: 401 }, (_, i) => `${i ? 'L' : 'M'}${X(i / 400).toFixed(1)} ${(w.cy - AMP * w.h(i / 400)).toFixed(1)}`).join(' '));
+        w.row = row;
+      }
+      function draw() {
+        const u = Number(slider.value), x = X(u);
+        box.querySelector('.ts-cursor').setAttribute('x1', x); box.querySelector('.ts-cursor').setAttribute('x2', x);
+        const slope = {};
+        for (const key in waves) {
+          const w = waves[key], y = w.cy - AMP * w.h(u), d = w.d(u);
+          const ang = Math.atan2(-AMP * d, 450), hx = 30 * Math.cos(ang), hy = 30 * Math.sin(ang);
+          const t = w.row.querySelector('.ts-tangent');
+          t.setAttribute('x1', x - hx); t.setAttribute('y1', y - hy); t.setAttribute('x2', x + hx); t.setAttribute('y2', y + hy);
+          slope[key] = d / SCALE;
+          t.setAttribute('stroke', colourOf(slope[key]));
+          const p = w.row.querySelector('.ts-point'); p.setAttribute('cx', x); p.setAttribute('cy', y);
+          const r = w.row.querySelector('.ts-readout');
+          r.textContent = `slope ${fmt(slope[key])}`; r.setAttribute('fill', colourOf(slope[key]));
+        }
+        box.querySelector('.ts-equation').innerHTML = `Sum’s slope: ${span(slope.slow)} + ${span(slope.fast)} = ${span(slope.sum)}`;
+        slider.style.setProperty('--position', `${u * 100}%`);
+        slider.setAttribute('aria-valuetext', `Slow slope ${fmt(slope.slow)}, fast slope ${fmt(slope.fast)}, sum slope ${fmt(slope.sum)}`);
+      }
+      slider.value = .1;
       slider.addEventListener('input', draw);
       draw();
-    });
+    })();
   </script>
   <script src="g-nav.js"></script>
 </body>

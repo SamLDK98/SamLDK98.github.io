@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oscillations in Height | Fourier Transform | Sam Kirwan</title>
+  <meta name="description" content="What it takes for a height to oscillate: reversals, slope and turning points." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --ink: #0c0c0c;
+      --ink-body: #1f1f1f;
+      --ink-soft: rgba(12, 12, 12, 0.54);
+      --hair: rgba(12, 12, 12, 0.11);
+      --surface: #f7f7f6;
+      --pill: #f1f1ef;
+      --accent: #e06d10;
+      --ok: #15803d;
+    }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Golos Text", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 86rem;
+      margin: 0 auto;
+      padding: clamp(3rem, 7.5vh, 5.5rem) clamp(1.5rem, 4.5vw, 4rem);
+    }
+
+    header {
+      margin-bottom: clamp(4.5rem, 11vh, 7.5rem);
+    }
+
+    h1 {
+      font-weight: 400;
+      font-size: clamp(2.4rem, 4.8vw, 4.15rem);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      text-wrap: balance;
+      max-width: 24ch;
+    }
+
+    /* Wide 2-column gallery spreads: readable prose left, spacious frameless interactive visual right */
+    .spread {
+      display: grid;
+      grid-template-columns: minmax(19rem, 0.78fr) minmax(28rem, 1.35fr);
+      gap: clamp(2rem, 5vw, 5.5rem);
+      align-items: start;
+    }
+    .spread + .spread {
+      margin-top: clamp(3.5rem, 8vh, 5.5rem);
+    }
+
+    .prose p {
+      font-size: clamp(1.04rem, 1.2vw, 1.15rem);
+      line-height: 1.68;
+      color: var(--ink-body);
+      letter-spacing: -0.008em;
+    }
+    .prose p + p {
+      margin-top: 1.15rem;
+    }
+
+    .visual {
+      min-width: 0;
+    }
+
+    figure {
+      margin: 0;
+      width: 100%;
+    }
+    figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .section-break {
+      margin-top: clamp(5rem, 11vh, 8rem);
+      margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
+      scroll-margin-top: 2rem;
+    }
+    .section-break h2 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.7vw, 2.25rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .section-break.sub { margin-top: clamp(4rem, 9vh, 6rem); }
+    .section-break + .section-break.sub { margin-top: 0; }
+    .section-break h3 {
+      font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    /* Minimal thin sliders matching pure-white gallery theme */
+    .workshop-slider {
+      appearance: none;
+      -webkit-appearance: none;
+      display: block;
+      width: min(22rem, 88%);
+      height: 36px;
+      padding: 0;
+      margin: 1.4rem auto 0;
+      background: transparent;
+      cursor: pointer;
+      --accent: #0c0c0c;
+    }
+    .workshop-slider::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) var(--position, 0%), rgba(12, 12, 12, 0.14) var(--position, 0%));
+    }
+    .workshop-slider::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      margin-top: -6px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .workshop-slider:hover::-webkit-slider-thumb { transform: scale(1.14); }
+    .workshop-slider::-moz-range-track {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(12, 12, 12, 0.14);
+    }
+    .workshop-slider::-moz-range-progress {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .workshop-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .workshop-slider:hover::-moz-range-thumb { transform: scale(1.14); }
+    .workshop-slider:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 4px; }
+
+    /* Figures: original line black, what is added green or red, the sum orange */
+    .visual svg { display: block; width: 100%; height: auto; overflow: hidden; }
+    .visual svg text { font-family: "Golos Text", sans-serif; }
+    .visual figcaption, .curve-zoom-control { display: block; margin-top: .5rem; text-align: center; color: var(--ink-soft); font-size: .95rem; line-height: 1.45; }
+    .visual > * + * { margin-top: 2rem; }
+    .slope-sign-comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .sloped-wave-representations, .tilted-reference-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .ripple-construction svg text { font-size: 16px; fill: var(--ink-soft); }
+    .displacement-workshop { text-align: center; }
+    .fast-view-toggle {
+      display: block;
+      min-height: 38px;
+      margin: .6rem auto 0;
+      padding: .44rem 1.05rem;
+      border: 1px solid rgba(12, 12, 12, .16);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: .92rem;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .displacement-workshop .fast-view-toggle { display: inline-block; margin: .6rem .25rem 0; }
+    .fast-view-toggle:hover { background: var(--pill); border-color: rgba(12, 12, 12, .35); }
+    .fast-view-toggle:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+    .fast-displacement-mark, .fast-smooth-view { transition: opacity .25s ease; }
+    .fast-smooth-view { opacity: 0; }
+    .fast-wave-smooth .fast-displacement-mark { opacity: 0; }
+    .fast-wave-smooth .fast-smooth-view { opacity: 1; }
+    .derivative-flight-canvas { display: block; width: 100%; height: 370px; }
+    .derivative-flight-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1.25rem; margin-top: 1rem; }
+    .derivative-flight-controls .fast-view-toggle, .derivative-flight-controls .workshop-slider { margin: 0; }
+
+    @media (max-width: 960px) {
+      .spread { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    }
+    @media (max-width: 640px) {
+      .sheet { padding-block: 2.2rem; }
+      .tilted-reference-comparison { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) { .fast-displacement-mark, .fast-smooth-view { transition: none; } }
+    .light-bold { font-weight: 500; }
+    .slope-closeup svg { max-width: 38rem; margin: 0 auto; }
+    .tangent-explorer .workshop-slider { margin-top: .6rem; }
+  </style>
+  <script src="motion-shortcut.js"></script>
+</head>
+<body>
+  <div class="sheet">
+    <header><h1>Oscillations in Height</h1></header>
+    <main>
+        <section class="spread" aria-label="Oscillation in height">
+          <div class="prose">
+            <p>An oscillation in height requires a reversal from rising to falling, followed by a reversal back to rising.</p>
+          </div>
+          <div class="visual">
+      <figure class="height-oscillation">
+        <svg viewBox="0 20 640 210" role="img" aria-labelledby="height-osc-title height-osc-description">
+          <title id="height-osc-title">An oscillation in height</title>
+          <desc id="height-osc-description">One cycle of a sinusoid: it rises from the middle to a peak, falls to a trough, then rises back to the middle. The peak and the trough are marked with points, each labelled turning point.</desc>
+          <defs>
+            <marker id="tp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          <path d="M120.0 122.0 L121.7 120.7 L123.3 119.4 L125.0 118.1 L126.7 116.8 L128.3 115.5 L130.0 114.2 L131.7 112.9 L133.3 111.6 L135.0 110.3 L136.7 109.1 L138.3 107.8 L140.0 106.5 L141.7 105.3 L143.3 104.1 L145.0 102.9 L146.7 101.7 L148.3 100.5 L150.0 99.3 L151.7 98.1 L153.3 97.0 L155.0 95.9 L156.7 94.8 L158.3 93.7 L160.0 92.6 L161.7 91.6 L163.3 90.5 L165.0 89.5 L166.7 88.5 L168.3 87.6 L170.0 86.6 L171.7 85.7 L173.3 84.8 L175.0 84.0 L176.7 83.1 L178.3 82.3 L180.0 81.5 L181.7 80.8 L183.3 80.1 L185.0 79.4 L186.7 78.7 L188.3 78.1 L190.0 77.4 L191.7 76.9 L193.3 76.3 L195.0 75.8 L196.7 75.3 L198.3 74.9 L200.0 74.4 L201.7 74.1 L203.3 73.7 L205.0 73.4 L206.7 73.1 L208.3 72.8 L210.0 72.6 L211.7 72.4 L213.3 72.3 L215.0 72.2 L216.7 72.1 L218.3 72.0 L220.0 72.0 L221.7 72.0 L223.3 72.1 L225.0 72.2 L226.7 72.3 L228.3 72.4 L230.0 72.6 L231.7 72.8 L233.3 73.1 L235.0 73.4 L236.7 73.7 L238.3 74.1 L240.0 74.4 L241.7 74.9 L243.3 75.3 L245.0 75.8 L246.7 76.3 L248.3 76.9 L250.0 77.4 L251.7 78.1 L253.3 78.7 L255.0 79.4 L256.7 80.1 L258.3 80.8 L260.0 81.5 L261.7 82.3 L263.3 83.1 L265.0 84.0 L266.7 84.8 L268.3 85.7 L270.0 86.6 L271.7 87.6 L273.3 88.5 L275.0 89.5 L276.7 90.5 L278.3 91.6 L280.0 92.6 L281.7 93.7 L283.3 94.8 L285.0 95.9 L286.7 97.0 L288.3 98.1 L290.0 99.3 L291.7 100.5 L293.3 101.7 L295.0 102.9 L296.7 104.1 L298.3 105.3 L300.0 106.5 L301.7 107.8 L303.3 109.1 L305.0 110.3 L306.7 111.6 L308.3 112.9 L310.0 114.2 L311.7 115.5 L313.3 116.8 L315.0 118.1 L316.7 119.4 L318.3 120.7 L320.0 122.0 L321.7 123.3 L323.3 124.6 L325.0 125.9 L326.7 127.2 L328.3 128.5 L330.0 129.8 L331.7 131.1 L333.3 132.4 L335.0 133.7 L336.7 134.9 L338.3 136.2 L340.0 137.5 L341.7 138.7 L343.3 139.9 L345.0 141.1 L346.7 142.3 L348.3 143.5 L350.0 144.7 L351.7 145.9 L353.3 147.0 L355.0 148.1 L356.7 149.2 L358.3 150.3 L360.0 151.4 L361.7 152.4 L363.3 153.5 L365.0 154.5 L366.7 155.5 L368.3 156.4 L370.0 157.4 L371.7 158.3 L373.3 159.2 L375.0 160.0 L376.7 160.9 L378.3 161.7 L380.0 162.5 L381.7 163.2 L383.3 163.9 L385.0 164.6 L386.7 165.3 L388.3 165.9 L390.0 166.6 L391.7 167.1 L393.3 167.7 L395.0 168.2 L396.7 168.7 L398.3 169.1 L400.0 169.6 L401.7 169.9 L403.3 170.3 L405.0 170.6 L406.7 170.9 L408.3 171.2 L410.0 171.4 L411.7 171.6 L413.3 171.7 L415.0 171.8 L416.7 171.9 L418.3 172.0 L420.0 172.0 L421.7 172.0 L423.3 171.9 L425.0 171.8 L426.7 171.7 L428.3 171.6 L430.0 171.4 L431.7 171.2 L433.3 170.9 L435.0 170.6 L436.7 170.3 L438.3 169.9 L440.0 169.6 L441.7 169.1 L443.3 168.7 L445.0 168.2 L446.7 167.7 L448.3 167.1 L450.0 166.6 L451.7 165.9 L453.3 165.3 L455.0 164.6 L456.7 163.9 L458.3 163.2 L460.0 162.5 L461.7 161.7 L463.3 160.9 L465.0 160.0 L466.7 159.2 L468.3 158.3 L470.0 157.4 L471.7 156.4 L473.3 155.5 L475.0 154.5 L476.7 153.5 L478.3 152.4 L480.0 151.4 L481.7 150.3 L483.3 149.2 L485.0 148.1 L486.7 147.0 L488.3 145.9 L490.0 144.7 L491.7 143.5 L493.3 142.3 L495.0 141.1 L496.7 139.9 L498.3 138.7 L500.0 137.5 L501.7 136.2 L503.3 134.9 L505.0 133.7 L506.7 132.4 L508.3 131.1 L510.0 129.8 L511.7 128.5 L513.3 127.2 L515.0 125.9 L516.7 124.6 L518.3 123.3 L520.0 122.0" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <g stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.4" fill="none" marker-end="url(#tp-arrow)">
+            <path d="M312 42 Q 260 40 232 64"/>
+            <path d="M328 202 Q 380 204 408 180"/>
+          </g>
+          <g fill="var(--ink)">
+            <circle cx="220.0" cy="72.0" r="6.5" stroke="#ffffff" stroke-width="2"/>
+            <circle cx="420.0" cy="172.0" r="6.5" stroke="#ffffff" stroke-width="2"/>
+          </g>
+          <g fill="var(--ink)" style="font: 500 17px 'Golos Text', sans-serif">
+            <text x="318" y="47">turning point</text>
+            <text x="322" y="207" text-anchor="end">turning point</text>
+          </g>
+        </svg>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Zooming in on a reversal">
+          <div class="prose">
+            <p>Imagine zooming in around one of these reversals. We would see points increasing in height (on the y-axis) as we move forward in time (on the x-axis).</p>
+          </div>
+          <div class="visual">
+      <figure class="rising-squares">
+        <svg viewBox="0 60 640 125" role="img" aria-label="Four green squares climbing from left to right. Each is higher than the one before it">
+          <rect x="148" y="153" width="24" height="24" fill="#15803d"/>
+          <rect x="198" y="128" width="24" height="24" fill="#15803d"/>
+          <rect x="248" y="103" width="24" height="24" fill="#15803d"/>
+          <rect x="298" y="78" width="24" height="24" fill="#15803d"/>
+        </svg>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="The slope">
+          <div class="prose">
+            <p>The height difference from one point to the next, per unit of time, is the <strong>slope</strong>.</p>
+            <p>When the slope points upwards, it is positive: as time passes the height increases.</p>
+          </div>
+          <div class="visual">
+      <figure class="slope-closeup">
+        <svg viewBox="150 45 500 195" role="img" aria-label="Two green squares, the second higher, with blue points at their centres joined by a blue line. A right triangle beneath the line shows one unit of time along the bottom and the height difference up the side.">
+          <rect x="220" y="110" width="60" height="60" fill="#15803d" fill-opacity=".28"/>
+          <rect x="360" y="75" width="60" height="60" fill="#15803d" fill-opacity=".28"/>
+          <path d="M250 140 L390 140 L390 105 Z" fill="#2563eb" fill-opacity=".08"/>
+          <path d="M250 140 H390" stroke="var(--ink)" stroke-width="1.6"/>
+          <path d="M390 140 V105" stroke="var(--ink)" stroke-width="1.6"/>
+          <path d="M250 140 L390 105" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>
+          <g fill="#2563eb"><circle cx="250" cy="140" r="5"/><circle cx="390" cy="105" r="5"/></g>
+          <g fill="var(--ink)" style="font: 15px 'Golos Text', sans-serif">
+            <text x="320" y="196" text-anchor="middle">1 unit of time</text>
+            <text x="432" y="127">height difference</text>
+          </g>
+        </svg>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="A reversal">
+          <div class="prose">
+            <p>A reversal occurs when a point follows that is below the height of the previous point.</p>
+          </div>
+          <div class="visual">
+      <figure class="rising-level-falling-squares">
+        <svg viewBox="0 60 640 125" role="img" aria-label="Four green squares climb, then a red square. The red square is lower than the green square before it">
+          <rect x="148" y="153" width="24" height="24" fill="#15803d"/>
+          <rect x="198" y="128" width="24" height="24" fill="#15803d"/>
+          <rect x="248" y="103" width="24" height="24" fill="#15803d"/>
+          <rect x="298" y="78" width="24" height="24" fill="#15803d"/>
+          <rect x="348" y="103" width="24" height="24" fill="#dc2626"/>
+        </svg>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="A negative slope">
+          <div class="prose">
+            <p>The slope is now negative: as time passes the height decreases.</p>
+          </div>
+          <div class="visual">
+      <figure class="slope-closeup">
+        <svg viewBox="150 45 500 195" role="img" aria-label="A higher green square followed by a lower red square, with blue points at their centres joined by a blue line. A right triangle beneath the line shows one unit of time along the bottom and the height difference (negative) up the side.">
+          <rect x="220" y="75" width="60" height="60" fill="#15803d" fill-opacity=".28"/>
+          <rect x="360" y="110" width="60" height="60" fill="#dc2626" fill-opacity=".28"/>
+          <path d="M250 105 L390 105 L390 140 Z" fill="#2563eb" fill-opacity=".08"/>
+          <path d="M250 105 H390" stroke="var(--ink)" stroke-width="1.6"/>
+          <path d="M390 105 V140" stroke="var(--ink)" stroke-width="1.6"/>
+          <path d="M250 105 L390 140" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>
+          <g fill="#2563eb"><circle cx="250" cy="105" r="5"/><circle cx="390" cy="140" r="5"/></g>
+          <g fill="var(--ink)" style="font: 15px 'Golos Text', sans-serif">
+            <text x="320" y="64" text-anchor="middle">1 unit of time</text>
+            <text x="432" y="127">height difference (negative)</text>
+          </g>
+        </svg>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="The slope changes sign at the peak">
+          <div class="prose">
+            <p>So another way to think about an oscillation on a graph is the slope switching signs.</p>
+            <p>We can imagine a hypothetical point at which the height is neither increasing nor decreasing as the turning point itself. This point is also the <strong>peak</strong> of the graph.</p>
+          </div>
+          <div class="visual">
+      <figure class="tangent-explorer" data-curve="peak">
+        <svg viewBox="0 0 640 300" role="img" aria-label="A curve rising to a peak and falling. Slide a point along it: its slope line is green and positive while the curve rises, zero at the peak, and red and negative as it falls.">
+          <path d="M60 30 V270 H590" fill="none" stroke="var(--ink-soft)" stroke-width="1"/>
+          <g fill="var(--ink-soft)" style="font: 16px 'Golos Text', sans-serif"><text x="60" y="20">Height</text><text x="590" y="292" text-anchor="end">Time</text></g>
+          <path class="te-curve" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line class="te-tangent" stroke-width="3" stroke-linecap="round"/>
+          <circle class="te-point" r="6" fill="var(--ink)" stroke="#ffffff" stroke-width="2"/>
+          <text class="te-readout" x="590" y="20" text-anchor="end" style="font: 500 18px 'Golos Text', sans-serif"></text>
+        </svg>
+        <input class="workshop-slider te-slider" type="range" min="0" max="1" step=".001" value=".12" autocomplete="off" aria-label="Move the point and its slope along the curve"/>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="The trough">
+          <div class="prose">
+            <p>Imagine the curve then starts falling. Each point is at a lesser height than the point that precedes it.</p>
+            <p>A second reversal occurs when a point follows that is greater in height than the point that preceded it. The lowest point before the second reversal is called the <strong>trough</strong>.</p>
+          </div>
+          <div class="visual">
+      <figure class="full-square-oscillation">
+        <svg viewBox="0 60 640 125" role="img" aria-label="Green squares climb, red squares fall, then one green square rises. The final green square is higher than the red square before it, the second reversal">
+          <rect x="148" y="153" width="24" height="24" fill="#15803d"/>
+          <rect x="198" y="128" width="24" height="24" fill="#15803d"/>
+          <rect x="248" y="103" width="24" height="24" fill="#15803d"/>
+          <rect x="298" y="78" width="24" height="24" fill="#15803d"/>
+          <rect x="348" y="103" width="24" height="24" fill="#dc2626"/>
+          <rect x="398" y="128" width="24" height="24" fill="#dc2626"/>
+          <rect x="448" y="153" width="24" height="24" fill="#dc2626"/>
+          <rect x="498" y="128" width="24" height="24" fill="#15803d"/>
+        </svg>
+      </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="The slope over a full cycle">
+          <div class="prose">
+            <p>Again, we can think about this in terms of the slope changing from negative to positive, with a slope of 0 at the trough.</p>
+            <p>Next, let’s see how adding waves can produce a reversal like the one above.</p>
+          </div>
+          <div class="visual">
+      <figure class="tangent-explorer" data-curve="dip">
+        <svg viewBox="0 0 640 300" role="img" aria-label="A curve that rises overall but dips once along the way. Slide a point along it: the slope is positive while rising, zero at the small peak, negative through the dip, zero at the trough, then positive again.">
+          <path d="M60 30 V270 H590" fill="none" stroke="var(--ink-soft)" stroke-width="1"/>
+          <g fill="var(--ink-soft)" style="font: 16px 'Golos Text', sans-serif"><text x="60" y="20">Height</text><text x="590" y="292" text-anchor="end">Time</text></g>
+          <path class="te-curve" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line class="te-tangent" stroke-width="3" stroke-linecap="round"/>
+          <circle class="te-point" r="6" fill="var(--ink)" stroke="#ffffff" stroke-width="2"/>
+          <text class="te-readout" x="590" y="20" text-anchor="end" style="font: 500 18px 'Golos Text', sans-serif"></text>
+        </svg>
+        <input class="workshop-slider te-slider" type="range" min="0" max="1" step=".001" value=".12" autocomplete="off" aria-label="Move the point and its slope along the curve"/>
+      </figure>
+          </div>
+        </section>
+
+    </main>
+  </div>
+  <script>
+    // Slide a point along a curve and show its slope: green and positive while rising, blue at 0, red and negative while falling.
+    // Each curve gives its position and direction (in SVG units) at u, from 0 to 1 along the slider.
+    function sineCurve(cycles, mid, amp) {
+      const k = 2 * Math.PI * cycles;
+      return { pos: u => [60 + 530 * u, mid - amp * Math.sin(k * u)], dir: u => [530, -amp * k * Math.cos(k * u)] };
+    }
+    function bezierCurve(segments, breaks) {
+      // Piecewise cubic Bézier; breaks are the slider positions where each segment ends.
+      const locate = u => {
+        let start = 0;
+        for (let n = 0; n < segments.length; n++) {
+          const end = breaks[n];
+          if (u <= end || n === segments.length - 1) return [segments[n], (u - start) / (end - start), end - start];
+          start = end;
+        }
+      };
+      const at = (P, t, axis) => { const v = 1 - t; return v*v*v*P[0][axis] + 3*v*v*t*P[1][axis] + 3*v*t*t*P[2][axis] + t*t*t*P[3][axis]; };
+      const d = (P, t, axis) => { const v = 1 - t; return 3 * (v*v*(P[1][axis]-P[0][axis]) + 2*v*t*(P[2][axis]-P[1][axis]) + t*t*(P[3][axis]-P[2][axis])); };
+      return {
+        pos: u => { const [P, t] = locate(u); return [at(P, t, 0), at(P, t, 1)]; },
+        dir: u => { const [P, t, span] = locate(u); return [d(P, t, 0) / span, d(P, t, 1) / span]; }
+      };
+    }
+    const CURVES = {
+      peak: () => sineCurve(.5, 245, 180),
+      cycle: () => sineCurve(1, 150, 100),
+      dip: () => bezierCurve([
+        [[90,235],[145,220],[225,135],[285,135]],
+        [[285,135],[309,135],[321,160],[345,160]],
+        [[345,160],[390,160],[480,80],[570,55]]
+      ], [.4, .6, 1])
+    };
+    document.querySelectorAll('.tangent-explorer').forEach(box => {
+      const curve = CURVES[box.dataset.curve]();
+      const q = sel => box.querySelector(sel), slider = q('.te-slider');
+      const slopeAt = u => { const [dx, dy] = curve.dir(u); return -dy / dx; };   // up is positive
+      const samples = Array.from({ length: 501 }, (_, i) => i / 500);
+      const maxSlope = Math.max(...samples.map(u => Math.abs(slopeAt(u))));
+      q('.te-curve').setAttribute('d', samples.map((u, i) => { const [x, y] = curve.pos(u); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join(' '));
+      function draw() {
+        const u = Number(slider.value), slope = slopeAt(u) / maxSlope;
+        const [x, y] = curve.pos(u), [dx, dy] = curve.dir(u);
+        const len = Math.hypot(dx, dy) || 1, hx = 48 * dx / len, hy = 48 * dy / len;
+        const flat = Math.abs(slope) < .025;
+        const colour = flat ? '#2563eb' : slope > 0 ? '#15803d' : '#dc2626';
+        const t = q('.te-tangent');
+        t.setAttribute('x1', x - hx); t.setAttribute('y1', y - hy); t.setAttribute('x2', x + hx); t.setAttribute('y2', y + hy);
+        t.setAttribute('stroke', colour);
+        q('.te-point').setAttribute('cx', x); q('.te-point').setAttribute('cy', y);
+        // At a flat point, rising just before means a peak; falling just before means a trough.
+        const before = slopeAt(Math.max(0, u - .03));
+        const where = before > 0 ? 'peak' : 'trough';
+        const r = q('.te-readout');
+        r.setAttribute('fill', colour);
+        r.textContent = flat ? `Slope 0: turning point (${where})` : `Slope ${slope > 0 ? '+' : '−'}${Math.abs(slope).toFixed(2)}`;
+        slider.style.setProperty('--position', `${u * 100}%`);
+        slider.setAttribute('aria-valuetext', r.textContent);
+      }
+      slider.addEventListener('input', draw);
+      draw();
+    });
+  </script>
+  <script src="g-nav.js"></script>
+</body>
+</html>
