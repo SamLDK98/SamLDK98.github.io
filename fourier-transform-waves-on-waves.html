@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waves Riding on Waves | Fourier Transform | Sam Kirwan</title>
+  <meta name="description" content="Zoom into a rising curve and level it to reveal the smaller waves riding on its side." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --ink: #0c0c0c;
+      --ink-body: #1f1f1f;
+      --ink-soft: rgba(12, 12, 12, 0.54);
+      --hair: rgba(12, 12, 12, 0.11);
+      --surface: #f7f7f6;
+      --pill: #f1f1ef;
+      --accent: #e06d10;
+      --ok: #15803d;
+      --neg: #dc2626;
+    }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Golos Text", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 86rem;
+      margin: 0 auto;
+      padding: clamp(3rem, 7.5vh, 5.5rem) clamp(1.5rem, 4.5vw, 4rem);
+    }
+
+    header {
+      margin-bottom: clamp(4.5rem, 11vh, 7.5rem);
+    }
+
+    h1 {
+      font-weight: 400;
+      font-size: clamp(2.4rem, 4.8vw, 4.15rem);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      text-wrap: balance;
+      max-width: 24ch;
+    }
+
+    /* Wide 2-column gallery spreads: readable prose left, spacious frameless interactive visual right */
+    .spread {
+      display: grid;
+      grid-template-columns: minmax(19rem, 0.78fr) minmax(28rem, 1.35fr);
+      gap: clamp(2rem, 5vw, 5.5rem);
+      align-items: start;
+    }
+    .spread + .spread {
+      margin-top: clamp(3.5rem, 8vh, 5.5rem);
+    }
+
+    .prose p {
+      font-size: clamp(1.04rem, 1.2vw, 1.15rem);
+      line-height: 1.68;
+      color: var(--ink-body);
+      letter-spacing: -0.008em;
+    }
+    .prose p + p {
+      margin-top: 1.15rem;
+    }
+
+    .visual {
+      min-width: 0;
+    }
+
+    figure {
+      margin: 0;
+      width: 100%;
+    }
+    figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Figures: original waves black, the sum orange, slopes green / red / blue */
+    figure text { font-family: "Golos Text", sans-serif; font-size: 15px; fill: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .axis { fill: none; stroke: var(--ink); stroke-opacity: .3; stroke-width: 1.2; }
+    .wave { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .sum { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .chord { stroke: var(--ink); stroke-opacity: .6; stroke-width: 1.5; stroke-dasharray: 5 5; }
+    .tangent { stroke-width: 3; stroke-linecap: round; }
+    .point { fill: var(--ink); stroke: #ffffff; stroke-width: 2; }
+    .cursor { stroke: var(--ink); stroke-opacity: .25; stroke-width: 1.2; stroke-dasharray: 3 4; }
+    .next-stretch { fill: var(--accent); fill-opacity: .13; }
+    figure .readout { font-weight: 500; font-size: 17px; }
+    figure .op { font-size: 24px; fill: var(--ink); }
+    .view-toggle {
+      min-height: 38px; margin-top: .5rem; padding: .44rem 1.05rem; border: 1px solid rgba(12, 12, 12, .16); border-radius: 999px;
+      background: #ffffff; color: var(--ink); font: inherit; font-size: .92rem; font-weight: 500; letter-spacing: -.01em; line-height: 1.2;
+      cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .view-toggle:hover { border-color: rgba(12, 12, 12, .35); background: var(--pill); }
+    .view-toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .view-toggle:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+    .stepper .prose a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+
+    /* Thin slider, matching the other Fourier pages */
+    .workshop-slider { appearance: none; -webkit-appearance: none; display: block; width: min(18rem, 80%); height: 36px; padding: 0; margin: 1rem auto 0; background: transparent; cursor: pointer; }
+    .workshop-slider::-webkit-slider-runnable-track { height: 3px; border-radius: 999px; background: linear-gradient(to right, var(--ink) var(--position, 0%), rgba(12, 12, 12, 0.14) var(--position, 0%)); }
+    .workshop-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 15px; height: 15px; margin-top: -6px; border: 2px solid #ffffff; border-radius: 50%; background: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+    .workshop-slider::-moz-range-track { height: 3px; border-radius: 999px; background: rgba(12, 12, 12, 0.14); }
+    .workshop-slider::-moz-range-progress { height: 3px; border-radius: 999px; background: var(--ink); }
+    .workshop-slider::-moz-range-thumb { width: 15px; height: 15px; border: 2px solid #ffffff; border-radius: 50%; background: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+    .workshop-slider:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 4px; }
+
+    /* ---- One step at a time ---- */
+    /* Small title, so each step gets the screen */
+    header { margin-bottom: clamp(1.5rem, 4vh, 2.75rem); }
+    header h1 { font-size: clamp(1.5rem, 2.2vw, 1.9rem); letter-spacing: -0.03em; }
+    /* One screen-tall column: title and progress, then the step fills what's left above the arrows */
+    .sheet { height: 100svh; min-height: 34rem; display: flex; flex-direction: column; padding-top: clamp(1.5rem, 4vh, 2.5rem); padding-bottom: 0; }
+    .sheet > header { flex: none; }
+    .stepper { flex: 1 1 auto; min-height: 0; padding-bottom: 6.5rem; }
+    .stepper > .spread { display: none; margin-top: 0; }
+
+    /* Each step fills the screen between the title and the arrows: text centred on top,
+       and the figure takes whatever height is left, so longer text means a smaller figure, never one off screen. */
+    .stepper > .spread.is-current {
+      display: flex; flex-direction: column; align-items: center; gap: clamp(1.25rem, 3.5vh, 2.5rem);
+      height: 100%;
+      animation: step-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .stepper .prose { flex: none; max-width: 46rem; text-align: center; }
+    .stepper .prose p { font-size: clamp(1.15rem, 1.6vw, 1.45rem); line-height: 1.5; letter-spacing: -0.012em; }
+    .stepper .prose p + p { margin-top: 0.7rem; }
+    .stepper .visual { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 72rem; display: flex; }
+    .stepper figure { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+    .stepper figure > svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; max-width: none; margin: 0; }
+    .stepper figure > :not(svg) { flex: none; }
+    .stepper.going-back > .spread.is-current { animation-name: step-in-back; }
+    @keyframes step-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+    @keyframes step-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .stepper > .spread.is-current { animation: none; } }
+
+    /* Progress: one segment per step, filled up to the current one; its takeaway is shown below */
+    .progress { margin-top: 1.1rem; max-width: 46rem; }
+    .progress-track { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
+    .progress-track li { flex: 1 1 0; }
+    .progress-track button {
+      display: block; width: 100%; height: 20px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative;
+    }
+    .progress-track button::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 4px; border-radius: 999px;
+      background: rgba(12, 12, 12, 0.12); transition: background 0.25s ease, transform 0.2s ease;
+    }
+    .progress-track button.done::before { background: rgba(12, 12, 12, 0.45); }
+    .progress-track button[aria-current="step"]::before { background: var(--ink); }
+    .progress-track button:hover::before { transform: scaleY(1.6); }
+    .progress-track button:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+    .progress-label { margin-top: 0.35rem; font-size: 0.95rem; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; min-height: 1.5em; transition: color 0.2s ease; }
+    .progress-label .n { color: var(--ink-soft); font-weight: 400; font-variant-numeric: tabular-nums; margin-right: 0.45rem; }
+    .progress-label.preview { color: var(--ink-soft); }
+
+    .step-nav {
+      position: fixed; left: 50%; bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem)); transform: translateX(-50%);
+      display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(12, 12, 12, 0.1); border-radius: 999px; box-shadow: 0 6px 24px rgba(12, 12, 12, 0.08);
+      z-index: 10;
+    }
+    .step-arrow {
+      display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
+      background: transparent; color: var(--ink); cursor: pointer; transition: background 0.18s ease, opacity 0.18s ease;
+    }
+    .step-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .step-arrow:hover { background: var(--pill); }
+    .step-arrow:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    .step-arrow:disabled { opacity: 0.25; cursor: default; background: transparent; }
+
+    @media (max-width: 960px) {
+      .spread { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    }
+    @media (max-width: 640px) {
+      .sheet { padding-block: 2.2rem; }
+    }
+  </style>
+  <script src="motion-shortcut.js"></script>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <h1>Waves Riding on Waves</h1>
+      <nav class="progress" aria-label="Progress through the page">
+        <ol class="progress-track" id="progress-track"></ol>
+        <p class="progress-label" id="progress-label" aria-live="polite"></p>
+      </nav>
+    </header>
+    <main class="stepper" id="stepper">
+        <section class="spread" aria-label="An uneven climb" data-takeaway="Rising, but unevenly">
+          <div class="prose">
+            <p>Here is part of a slow wave with a small, faster wave added to it. Its height never reverses: the slope stays positive the whole way.</p>
+            <p>But the fast wave has not vanished. The curve climbs quickly, then slowly, then quickly again.</p>
+          </div>
+          <div class="visual">
+            <figure class="climb">
+              <svg viewBox="0 0 640 300" role="img" aria-label="An orange curve that rises all the way from left to right, steeper in some places than others. A point slides along it with its slope shown in green, always positive.">
+                <path class="axis" d="M40 30 V270 H610"/><text x="40" y="20">Height</text><text x="610" y="292" text-anchor="end">Time</text>
+                <path class="sum"/><line class="tangent"/><circle class="point" r="6"/>
+                <text class="readout" x="610" y="20" text-anchor="end"></text>
+              </svg>
+              <input class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Move the point and its slope along the curve"/>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Levelling the stretch" data-takeaway="Level the stretch">
+          <div class="prose">
+            <p>Join the two ends with a straight line. Its slope is the <strong>average slope</strong> of the stretch.</p>
+            <p>Now subtract that line from the curve, and stretch what is left to fill the graph. The climb is gone, and a wave appears.</p>
+          </div>
+          <div class="visual">
+            <figure class="level">
+              <svg viewBox="0 0 640 300" role="img" aria-label="The rising curve with a dashed line joining its ends. As the slider moves, the dashed line tilts down to horizontal and the curve becomes a visible ripple with peaks and troughs.">
+                <path class="axis" d="M40 30 V270 H610"/><text x="40" y="20">Height</text><text x="610" y="292" text-anchor="end">Time</text>
+                <line class="chord"/><path class="sum"/>
+              </svg>
+              <input class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Level the stretch by removing its average slope"/>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Faster or slower than average" data-takeaway="Faster or slower than average">
+          <div class="prose">
+            <p>Where the original climbs faster than its average, the levelled curve rises. Where it climbs slower than average, the levelled curve falls.</p>
+            <p>So a fall in the levelled curve does not mean the height fell. It means the height was rising more slowly than average.</p>
+          </div>
+          <div class="visual">
+            <figure class="compare">
+              <svg viewBox="0 0 640 350" role="img" aria-label="The original rising curve above and the levelled curve below, sharing one time axis. A point moves along both. The original slope is always positive; the levelled slope is positive, zero or negative depending on whether the original slope is above, equal to or below the average.">
+                <text x="40" y="18">Original</text><text x="40" y="198">Levelled</text>
+                <path class="axis" d="M40 28 V168 H610 M40 208 V340 H610"/>
+                <line class="cursor" y1="28" y2="340"/>
+                <line class="chord"/><path class="sum top"/><path class="sum low"/>
+                <line class="tangent top"/><line class="tangent low"/>
+                <circle class="point top" r="6"/><circle class="point low" r="6"/>
+                <text class="readout top" x="610" y="18" text-anchor="end"></text>
+                <text class="readout low" x="610" y="198" text-anchor="end"></text>
+              </svg>
+              <input class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Move along the original and levelled curves together"/>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Four waves added together" data-takeaway="Four waves, one curve">
+          <div class="prose">
+            <p>That was one small wave on one slow wave. Now let’s add four, each 8 times faster and 20 times smaller than the one before.</p>
+            <p>In the sum we mostly see the slowest wave, with a hint of the second. The other two are there as well, but far too small to see at this scale.</p>
+          </div>
+          <div class="visual">
+            <figure class="four">
+              <svg viewBox="0 0 640 330" role="img" aria-label="Four waves, each drawn enlarged to the same size, with periods of 512, 64, 8 and 1 seconds and amplitudes of 8000, 400, 20 and 1. Below, their sum over one cycle of the slowest wave, which looks almost like the slowest wave alone."></svg>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Zooming and levelling" data-takeaway="Waves on waves on waves">
+          <div class="prose">
+            <p>Zoom into the shaded stretch of the rising side, then level it. The second wave appears. Zoom into the rising side of that wave and level again, and the third appears, then the fourth.</p>
+            <p>The height is magnified at each step so the curve always fills the graph.</p>
+          </div>
+          <div class="visual">
+            <figure class="zoom" data-zoom="main">
+              <svg viewBox="0 0 640 300" role="img" aria-label="The sum of four waves. Moving the slider zooms into a rising stretch, then levels it to reveal a smaller ripple, three times over. A dashed line joins the ends of the stretch being levelled.">
+                <path class="axis" d="M40 30 V270 H610"/><text x="40" y="20">Height</text><text x="610" y="292" text-anchor="end">Time</text>
+                <rect class="next-stretch" y="30" height="240"/>
+                <line class="chord"/><path class="sum"/>
+                <text class="span" x="40" y="292"></text>
+              </svg>
+              <input class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Zoom into a rising stretch and level it, three times"/>
+              <button type="button" class="view-toggle" aria-pressed="false">Original height</button>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Zooming is not differentiating" data-takeaway="Not one derivative per zoom">
+          <div class="prose">
+            <p>Each levelled zoom shows height relative to a local straight line. It does not take us one derivative deeper.</p>
+            <p>Taking a derivative makes every faster wave stronger at once, across the whole curve. Here the slope already shows ripples on ripples, without any levelling. (See <a href="fourier-transform-successive-rates-of-change.html">Successive Rates of Change</a>.)</p>
+          </div>
+          <div class="visual">
+            <figure class="slope-view">
+              <svg viewBox="0 0 640 350" role="img" aria-label="Above, the height of the four-wave sum over a rising stretch, climbing almost smoothly. Below, its slope over the same stretch, always positive, with large ripples carrying smaller ripples.">
+                <text x="40" y="18">Height</text><text x="40" y="173">Slope</text>
+                <path class="axis" d="M40 28 V143 H610 M40 183 V335 H610"/>
+                <path class="sum top"/><path class="wave low"/>
+                <text x="32" y="340" text-anchor="end">0</text>
+              </svg>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Past the fastest wave" data-takeaway="The ripples run out">
+          <div class="prose">
+            <p>Does this go on forever? Not with four waves. This is the fastest one.</p>
+            <p>Zoom in past it and there is no smaller wave to find. Levelling leaves a single bend, with no new ripple. At its original height, the stretch is almost a straight line.</p>
+          </div>
+          <div class="visual">
+            <figure class="zoom" data-zoom="end">
+              <svg viewBox="0 0 640 300" role="img" aria-label="Starting from the fastest ripple, the slider zooms into a small part of it and levels it, leaving a single smooth arch.">
+                <path class="axis" d="M40 30 V270 H610"/><text x="40" y="20">Height</text><text x="610" y="292" text-anchor="end">Time</text>
+                <rect class="next-stretch" y="30" height="240"/>
+                <line class="chord"/><path class="sum"/>
+                <text class="span" x="40" y="292"></text>
+              </svg>
+              <input class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Zoom in past the fastest wave and level the stretch"/>
+              <button type="button" class="view-toggle" aria-pressed="false">Original height</button>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="Adding waves without end" data-takeaway="Always another ripple">
+          <div class="prose">
+            <p>If we kept adding waves by the same rule, 8 times faster and 20 times smaller, there would always be another one waiting.</p>
+            <p>Every levelled zoom would look much like the last.</p>
+          </div>
+          <div class="visual">
+            <figure class="zoom" data-zoom="endless">
+              <svg viewBox="0 0 640 300" role="img" aria-label="A sum of many waves built by the same rule. Each of seven zooms reveals another ripple of nearly the same shape.">
+                <path class="axis" d="M40 30 V270 H610"/><text x="40" y="20">Height</text><text x="610" y="292" text-anchor="end">Time</text>
+                <rect class="next-stretch" y="30" height="240"/>
+                <line class="chord"/><path class="sum"/>
+                <text class="span" x="40" y="292"></text>
+              </svg>
+              <input class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Zoom and level seven times"/>
+            </figure>
+          </div>
+        </section>
+
+        <section class="spread" aria-label="A fractal curve" data-takeaway="Steeper at every scale">
+          <div class="prose">
+            <p>So far, levelling was needed because each wave was too gentle to reverse the climb beneath it. Suppose instead each wave is 4 times faster but only 3 times smaller. Now each new wave is steeper than the last.</p>
+            <p>The height itself reverses at smaller and smaller scales, with no levelling needed. Continued forever, this is a <strong>fractal</strong>, known as a Weierstrass function.</p>
+          </div>
+          <div class="visual">
+            <figure class="fractal">
+              <svg viewBox="0 0 640 300" role="img" aria-label="A single wave that becomes more and more jagged as faster waves are added, up to five waves.">
+                <path class="axis" d="M40 30 V270 H610"/><text x="40" y="20">Height</text><text x="610" y="292" text-anchor="end">Time</text>
+                <path class="sum" style="stroke-width:1.6"/>
+                <text class="readout" x="610" y="20" text-anchor="end"></text>
+              </svg>
+              <input class="workshop-slider" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Add faster waves one at a time"/>
+            </figure>
+          </div>
+        </section>
+    </main>
+    <nav class="step-nav" aria-label="Step through the page">
+      <button type="button" class="step-arrow" id="step-prev" aria-label="Previous step (J or left arrow)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
+      </button>
+      <button type="button" class="step-arrow" id="step-next" aria-label="Next step (K or right arrow)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg>
+      </button>
+    </nav>
+  </div>
+  <script>
+    // ---- The curve ----
+    // Each wave is 8 times faster and 20 times smaller than the one before, so its steepest slope is 8/20 = 0.4 of the last.
+    // centre(k) is a moment when wave k climbs fastest. Each is placed a little to one side of the last,
+    // so every zoom lands on the rising side of the wave it just revealed.
+    function makeWaves(count) {
+      const FAST = 8, SMALL = 20, SHIFT = .5;
+      const period = k => 512 / FAST ** k, amp = k => 8000 / SMALL ** k;
+      const shift = k => (k % 2 ? 1 : -1) * SHIFT * period(k);
+      // Time from centre(b) to centre(a), summed directly so it stays exact at tiny scales.
+      function gap(a, b) {
+        let s = 0;
+        for (let k = Math.min(a, b) + 1; k <= Math.max(a, b); k++) s += shift(k);
+        return a >= b ? s : -s;
+      }
+      // Height at centre(ref) + u, measured from the height at centre(ref).
+      function height(ref, u) {
+        let y = 0;
+        for (let k = 0; k < count; k++) {
+          const w = 2 * Math.PI / period(k), start = w * gap(ref, k), d = w * u;
+          y += amp(k) * 2 * Math.cos(start + d / 2) * Math.sin(d / 2);
+        }
+        return y;
+      }
+      function slope(ref, u) {
+        let s = 0;
+        for (let k = 0; k < count; k++) { const w = 2 * Math.PI / period(k); s += amp(k) * w * Math.cos(w * (gap(ref, k) + u)); }
+        return s;
+      }
+      // View 0 is one whole cycle of the slowest wave. View k shows about two cycles of wave k, on the rising side of wave k - 1.
+      // Past the last wave, the view covers a small bending part of it.
+      function view(k) {
+        if (k === 0) return { ref: 0, mid: .25 * period(0), half: .5 * period(0) };
+        if (k >= count) return { ref: count - 1, mid: .13 * period(count - 1), half: .09 * period(count - 1) };
+        return { ref: k - 1, mid: 0, half: 1.1 * period(k) };
+      }
+      const rise = v => (height(v.ref, v.mid + v.half) - height(v.ref, v.mid - v.half)) / (2 * v.half);
+      return { period, amp, gap, height, slope, view, rise };
+    }
+    // ---- End of the curve ----
+
+    const $ = (box, sel) => box.querySelector(sel);
+    const set = (el, attrs) => { for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); };
+    const clamp01 = x => Math.max(0, Math.min(1, x));
+    const ease = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+    const GREEN = '#15803d', RED = '#dc2626', BLUE = '#2563eb';
+    const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
+    const signed = v => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(1)}`;
+
+    // Sliders begin at the left every time the page is shown.
+    function bindSlider(box, draw) {
+      const s = $(box, '.workshop-slider'), run = () => {
+        s.style.setProperty('--position', `${100 * s.value / s.max}%`);
+        draw(s.value / s.max);
+      };
+      s.addEventListener('input', run);
+      window.addEventListener('pageshow', () => { s.value = 0; run(); });
+      run();
+      return run;
+    }
+    // Fit heights into a vertical band of the drawing.
+    function fit(values, top, bottom) {
+      const lo = Math.min(...values), hi = Math.max(...values), scale = (bottom - top) / (hi - lo);
+      return { y: v => bottom - (v - lo) * scale, scale, span: hi - lo };
+    }
+
+    // ---- Steps 1 to 3: one small wave on one slow wave ----
+    const pair = (() => {
+      const w = makeWaves(2), v = w.view(1), unit = 3 / w.rise(v);   // units chosen so the average slope is 3
+      const at = p => v.mid - v.half + 2 * v.half * p;
+      return {
+        width: 2 * v.half,
+        height: p => unit * (w.height(0, at(p)) - w.height(0, at(0))),
+        slope: p => unit * w.slope(0, at(p)),
+        level: p => unit * (w.height(0, at(p)) - w.height(0, at(0))) - 3 * 2 * v.half * p
+      };
+    })();
+    const P = Array.from({ length: 601 }, (_, i) => i / 600), X0 = 40, X1 = 610;
+    const px = p => X0 + (X1 - X0) * p;
+    function tangent(el, x, y, slope, scaleY) {   // slope in height per unit time
+      const dx = (X1 - X0) / pair.width, dy = -slope * scaleY, n = 42 / Math.hypot(dx, dy);
+      set(el, { x1: x - dx * n, y1: y - dy * n, x2: x + dx * n, y2: y + dy * n });
+    }
+
+    (() => {
+      const box = $(document, '.climb'), f = fit(P.map(pair.height), 45, 258);
+      set($(box, '.sum'), { d: pathOf(P.map(p => [px(p), f.y(pair.height(p))])) });
+      bindSlider(box, s => {
+        const p = .04 + .92 * s, x = px(p), y = f.y(pair.height(p)), m = pair.slope(p);
+        tangent($(box, '.tangent'), x, y, m, f.scale);
+        set($(box, '.tangent'), { stroke: GREEN }); set($(box, '.point'), { cx: x, cy: y });
+        const r = $(box, '.readout'); r.style.fill = GREEN; r.textContent = `Slope ${signed(m)}`;
+      });
+    })();
+
+    (() => {
+      const box = $(document, '.level');
+      bindSlider(box, s => {
+        const l = 1 - (1 - s) ** 2, ys = P.map(p => pair.level(p) + (1 - l) * 3 * pair.width * p), f = fit(ys, 45, 255);
+        set($(box, '.sum'), { d: pathOf(P.map((p, i) => [px(p), f.y(ys[i])])) });
+        set($(box, '.chord'), { x1: X0, x2: X1, y1: f.y(ys[0]), y2: f.y(ys[600]) });
+      });
+    })();
+
+    (() => {
+      const box = $(document, '.compare'), top = fit(P.map(pair.height), 36, 160), low = fit(P.map(pair.level), 222, 326);
+      set($(box, '.sum.top'), { d: pathOf(P.map(p => [px(p), top.y(pair.height(p))])) });
+      set($(box, '.sum.low'), { d: pathOf(P.map(p => [px(p), low.y(pair.level(p))])) });
+      set($(box, '.chord'), { x1: X0, x2: X1, y1: top.y(pair.height(0)), y2: top.y(pair.height(1)) });
+      bindSlider(box, s => {
+        const p = .04 + .92 * s, x = px(p), m = pair.slope(p), d = m - 3;
+        const flat = Math.abs(d) < .06, colour = flat ? BLUE : d > 0 ? GREEN : RED;
+        const yt = top.y(pair.height(p)), yl = low.y(pair.level(p));
+        tangent($(box, '.tangent.top'), x, yt, m, top.scale); tangent($(box, '.tangent.low'), x, yl, d, low.scale);
+        set($(box, '.tangent.top'), { stroke: GREEN }); set($(box, '.tangent.low'), { stroke: colour });
+        set($(box, '.point.top'), { cx: x, cy: yt }); set($(box, '.point.low'), { cx: x, cy: yl }); set($(box, '.cursor'), { x1: x, x2: x });
+        const rt = $(box, '.readout.top'), rl = $(box, '.readout.low');
+        rt.style.fill = GREEN; rt.textContent = `Slope ${signed(m)} (average +3.0)`;
+        rl.style.fill = colour; rl.textContent = flat ? 'Slope 0: turning point' : `Slope ${signed(d)}`;
+      });
+    })();
+
+    // ---- Step 4: the four waves and their sum ----
+    const four = makeWaves(4);
+    (() => {
+      const svg = $(document, '.four svg');
+      let html = '';
+      for (let k = 0; k < 4; k++) {
+        const x = 20 + 158 * k;
+        html += `<path class="wave" d="${pathOf(P.map(p => [x + 126 * p, 45 - 26 * Math.sin(4 * Math.PI * p)]))}"/>`
+          + `<text x="${x + 63}" y="98" text-anchor="middle">Period ${four.period(k)} s</text>`
+          + `<text x="${x + 63}" y="118" text-anchor="middle">Amplitude ${four.amp(k).toLocaleString('en-GB')}</text>`
+          + (k < 3 ? `<text class="op" x="${x + 142}" y="53" text-anchor="middle">+</text>` : '');
+      }
+      const v = four.view(0), pts = Array.from({ length: 2001 }, (_, i) => i / 2000);
+      const ys = pts.map(p => four.height(0, v.mid + v.half * (2 * p - 1))), f = fit(ys, 160, 305);
+      html += `<text class="op" x="20" y="240" text-anchor="middle">=</text><path class="sum" d="${pathOf(pts.map((p, i) => [50 + 560 * p, f.y(ys[i])]))}"/>`;
+      svg.innerHTML = html;
+    })();
+
+    // ---- Zoom, then level ----
+    // Each part of the slider first zooms into the next stretch, keeping the current tilt, then tilts that stretch level.
+    const ZOOMS = { main: [4, 0, 3], end: [4, 3, 4], endless: [12, 1, 8] };   // number of waves, first view, last view
+    document.querySelectorAll('.zoom').forEach(box => {
+      const [count, first, last] = ZOOMS[box.dataset.zoom], w = makeWaves(count), N = 1400;
+      const q = sel => $(box, sel), toggle = q('.view-toggle');
+      const tilt = k => k === 0 ? 0 : w.rise(w.view(k));
+      let original = 0, position = 0, frame = null;
+      const tidy = n => n >= 100 ? Math.round(n).toLocaleString('en-GB') : n >= 1 ? n.toFixed(1) : String(Number(n.toPrecision(2)));
+      function draw(s = position) {
+        position = s;
+        const along = s * (last - first), step = Math.min(last - first - 1, Math.floor(along)), p = along - step;
+        const a = w.view(first + step), b = w.view(first + step + 1);
+        const zoomed = ease(p / .5), levelled = ease((p - .58) / .42);
+        // Everything is measured from b's reference moment.
+        const aMid = a.mid + w.gap(a.ref, b.ref), half = a.half * (b.half / a.half) ** zoomed;
+        const mid = b.mid + (aMid - b.mid) * (half - b.half) / (a.half - b.half);
+        const m0 = tilt(first + step), m1 = tilt(first + step + 1), m = (m0 + (m1 - m0) * levelled) * (1 - original);
+        const shown = u => w.height(b.ref, u) - m * u;
+        const ys = Array.from({ length: N + 1 }, (_, i) => shown(mid + half * (2 * i / N - 1))), f = fit(ys, 45, 255);
+        const x = u => X0 + (X1 - X0) * ((u - mid) / half + 1) / 2;
+        set(q('.sum'), { d: pathOf(ys.map((y, i) => [X0 + (X1 - X0) * i / N, f.y(y)])) });
+        const l = b.mid - b.half, r = b.mid + b.half;
+        set(q('.chord'), { x1: x(l), x2: x(r), y1: f.y(shown(l)), y2: f.y(shown(r)) });
+        q('.chord').style.opacity = ease(p / .25);
+        // Shade the stretch we are about to zoom into: b's while zooming, then the one after it once b is level.
+        let from = l, to = r, strength = 1 - ease((p - .4) / .15);
+        if (p > .9 && first + step + 2 <= last) {
+          const c = w.view(first + step + 2), cMid = c.mid + w.gap(c.ref, b.ref);
+          from = cMid - c.half; to = cMid + c.half; strength = ease((p - .9) / .1);
+        }
+        set(q('.next-stretch'), { x: x(from), width: x(to) - x(from) }); q('.next-stretch').style.opacity = strength;
+        q('.span').textContent = `${tidy(2 * half)} s shown`;
+      }
+      bindSlider(box, draw);
+      toggle?.addEventListener('click', () => {
+        const on = toggle.getAttribute('aria-pressed') !== 'true', from = original, to = on ? 1 : 0;
+        toggle.setAttribute('aria-pressed', on);
+        cancelAnimationFrame(frame);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { original = to; draw(); return; }
+        const began = performance.now();
+        const tick = now => {
+          const t = clamp01((now - began) / 600);
+          original = from + (to - from) * ease(t); draw();
+          if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      });
+    });
+
+    // ---- Step 6: height and slope over the same stretch ----
+    (() => {
+      const box = $(document, '.slope-view'), v = four.view(1), N = 3000, ps = Array.from({ length: N + 1 }, (_, i) => i / N);
+      const u = p => v.mid + v.half * (2 * p - 1);
+      const hs = ps.map(p => four.height(v.ref, u(p))), ss = ps.map(p => four.slope(v.ref, u(p))), f = fit(hs, 36, 135), g = fit([0, ...ss], 190, 335);
+      set($(box, '.sum.top'), { d: pathOf(ps.map((p, i) => [px(p), f.y(hs[i])])) });
+      set($(box, '.wave.low'), { d: pathOf(ps.map((p, i) => [px(p), g.y(ss[i])])) });
+      $(box, '.wave.low').style.strokeWidth = 1.4;
+    })();
+
+    // ---- Step 9: 4 times faster, only 3 times smaller ----
+    (() => {
+      const box = $(document, '.fractal'), N = 6000, COUNT = 5;
+      bindSlider(box, s => {
+        const n = 1 + s * (COUNT - 1), pts = [];
+        for (let i = 0; i <= N; i++) {
+          let y = 0;
+          for (let k = 0; k < n; k++) y += Math.min(1, n - k) * 3 ** -k * Math.sin(2 * Math.PI * 4 ** k * i / N + .6 * k);
+          pts.push([X0 + (X1 - X0) * i / N, 150 - 78 * y]);
+        }
+        set($(box, '.sum'), { d: pathOf(pts) });
+        const c = Math.floor(n + 1e-9); $(box, '.readout').textContent = c === 1 ? '1 wave' : `${c} waves`;
+      });
+    })();
+  </script>
+  <script>
+    // Show one section at a time. Previous/next with the arrow buttons, J/K, or the left/right arrow keys.
+    // The step is kept in the address (#3), so refreshing stays on the same step.
+    (() => {
+      const main = document.getElementById('stepper');
+      const steps = [...main.querySelectorAll(':scope > .spread')];
+      const prev = document.getElementById('step-prev'), next = document.getElementById('step-next');
+      const track = document.getElementById('progress-track'), label = document.getElementById('progress-label');
+      const takeaway = n => steps[n].dataset.takeaway || `Step ${n + 1}`;
+      const setLabel = (n, preview = false) => {
+        label.innerHTML = `<span class="n">${n + 1} / ${steps.length}</span>`;
+        label.append(takeaway(n));
+        label.classList.toggle('preview', preview);
+      };
+      const segments = steps.map((step, n) => {
+        const li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', `Step ${n + 1}: ${takeaway(n)}`);
+        b.addEventListener('click', () => show(n, n < current));
+        b.addEventListener('mouseenter', () => { if (n !== current) setLabel(n, true); });
+        b.addEventListener('mouseleave', () => setLabel(current));
+        li.append(b); track.append(li);
+        return b;
+      });
+      let current = -1;
+      function show(i, back = false) {
+        i = Math.max(0, Math.min(steps.length - 1, i));
+        if (i === current) return;
+        main.classList.toggle('going-back', back);
+        steps.forEach((step, n) => step.classList.toggle('is-current', n === i));
+        current = i;
+        segments.forEach((b, n) => {
+          b.classList.toggle('done', n < i);
+          if (n === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        });
+        setLabel(i);
+        prev.disabled = i === 0;
+        next.disabled = i === steps.length - 1;
+        history.replaceState(null, '', `#${i + 1}`);
+      }
+      prev.addEventListener('click', () => show(current - 1, true));
+      next.addEventListener('click', () => show(current + 1));
+      // Capture phase, registered before the site's type-to-navigate script, so J and K always step.
+      window.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        const t = e.target;
+        if (t && (t.isContentEditable || t.closest?.('textarea, select, input:not([type=range]):not([type=radio])'))) return;
+        const key = e.key.toLowerCase();
+        // Left/right stay with a focused slider or radio button; J/K always step.
+        const onControl = t && t.closest?.('input[type=range], input[type=radio]');
+        let dir = 0;
+        if (key === 'k' || (key === 'arrowright' && !onControl)) dir = 1;
+        if (key === 'j' || (key === 'arrowleft' && !onControl)) dir = -1;
+        if (!dir) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!e.repeat) show(current + dir, dir < 0);
+      }, true);
+      const fromHash = parseInt(location.hash.slice(1), 10);
+      show(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+    })();
+  </script>
+  <script src="g-nav.js"></script>
+</body>
+</html>
